@@ -2,9 +2,10 @@ import { bootstrapApplication } from '@angular/platform-browser';
 import { defineCustomElements as defineIonicons } from 'ionicons/loader';
 import { apiBaseFor, loadPlatformRuntime } from './app/core/config/platform-runtime';
 
-// ionicons autohospedado: el loader se bundlea con la app (sin <script> en
-// index.html, que vite intentaba pre-transformar y fallaba) y los SVG se
-// sirven desde /ionicons/ (copiados vía angular.json assets).
+// ionicons autohospedado: el loader se bundlea con la app (sin <script> en index.html, que vite
+// intentaba pre-transformar y fallaba) y los SVG se sirven desde /ionicons/ (angular.json assets).
+// Se registra lo antes posible para que los iconos no esperen a la app. Que sigan visibles después de
+// que Angular hidrata la página lo garantiza la regla `ion-icon` de styles.css (ver ahí el porqué).
 defineIonicons(window, { resourcesUrl: '/ionicons/' });
 
 // Marca y razón social vigentes (PlatformSettings) ANTES de cargar la app: site-config y los textos que

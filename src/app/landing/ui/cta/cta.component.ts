@@ -3,8 +3,9 @@ import { RouterLink } from '@angular/router';
 import { TranslationStore } from '@core/i18n/translation.store';
 import { PLATFORM_BRAND, PLATFORM_LEGAL_NAME } from '@core/config/site-config';
 import { DemoBookingService } from '@landing/demo-booking.service';
+import { LANDING_MEDIA } from '@landing/landing-media';
 
-/** CTA final + pie de página con el wordmark gigante. */
+/** CTA final sobre foto de oficina + pie de página. */
 @Component({
   selector: 'app-cta',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
@@ -19,4 +20,5 @@ export class CtaComponent {
   protected readonly t = inject(TranslationStore).c;
   protected readonly booking = inject(DemoBookingService);
   protected readonly year = new Date().getFullYear();
+  protected readonly media = LANDING_MEDIA;
 }

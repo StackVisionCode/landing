@@ -18,5 +18,4 @@ export class HowItWorksComponent {
   constructor() {
     this.catalog.load();
   }
-  protected readonly bars = [30, 50, 70, 100];
 }

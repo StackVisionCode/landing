@@ -18,7 +18,7 @@ import { TranslationStore } from '@core/i18n/translation.store';
   selector: 'app-demo-signature',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   template: `
-    <div class="w-full max-w-[380px] rounded-2xl bg-white p-4 shadow-[0_20px_50px_rgba(8,54,69,0.3)]">
+    <div class="w-full max-w-[380px] rounded-2xl bg-white p-4 shadow-[0_20px_50px_rgba(18,48,74,0.3)]">
       <div class="mb-3 flex items-center gap-2">
         <span class="flex h-8 w-8 items-center justify-center rounded-lg bg-star text-white"><ion-icon name="document-text-outline"></ion-icon></span>
         <p class="truncate text-sm font-semibold text-twilight">{{ d().doc }}</p>
@@ -75,7 +75,7 @@ export class DemoSignatureComponent implements AfterViewInit, OnDestroy {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
     ctx.scale(dpr, dpr);
-    ctx.strokeStyle = '#083645';
+    ctx.strokeStyle = '#12304A';
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     this.ctx = ctx;

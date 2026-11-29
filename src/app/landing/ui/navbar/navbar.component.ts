@@ -30,7 +30,7 @@ const NAV_LINK_DEFS: NavLinkDef[] = [
 ];
 
 /** Altura del header sticky + aire, para que la sección no quede tapada al hacer scroll. */
-const HEADER_OFFSET = 96;
+const HEADER_OFFSET = 84;
 
 @Component({
   selector: 'app-navbar',
@@ -61,6 +61,12 @@ export class NavbarComponent implements AfterViewInit, OnDestroy {
 
   /** true al bajar del tope — la barra se compacta y gana desenfoque. */
   protected readonly scrolled = signal(false);
+
+  /**
+   * Arriba del todo la barra es transparente sobre el video del hero (texto blanco); al bajar, o con
+   * el menú móvil abierto, pasa a blanca con borde para leerse sobre cualquier sección.
+   */
+  protected readonly solid = computed(() => this.scrolled() || this.mobileMenuOpen());
 
   /** Enlaces del nav con su label ya traducido — se recalcula al cambiar de idioma. */
   protected readonly navLinks = computed(() => NAV_LINK_DEFS.map((def) => ({ id: def.id, label: this.t().nav[def.key] })));

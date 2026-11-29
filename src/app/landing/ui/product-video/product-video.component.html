@@ -1,0 +1,27 @@
+<section id="video" class="bg-sand px-4 py-14 sm:px-8 sm:py-20 lg:px-[120px] lg:py-[88px]">
+  <div class="mx-auto flex max-w-2xl flex-col items-center gap-3 text-center">
+    <h2 class="font-display text-3xl font-semibold leading-tight tracking-[-0.03em] text-twilight sm:text-[44px]">{{ t().v4.video.title }}</h2>
+    <p class="max-w-xl text-base leading-relaxed text-muted">{{ t().v4.video.desc }}</p>
+  </div>
+
+  <div class="relative mx-auto mt-9 aspect-video w-full max-w-[1040px] overflow-hidden rounded-3xl bg-twilight shadow-[0_24px_56px_rgba(18,48,74,0.2)]">
+    @if (playing()) {
+      <video class="h-full w-full bg-black object-contain" [src]="media.productVideo" [poster]="media.productVideoPoster" controls autoplay playsinline></video>
+    } @else {
+      <img [src]="media.productVideoPoster" alt="" class="absolute inset-0 h-full w-full object-cover" loading="lazy" />
+      <div class="absolute inset-0 bg-twilight/45" aria-hidden="true"></div>
+      <button
+        type="button"
+        (click)="play()"
+        [attr.aria-label]="t().v4.video.play"
+        class="absolute left-1/2 top-1/2 flex h-24 w-24 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white text-star shadow-[0_10px_32px_rgba(0,0,0,0.25)] transition-transform enabled:hover:scale-105 enabled:active:scale-95"
+      >
+        <ion-icon name="play" class="ml-1 text-4xl"></ion-icon>
+      </button>
+      <span class="absolute bottom-6 left-6 inline-flex items-center gap-2 rounded-full bg-white/15 px-3.5 py-2 text-[13px] font-semibold text-white backdrop-blur-sm">
+        <ion-icon name="videocam-outline"></ion-icon>
+        {{ t().v4.video.label }}
+      </span>
+    }
+  </div>
+</section>

@@ -1,141 +1,44 @@
-<section class="overflow-hidden bg-cream pt-12 sm:pt-16">
-  <div class="mx-auto flex max-w-4xl flex-col items-center px-4 text-center sm:px-6">
-    <span class="hero-rise inline-flex items-center gap-2 rounded-full border border-line bg-white px-3.5 py-1.5 text-xs font-medium text-muted" style="--d: 0s">
-      <span class="h-1.5 w-1.5 rounded-full bg-star"></span>
-      {{ t().hero.eyebrow }}
-    </span>
+<section class="relative flex h-[100svh] max-h-[860px] min-h-[560px] flex-col justify-end overflow-hidden bg-twilight">
+  @if (media.heroVideo) {
+    <video
+      class="absolute inset-0 h-full w-full object-cover"
+      [src]="media.heroVideo"
+      [poster]="media.heroPoster"
+      autoplay
+      muted
+      loop
+      playsinline
+      aria-hidden="true"
+      [muted]="true"
+    ></video>
+  } @else {
+    <img [src]="media.heroPoster" alt="" class="absolute inset-0 h-full w-full object-cover" fetchpriority="high" />
+  }
+  <!-- Oscurece arriba (navbar) y abajo (frase y botones); el centro deja ver el video. -->
+  <div class="absolute inset-0 bg-gradient-to-b from-twilight/80 via-twilight/35 to-twilight/90" aria-hidden="true"></div>
 
-    <h1 class="mt-6 font-display text-[2.6rem] font-semibold leading-[1.05] tracking-[-0.04em] text-twilight sm:text-6xl lg:text-[4.5rem]">
-      <span class="inline-flex flex-wrap items-center justify-center gap-x-3 sm:gap-x-4">
-        <span class="hero-rise" style="--d: 0.1s">{{ t().hero.line1a }}</span>
-        <span class="hero-chip inline-flex h-10 w-10 items-center justify-center rounded-xl bg-star text-white sm:h-14 sm:w-14 sm:rounded-2xl" aria-hidden="true">
-          <ion-icon name="people-outline" class="text-2xl sm:text-3xl"></ion-icon>
-        </span>
-        <span class="hero-rise" style="--d: 0.2s">{{ t().hero.line1b }}</span>
-        <span class="hero-rise" style="--d: 0.3s">{{ t().hero.line1c }}</span>
-      </span>
-      <span class="hero-rise block" style="--d: 0.4s">{{ t().hero.line2 }}</span>
+  <div class="relative mx-auto flex w-full max-w-[1440px] flex-col gap-8 px-4 pb-12 sm:px-8 sm:pb-16 lg:flex-row lg:items-end lg:justify-between lg:px-[120px] lg:pb-[72px]">
+    <h1 class="font-display text-[3.4rem] font-semibold leading-none tracking-[-0.04em] text-white sm:text-7xl lg:text-[104px]">
+      <span class="hero-rise block" style="--d: 0.1s">{{ t().v4.heroLineA }}</span>
+      <span class="hero-rise block text-lime" style="--d: 0.25s">{{ t().v4.heroLineB }}</span>
     </h1>
 
-    <p class="hero-rise mt-6 max-w-2xl text-base leading-relaxed text-muted sm:text-lg" style="--d: 0.55s">{{ t().hero.subtitle }}</p>
-
-    <div class="hero-rise mt-8 flex flex-col items-center gap-3 sm:flex-row" style="--d: 0.7s">
+    <div class="hero-rise flex flex-col gap-3 sm:flex-row lg:pb-3" style="--d: 0.45s">
       <button
         type="button"
         (click)="booking.open('hero')"
-        class="rounded-full bg-twilight px-7 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-star"
+        class="inline-flex items-center justify-center gap-2 rounded-lg bg-white px-6 py-4 text-base font-semibold text-twilight transition-colors hover:bg-sand"
       >
         {{ t().scheduleDemo }}
+        <ion-icon name="arrow-forward-outline" class="-rotate-45"></ion-icon>
       </button>
       <a
-        href="#pricing"
-        class="inline-flex items-center gap-2 rounded-full border border-twilight/20 bg-white px-7 py-3.5 text-sm font-semibold text-twilight transition-colors hover:border-twilight"
+        href="#video"
+        class="inline-flex items-center justify-center gap-2 rounded-lg border border-white/50 bg-white/10 px-6 py-4 text-base font-semibold text-white backdrop-blur-sm transition-colors hover:bg-white/20"
       >
-        {{ t().startNow }}
-        <ion-icon name="arrow-forward-outline"></ion-icon>
+        <ion-icon name="play-outline"></ion-icon>
+        {{ t().v4.watchVideo }}
       </a>
     </div>
-    <p class="hero-rise mt-4 text-xs text-muted" style="--d: 0.85s">{{ t().hero.micro }}</p>
-  </div>
-
-  <!-- Historia: los pendientes entran al motor Taxoffix y los resultados salen flotando (ciclo CSS de 19 s). -->
-  <div class="relative mx-auto mt-12 max-w-6xl px-4 sm:px-8">
-    <div class="pointer-events-none absolute inset-x-0 top-1/2 h-72 -translate-y-1/2 bg-[radial-gradient(ellipse_at_center,rgba(77,216,255,0.22),transparent_65%)]"></div>
-
-    <div class="story story-in relative" style="--d: 0.6s">
-      <p class="story-head story-head--l"><span class="h-1.5 w-1.5 rounded-full bg-star"></span>{{ t().hero.story.pendingTitle }}</p>
-
-      @for (i of items; track i) {
-        <div [class]="'pend pend-' + i" class="flex items-center gap-3 rounded-2xl bg-white p-2 pr-3" [style.--r]="i + 2" [style.--dy]="(4 - i) * 64 + 'px'">
-          <img [src]="avatars[i]" alt="" class="h-10 w-10 shrink-0 rounded-full object-cover" />
-          <div class="min-w-0 flex-1 text-left leading-tight">
-            <p class="truncate text-[13px] font-semibold text-twilight">{{ t().hero.story.items[i].name }}</p>
-            <p class="flex items-center gap-1.5 truncate text-xs text-muted">
-              <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-star"></span>{{ t().hero.story.items[i].pending }}
-            </p>
-          </div>
-          <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-sand text-star" aria-hidden="true">
-            <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path [attr.d]="pendingIcons[i]" /></svg>
-          </span>
-        </div>
-      }
-
-      @for (i of items; track i) {
-        <span class="line line--l" [class]="'pend-' + i" [style.--r]="i + 2" aria-hidden="true"></span>
-      }
-
-      <div class="story-panel">
-        <div class="flex items-center gap-2">
-          <img src="img/logo-mark.png" alt="" class="h-6 w-auto" />
-          <span class="font-display text-base font-bold tracking-tight text-white">Tax<span class="text-azure">offix</span></span>
-        </div>
-        <svg class="core" viewBox="0 0 48 48" aria-hidden="true">
-          <circle class="c1" cx="24" cy="24" r="20" />
-          <circle class="c2" cx="24" cy="24" r="13" />
-          <circle class="c3" cx="24" cy="24" r="3.5" />
-        </svg>
-        <div class="panel-action">
-          <span class="lbl lbl-idle">{{ t().hero.story.idle }}</span>
-          @for (i of items; track i) {
-            <span [class]="'lbl lbl-' + i" class="lbl">
-              <svg viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path [attr.d]="actionIcons[i]" /></svg>{{ t().hero.story.items[i].action }}
-            </span>
-          }
-        </div>
-        <p class="flex items-baseline gap-1.5 text-xs text-azure">
-          <span class="cnt-wrap font-display text-2xl font-bold leading-none text-lime">
-            @for (n of counts; track n) {
-              <span [class]="'cnt cnt-' + n" class="cnt">{{ n }}</span>
-            }
-          </span>
-          <span class="font-semibold text-white/80">/ 4</span>
-          <span>{{ t().hero.story.resolved }}</span>
-        </p>
-        <span class="bar" aria-hidden="true"><i></i></span>
-      </div>
-
-      @for (i of items; track i) {
-        <span class="line line--r" [class]="'done-' + i" [style.--r]="i + 2" aria-hidden="true"></span>
-      }
-
-      <p class="story-head story-head--r"><span class="h-1.5 w-1.5 rounded-full bg-lime ring-2 ring-lime/40"></span>{{ t().hero.story.doneTitle }}</p>
-
-      @for (i of items; track i) {
-        <div [class]="'done done-' + i" class="done" [style.--r]="i + 2" [style.--dy2]="-(i * 66 + 84) + 'px'" [style.--bd]="i * 0.7 + 's'">
-          <div class="ghost" aria-hidden="true">
-            <img [src]="avatars[i]" alt="" class="h-10 w-10 shrink-0 rounded-full object-cover grayscale" />
-            <div class="min-w-0 flex-1 text-left leading-tight">
-              <p class="truncate text-[13px] font-semibold text-twilight">{{ t().hero.story.items[i].name }}</p>
-              <p class="truncate text-xs text-muted">{{ t().hero.story.items[i].done }}</p>
-            </div>
-          </div>
-          <div class="done-card">
-            <div class="done-bob">
-              <img [src]="avatars[i]" alt="" class="h-10 w-10 shrink-0 rounded-full object-cover" />
-              <div class="min-w-0 flex-1 text-left leading-tight">
-                <p class="truncate text-[13px] font-semibold text-twilight">{{ t().hero.story.items[i].name }}</p>
-                <p class="truncate text-xs text-muted">{{ t().hero.story.items[i].done }}</p>
-              </div>
-              <span class="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-lime text-twilight" aria-hidden="true">
-                <svg viewBox="0 0 24 24" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" stroke-width="3"><path [attr.d]="checkIcon" /></svg>
-              </span>
-            </div>
-          </div>
-        </div>
-      }
-    </div>
-  </div>
-
-  <!-- Franja de confianza -->
-  <div class="mt-10 border-t border-line px-4 py-6 sm:px-8">
-    <p class="mb-4 text-center text-xs font-medium uppercase tracking-wider text-muted">{{ t().trust.title }}</p>
-    <ul class="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-8 gap-y-3 text-xs font-medium text-twilight sm:text-[13px]">
-      @for (item of t().trust.items; track item) {
-        <li class="flex items-center gap-2">
-          <ion-icon name="shield-checkmark-outline" class="text-base text-star"></ion-icon>
-          {{ item }}
-        </li>
-      }
-    </ul>
   </div>
 </section>

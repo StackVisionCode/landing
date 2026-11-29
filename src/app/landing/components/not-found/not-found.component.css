@@ -16,9 +16,9 @@
 }
 /* Solo un tramo encendido que late despacio: el resto del lazo queda apagado. */
 .nf-lit {
-  stroke: #4dd8ff;
+  stroke: #67BAF4;
   stroke-dasharray: 42 58;
-  filter: drop-shadow(0 0 3px rgba(77, 216, 255, 0.8));
+  filter: drop-shadow(0 0 3px rgba(103,186,244, 0.8));
   animation: nf-pulse 2.4s ease-in-out infinite;
 }
 

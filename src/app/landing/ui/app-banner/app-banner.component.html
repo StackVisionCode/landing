@@ -1,0 +1,67 @@
+<section class="bg-sand" [attr.aria-label]="t().v4.app.tag">
+  <div class="relative overflow-hidden bg-[linear-gradient(100deg,#0A3F8F_0%,#057BC1_55%,#0B2E63_100%)]">
+    <!-- Resplandor y anillos decorativos. -->
+    <div class="pointer-events-none absolute left-[30%] top-[38%] h-[520px] w-[760px] rounded-full bg-azure/25 blur-[80px]" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute -left-40 top-16 h-[560px] w-[560px] rounded-full border border-white/10" aria-hidden="true"></div>
+    <div class="pointer-events-none absolute -left-24 top-32 h-[420px] w-[420px] rounded-full border border-white/10" aria-hidden="true"></div>
+
+    <div class="relative mx-auto flex min-h-[320px] max-w-[1440px] items-center px-4 py-10 sm:px-8 lg:px-[120px]">
+      <div class="flex max-w-[640px] flex-col items-start gap-4">
+        <p class="flex items-center gap-2.5 text-sm font-semibold text-lime">
+          <img [src]="media.appIcon" alt="" class="h-9 w-9 rounded-[9px]" loading="lazy" />
+          {{ t().v4.app.tag }}
+        </p>
+        <h2 class="font-display text-[2rem] font-bold leading-[1.06] tracking-[-0.03em] text-white sm:text-[46px]">
+          <span class="block">{{ t().v4.app.lineA }}</span>
+          <span class="block">{{ t().v4.app.lineB }}</span>
+        </h2>
+        <p class="text-lg font-medium text-lime">{{ t().v4.app.sub }}</p>
+        <a
+          href="#clients"
+          class="mt-1 inline-flex items-center gap-2 rounded-full border-[1.5px] border-white px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white hover:text-twilight"
+        >
+          {{ t().v4.app.cta }}
+          <ion-icon name="arrow-forward-outline"></ion-icon>
+        </a>
+      </div>
+
+      <!-- Móvil inclinado, recortado por el borde inferior del banner. Solo desde tablet: en móvil taparía el texto. -->
+      <div class="pointer-events-none absolute right-[max(1rem,calc(50%-620px))] top-9 hidden h-[661px] w-[320px] -rotate-[18deg] md:block" aria-hidden="true">
+        <div class="absolute inset-x-[11px] inset-y-[8px] overflow-hidden rounded-[48px] bg-gradient-to-b from-twilight to-[#05203A] px-6 pt-6">
+          <div class="flex h-[26px] items-center justify-between px-2.5 text-white">
+            <span class="text-[15px] font-semibold">9:41</span>
+            <span class="flex items-center gap-1.5 text-sm">
+              <ion-icon name="cellular"></ion-icon>
+              <ion-icon name="wifi"></ion-icon>
+              <ion-icon name="battery-full" class="text-lg"></ion-icon>
+            </span>
+          </div>
+
+          <ul class="mt-8 grid grid-cols-4 gap-x-2 gap-y-6">
+            <li class="flex flex-col items-center gap-1.5">
+              <span class="relative">
+                <img [src]="media.appIcon" alt="" class="h-14 w-14 rounded-[14px]" loading="lazy" />
+                <span class="absolute -right-2 -top-2 flex h-[22px] w-[22px] items-center justify-center rounded-full bg-[#FF3B30] text-xs font-bold text-white">2</span>
+              </span>
+              <span class="text-[10.5px] font-medium text-white">{{ brand }}</span>
+            </li>
+            @for (app of apps; track $index; let i = $index) {
+              <li class="flex flex-col items-center gap-1.5">
+                <span class="flex h-14 w-14 flex-col items-center justify-center rounded-[14px]" [class]="app.tone">
+                  @if (app.icon) {
+                    <ion-icon [name]="app.icon" class="text-[28px]"></ion-icon>
+                  } @else {
+                    <span class="text-[9px] font-bold leading-none text-[#FF3B30]">{{ t().v4.app.weekday }}</span>
+                    <span class="font-display text-[28px] leading-none text-[#111]">6</span>
+                  }
+                </span>
+                <span class="text-[10.5px] font-medium text-white">{{ t().v4.app.homeApps[i] }}</span>
+              </li>
+            }
+          </ul>
+        </div>
+        <img [src]="media.iphoneFrame" alt="" class="absolute inset-0 h-full w-full" loading="lazy" />
+      </div>
+    </div>
+  </div>
+</section>

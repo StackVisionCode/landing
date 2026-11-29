@@ -20,7 +20,7 @@
       <div class="ml-auto flex items-center gap-2">
         <a
           [href]="workspaceUrl()"
-          class="hidden items-center gap-1.5 rounded-lg border border-line bg-white px-3.5 py-2 text-[13px] font-semibold text-twilight transition-colors hover:bg-cream sm:inline-flex"
+          class="hidden items-center gap-1.5 rounded-lg px-3 py-2 text-[13px] font-semibold text-star transition-colors hover:bg-sand sm:inline-flex"
         >
           <ion-icon name="arrow-back-outline" class="text-sm"></ion-icon>
           {{ t().accBackToWorkspace }}
@@ -29,7 +29,7 @@
           type="button"
           (click)="signOut()"
           [disabled]="signingOut()"
-          class="rounded-lg bg-twilight px-3.5 py-2 text-[13px] font-semibold text-white transition-colors hover:bg-star disabled:opacity-60"
+          class="rounded-lg border border-line bg-white px-3.5 py-2 text-[13px] font-semibold text-twilight transition-colors hover:bg-cream disabled:opacity-60"
         >
           {{ t().accSignOut }}
         </button>
@@ -64,7 +64,7 @@
           <a
             [routerLink]="[link.path]"
             [routerLinkActiveOptions]="{ exact: link.exact }"
-            routerLinkActive="bg-sand font-semibold text-twilight [&_ion-icon]:text-star"
+            routerLinkActive="bg-sand font-semibold !text-star"
             class="flex items-center gap-2.5 rounded-lg px-3 py-2 text-[13px] text-muted transition-colors hover:bg-cream"
           >
             <ion-icon [name]="link.icon" class="shrink-0 text-base"></ion-icon>

@@ -1,49 +1,57 @@
-<section id="pricing" class="bg-star px-4 py-14 sm:px-8 sm:py-20 lg:px-16 lg:py-[88px]">
-  <div class="mx-auto max-w-[1280px]">
-    <div class="flex flex-col items-start gap-4">
-      <span class="rounded-full bg-white/15 px-3.5 py-1.5 text-xs font-medium text-white">{{ t().pricing.badge }}</span>
-      <h2 class="max-w-2xl font-display text-3xl font-semibold leading-tight tracking-[-0.03em] text-white sm:text-5xl">{{ several() ? t().pricing.title : t().pricing.titleOne }}</h2>
-      <p class="max-w-xl text-[15px] leading-relaxed text-white/85">{{ several() ? t().pricing.note : t().pricing.noteOne }}</p>
+<section id="pricing" class="bg-sand px-4 py-14 sm:px-8 sm:py-20 lg:px-[120px] lg:py-24">
+  <div class="mx-auto max-w-[1200px]">
+    <div class="flex flex-col items-center gap-4 text-center">
+      <span class="inline-flex items-center gap-2 rounded-full bg-brand-100 px-4 py-2 text-sm font-semibold text-star">
+        <ion-icon name="pricetag-outline"></ion-icon>
+        {{ t().pricing.badge }}
+      </span>
+      <h2 class="max-w-3xl font-display text-3xl font-semibold leading-tight tracking-[-0.03em] text-twilight sm:text-[44px]">{{ several() ? t().pricing.title : t().pricing.titleOne }}</h2>
+      <p class="max-w-[560px] text-base leading-relaxed text-muted">{{ several() ? t().pricing.note : t().pricing.noteOne }}</p>
     </div>
 
     @if (!isLoading() && !hasError()) {
-      <div class="mt-8 inline-flex rounded-full bg-white/15 p-1 text-sm font-semibold" role="group">
-        <button
-          type="button"
-          (click)="isAnnual.set(false)"
-          [attr.aria-pressed]="!isAnnual()"
-          class="rounded-full px-5 py-2 transition-colors"
-          [class.bg-white]="!isAnnual()"
-          [class.text-twilight]="!isAnnual()"
-          [class.text-white]="isAnnual()"
-        >
-          {{ t().pricing.monthly }}
-        </button>
-        <button
-          type="button"
-          (click)="isAnnual.set(true)"
-          [attr.aria-pressed]="isAnnual()"
-          class="flex items-center gap-2 rounded-full px-5 py-2 transition-colors"
-          [class.bg-white]="isAnnual()"
-          [class.text-twilight]="isAnnual()"
-          [class.text-white]="!isAnnual()"
-        >
-          {{ t().pricing.annual }}
-          @if (maxSavings(); as percent) {
-            <span class="rounded-full bg-lime px-2 py-0.5 text-[11px] font-semibold text-twilight">{{ t().pricing.annualBadge(percent, several()) }}</span>
-          }
-        </button>
+      <div class="mt-10 flex justify-center">
+        <div class="inline-flex rounded-xl bg-brand-100 p-1 text-[15px]" role="group">
+          <button
+            type="button"
+            (click)="isAnnual.set(false)"
+            [attr.aria-pressed]="!isAnnual()"
+            class="rounded-[9px] px-7 py-2.5 text-twilight transition-[background-color,box-shadow]"
+            [class.bg-white]="!isAnnual()"
+            [class.font-semibold]="!isAnnual()"
+            [class.shadow-sm]="!isAnnual()"
+            [class.font-medium]="isAnnual()"
+          >
+            {{ t().pricing.monthly }}
+          </button>
+          <button
+            type="button"
+            (click)="isAnnual.set(true)"
+            [attr.aria-pressed]="isAnnual()"
+            class="flex items-center gap-2 rounded-[9px] px-5 py-2.5 text-twilight transition-[background-color,box-shadow]"
+            [class.bg-white]="isAnnual()"
+            [class.font-semibold]="isAnnual()"
+            [class.shadow-sm]="isAnnual()"
+            [class.font-medium]="!isAnnual()"
+          >
+            {{ t().pricing.annual }}
+            @if (maxSavings(); as percent) {
+              <span class="rounded-[10px] bg-lime px-2 py-0.5 text-[11px] font-semibold text-brand-800">{{ t().pricing.annualBadge(percent, several()) }}</span>
+            }
+          </button>
+        </div>
       </div>
     }
 
     @if (isLoading()) {
       <!-- Mientras carga no se sabe cuántos planes hay: una tarjeta centrada. -->
-      <div class="mx-auto mt-10 grid max-w-md grid-cols-1 gap-5">
+      <div class="mx-auto mt-10 grid max-w-md grid-cols-1 gap-6">
         @for (i of [0]; track i) {
-          <div class="animate-pulse rounded-[20px] bg-white/90 p-7">
+          <div class="animate-pulse rounded-[28px] bg-white p-8">
             <div class="h-5 w-20 rounded-full bg-sand"></div>
-            <div class="mt-3 h-4 w-full rounded-full bg-sand"></div>
-            <div class="mt-6 h-9 w-24 rounded-full bg-sand"></div>
+            <div class="mt-4 h-12 w-32 rounded-full bg-sand"></div>
+            <div class="mt-4 h-4 w-full rounded-full bg-sand"></div>
+            <div class="mt-8 h-12 w-full rounded-full bg-sand"></div>
             <div class="mt-8 space-y-3">
               @for (j of [0, 1, 2, 3]; track j) {
                 <div class="h-4 w-full rounded-full bg-sand"></div>
@@ -53,71 +61,69 @@
         }
       </div>
     } @else if (hasError()) {
-      <div class="mt-10 flex flex-col items-center gap-4 rounded-[20px] bg-white p-10 text-center">
+      <div class="mt-10 flex flex-col items-center gap-4 rounded-[28px] bg-white p-10 text-center">
         <ion-icon name="alert-circle-outline" class="text-3xl text-star"></ion-icon>
         <p class="text-sm text-muted">{{ t().pricing.error }}</p>
         <button
           type="button"
           (click)="retryLoadPlans()"
-          class="rounded-full bg-twilight px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-star"
+          class="rounded-lg bg-twilight px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-star"
         >
           {{ t().pricing.retry }}
         </button>
       </div>
     } @else {
-      <div data-plan-grid class="mt-10 grid gap-5" [class]="gridClass()">
+      <div data-plan-grid class="mt-10 grid items-center gap-6" [class]="gridClass()">
         @for (plan of plans(); track plan.id) {
+          <!-- El plan destacado va envuelto en un marco azul claro con su cabecera, así sobresale del resto. -->
           <div
-            data-plan-card
-            class="relative flex flex-col rounded-[20px] p-7"
-            [class.bg-twilight]="isHighlighted(plan)"
-            [class.text-white]="isHighlighted(plan)"
-            [class.bg-white]="!isHighlighted(plan)"
+            class="rounded-[32px]"
+            [class.bg-brand-100]="isHighlighted(plan) && several()"
+            [class.px-1]="isHighlighted(plan) && several()"
+            [class.pb-1]="isHighlighted(plan) && several()"
           >
             @if (isHighlighted(plan) && several()) {
-              <span class="absolute -top-3 right-6 rounded-full bg-lime px-3 py-1 text-xs font-semibold text-twilight">{{ t().pricing.popular }}</span>
+              <p class="flex h-11 items-center justify-center gap-2 text-[15px] font-semibold text-star">
+                <ion-icon name="flash"></ion-icon>
+                {{ t().pricing.popular }}
+              </p>
             }
+            <div data-plan-card [attr.data-featured]="isHighlighted(plan) ? '' : null" class="flex flex-col gap-8 rounded-[28px] bg-white p-8">
+              <div class="flex flex-col gap-3">
+                <h3 class="font-display text-[22px] font-semibold text-twilight">{{ plan.name }}</h3>
+                <p class="flex items-end gap-0.5 font-display text-twilight">
+                  <span class="text-[68px] font-semibold leading-none tracking-[-0.04em]">${{ priceFor(plan) }}</span>
+                  <span class="pb-1.5 text-[22px] font-medium">{{ isAnnual() ? t().pricing.perYear : t().pricing.perMonth }}</span>
+                </p>
+                @if (isAnnual() && savingsFor(plan); as savings) {
+                  <p class="text-xs font-semibold text-star">{{ savings }}</p>
+                }
+                <p class="text-[15px] leading-normal text-muted">{{ plan.description }}</p>
+              </div>
 
-            <h3 class="font-display text-xl font-bold" [class.text-twilight]="!isHighlighted(plan)">{{ plan.name }}</h3>
-            <p class="mt-2 text-sm" [class.text-muted]="!isHighlighted(plan)" [class.text-cream]="isHighlighted(plan)">{{ plan.description }}</p>
+              <a
+                routerLink="/register"
+                [queryParams]="registerQueryParams(plan)"
+                class="block rounded-full px-5 py-3.5 text-center text-[15px] font-semibold transition-colors"
+                [class.bg-star]="isHighlighted(plan)"
+                [class.text-white]="isHighlighted(plan)"
+                [class.hover:bg-twilight]="isHighlighted(plan)"
+                [class.bg-brand-100]="!isHighlighted(plan)"
+                [class.text-star]="!isHighlighted(plan)"
+                [class.hover:bg-lime]="!isHighlighted(plan)"
+              >
+                {{ t().pricing.reserve }}
+              </a>
 
-            <p class="mt-6 font-display text-5xl font-semibold tracking-tight" [class.text-twilight]="!isHighlighted(plan)">
-              ${{ priceFor(plan) }}
-              <span class="text-sm font-medium" [class.text-muted]="!isHighlighted(plan)" [class.text-cream]="isHighlighted(plan)">
-                {{ isAnnual() ? t().pricing.perYear : t().pricing.perMonth }}
-              </span>
-            </p>
-            @if (isAnnual() && savingsFor(plan); as savings) {
-              <p class="mt-1 text-xs font-semibold" [class.text-star]="!isHighlighted(plan)" [class.text-lime]="isHighlighted(plan)">{{ savings }}</p>
-            }
-
-            <ul class="mt-6 flex-1 space-y-3">
-              @for (feature of featuresFor(plan); track feature) {
-                <li class="flex items-start gap-2 text-sm" [class.text-muted]="!isHighlighted(plan)" [class.text-cream]="isHighlighted(plan)">
-                  <ion-icon
-                    name="checkmark-circle"
-                    class="mt-0.5 shrink-0 text-lg"
-                    [class.text-star]="!isHighlighted(plan)"
-                    [class.text-lime]="isHighlighted(plan)"
-                  ></ion-icon>
-                  {{ feature }}
-                </li>
-              }
-            </ul>
-
-            <a
-              routerLink="/register"
-              [queryParams]="registerQueryParams(plan)"
-              class="mt-8 block rounded-full px-5 py-3 text-center text-sm font-semibold transition-colors"
-              [class.bg-lime]="isHighlighted(plan)"
-              [class.text-twilight]="isHighlighted(plan)"
-              [class.hover:bg-white]="isHighlighted(plan)"
-              [class.bg-twilight]="!isHighlighted(plan)"
-              [class.text-white]="!isHighlighted(plan)"
-              [class.hover:bg-star]="!isHighlighted(plan)"
-            >
-              {{ t().pricing.reserve }}
-            </a>
+              <ul class="flex flex-col gap-3.5 pt-2">
+                @for (feature of featuresFor(plan); track feature) {
+                  <li class="flex items-start gap-2.5 text-[15px] font-medium text-twilight">
+                    <ion-icon name="checkmark-circle-outline" class="mt-0.5 shrink-0 text-lg text-brand-800"></ion-icon>
+                    {{ feature }}
+                  </li>
+                }
+              </ul>
+            </div>
           </div>
         }
       </div>

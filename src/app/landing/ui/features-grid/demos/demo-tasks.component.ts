@@ -6,7 +6,7 @@ import { TranslationStore } from '@core/i18n/translation.store';
   selector: 'app-demo-tasks',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   template: `
-    <div class="w-full max-w-[380px] rounded-2xl bg-white p-4 shadow-[0_20px_50px_rgba(8,54,69,0.3)]">
+    <div class="w-full max-w-[380px] rounded-2xl bg-white p-4 shadow-[0_20px_50px_rgba(18,48,74,0.3)]">
       <div class="mb-3 flex items-center justify-between">
         <p class="text-xs font-medium text-muted">{{ d().label }}</p>
         <span class="rounded-full bg-cream px-2.5 py-1 text-[11px] font-semibold text-twilight">{{ d().counter(doneCount(), d().items.length) }}</span>

@@ -8,7 +8,7 @@ type UploadState = 'idle' | 'over' | 'uploading' | 'done';
   selector: 'app-demo-upload',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   template: `
-    <div class="w-full max-w-[380px] rounded-2xl bg-white p-4 shadow-[0_20px_50px_rgba(8,54,69,0.3)]">
+    <div class="w-full max-w-[380px] rounded-2xl bg-white p-4 shadow-[0_20px_50px_rgba(18,48,74,0.3)]">
       <div
         class="relative flex h-[170px] flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-4 text-center transition-all duration-300"
         [class]="state() === 'over' ? 'scale-[1.02] border-star bg-azure/20' : state() === 'done' ? 'border-transparent bg-cream' : 'border-line bg-cream'"

@@ -5,6 +5,7 @@ import { AccountSessionStore } from '@core/auth/account-session.store';
 import {
   AccountAddOn,
   AccountSubscription,
+  SaaSPaymentRow,
   TenantLimits,
 } from '@core/account/account-subscription.models';
 import { AccountSubscriptionService } from '@core/account/account-subscription.service';
@@ -12,6 +13,9 @@ import { apiErrorCode } from '@core/http/api-error';
 import { TranslationStore } from '@core/i18n/translation.store';
 import { moduleLabel } from '@core/plans/module-labels';
 import { PlanCatalogStore } from '@core/plans/plan-catalog.store';
+
+/** Cuántos cobros recientes caben en el resumen; el historial completo vive en /account/billing. */
+const RECENT_PAYMENTS = 4;
 
 /** Chip de estado: el tono lo decide el estado de la suscripción, no el texto. */
 type StatusTone = 'ok' | 'warn' | 'danger';
@@ -35,6 +39,8 @@ export class AccountOverviewComponent {
   readonly subscription = signal<AccountSubscription | null>(null);
   /** Null cuando Auth no pudo responder: se muestra el total sin el "usados". */
   readonly limits = signal<TenantLimits | null>(null);
+  /** Últimos cobros, como atajo al historial. Vacío si no hay o si PaymentApp no respondió. */
+  readonly recentPayments = signal<SaaSPaymentRow[]>([]);
   readonly undoing = signal(false);
   readonly undoError = signal<string | null>(null);
 
@@ -57,10 +63,13 @@ export class AccountOverviewComponent {
       subscription: this.api.get(),
       // Los asientos usados son un extra: si Auth falla, la pantalla sigue sirviendo.
       limits: this.api.limits().pipe(catchError(() => of(null))),
+      // Los últimos cobros también son un extra: sin ellos la tarjeta simplemente no se dibuja.
+      payments: this.api.payments(1, RECENT_PAYMENTS).pipe(catchError(() => of(null))),
     }).subscribe({
-      next: ({ subscription, limits }) => {
+      next: ({ subscription, limits, payments }) => {
         this.subscription.set(subscription);
         this.limits.set(limits);
+        this.recentPayments.set(payments?.items.slice(0, RECENT_PAYMENTS) ?? []);
         this.loading.set(false);
       },
       error: () => {
@@ -138,6 +147,16 @@ export class AccountOverviewComponent {
     return used === undefined
       ? this.t().accOvSeatsTotal.replace('{total}', String(seats.total))
       : this.t().accOvSeatsUsed.replace('{used}', String(used)).replace('{total}', String(seats.total));
+  });
+
+  /** Versión corta para la franja de métricas: "7 / 10", o solo el total sin el dato de Auth. */
+  readonly seatsCount = computed(() => {
+    const seats = this.subscription()?.seats;
+    if (!seats) {
+      return '';
+    }
+    const used = this.limits()?.activeUsers;
+    return used === undefined ? String(seats.total) : `${used} / ${seats.total}`;
   });
 
   readonly seatsBreakdown = computed(() => {
@@ -243,6 +262,25 @@ export class AccountOverviewComponent {
       return template.replace('{date}', this.date(addOn.currentPeriodEndUtc));
     }
     return addOn.unitAmountCents === null ? '' : this.money(addOn.unitAmountCents, addOn.currency ?? 'USD');
+  }
+
+  /** Mismos textos que el historial: el tipo y el estado del backend, en palabras del usuario. */
+  paymentDescription(row: SaaSPaymentRow): string {
+    const labels = this.t() as unknown as Record<string, string | undefined>;
+    return labels[`accBillingType${row.type}`] ?? row.type;
+  }
+
+  paymentStatus(row: SaaSPaymentRow): string {
+    const labels = this.t() as unknown as Record<string, string | undefined>;
+    return labels[`accBillingStatus${row.status}`] ?? row.status;
+  }
+
+  paymentAmount(row: SaaSPaymentRow): string {
+    return this.money(row.amountCents, row.currency);
+  }
+
+  paymentDate(row: SaaSPaymentRow): string {
+    return this.date(row.paidAtUtc ?? row.createdAtUtc);
   }
 
   private money(cents: number, currency: string): string {
