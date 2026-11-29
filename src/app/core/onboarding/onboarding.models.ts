@@ -33,6 +33,8 @@ export interface CreateOnboardingRequest {
   emailVerificationChallengeId: string;
   billingCycle?: BillingCycle;
   autoRenew?: boolean;
+  /** Idioma con el que se registra (en | es); el recibo del alta sale en él. */
+  language?: 'en' | 'es';
 }
 
 export interface CreateOnboardingResponse {
