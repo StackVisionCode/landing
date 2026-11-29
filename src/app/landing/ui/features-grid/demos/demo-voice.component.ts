@@ -8,7 +8,7 @@ type VoiceState = 'idle' | 'rec' | 'done';
   selector: 'app-demo-voice',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   template: `
-    <div class="w-full max-w-[380px] rounded-2xl bg-white p-5 shadow-[0_20px_50px_rgba(8,54,69,0.3)]">
+    <div class="w-full max-w-[380px] rounded-2xl bg-white p-5 shadow-[0_20px_50px_rgba(18,48,74,0.3)]">
       <div class="mb-4 flex items-center gap-2.5">
         <img src="img/r3.jpg" alt="" class="h-9 w-9 rounded-full object-cover" />
         <p class="text-sm font-semibold text-twilight">Laura Fernández</p>

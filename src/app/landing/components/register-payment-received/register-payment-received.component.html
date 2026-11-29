@@ -33,8 +33,8 @@
           }
 
           @case ('redirecting') {
-            <div class="mx-auto mt-4 flex h-16 w-16 items-center justify-center rounded-full bg-lime">
-              <ion-icon name="checkmark-circle-outline" class="text-3xl text-twilight"></ion-icon>
+            <div class="mx-auto mt-4 flex h-16 w-16 items-center justify-center rounded-full bg-star">
+              <ion-icon name="checkmark-circle-outline" class="text-3xl text-white"></ion-icon>
             </div>
             <h2 class="mt-6 font-display text-[28px] font-semibold tracking-tight text-twilight">{{ t().payReceivedRedirectingTitle }}</h2>
             <p class="mt-2 text-sm text-muted">{{ t().payReceivedRedirectingBody }}</p>
@@ -49,7 +49,7 @@
             <a
               routerLink="/"
               fragment="pricing"
-              class="mt-6 block w-full rounded-xl bg-lime py-3 text-center text-sm font-bold text-twilight transition hover:brightness-95"
+              class="mt-6 block w-full rounded-xl bg-star py-3 text-center text-sm font-semibold text-white transition hover:bg-twilight"
             >
               {{ t().payReceivedStartOver }}
             </a>
@@ -64,7 +64,7 @@
             <a
               routerLink="/"
               fragment="pricing"
-              class="mt-6 block w-full rounded-xl bg-lime py-3 text-center text-sm font-bold text-twilight transition hover:brightness-95"
+              class="mt-6 block w-full rounded-xl bg-star py-3 text-center text-sm font-semibold text-white transition hover:bg-twilight"
             >
               {{ t().payReceivedStartOver }}
             </a>
@@ -88,7 +88,7 @@
                 type="button"
                 (click)="retryPayment()"
                 [disabled]="isRetrying() || retryCooldown.active()"
-                class="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-lime py-3 text-center text-sm font-bold text-twilight transition hover:brightness-95 disabled:opacity-60"
+                class="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-star py-3 text-center text-sm font-semibold text-white transition hover:bg-twilight disabled:opacity-60"
               >
                 @if (isRetrying()) {
                   <app-infinity-loader size="xs" />
@@ -101,7 +101,7 @@
             } @else {
               <a
                 routerLink="/"
-                class="mt-6 block w-full rounded-xl bg-lime py-3 text-center text-sm font-bold text-twilight transition hover:brightness-95"
+                class="mt-6 block w-full rounded-xl bg-star py-3 text-center text-sm font-semibold text-white transition hover:bg-twilight"
               >
                 {{ t().payReceivedRetryButton }}
               </a>
@@ -109,8 +109,8 @@
           }
 
           @default {
-            <div class="mx-auto mt-4 flex h-16 w-16 items-center justify-center rounded-full bg-lime">
-              <ion-icon name="mail-outline" class="text-3xl text-twilight"></ion-icon>
+            <div class="mx-auto mt-4 flex h-16 w-16 items-center justify-center rounded-full bg-star">
+              <ion-icon name="mail-outline" class="text-3xl text-white"></ion-icon>
             </div>
             <h2 class="mt-6 font-display text-[28px] font-semibold tracking-tight text-twilight">{{ t().payReceivedTitle }}</h2>
             <p class="mt-2 text-sm text-muted">{{ t().payReceivedBody }}</p>
@@ -126,7 +126,7 @@
                 type="button"
                 (click)="resendRegistrationEmail()"
                 [disabled]="isResending() || resendCooldown.active()"
-                class="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-lime py-3 text-center text-sm font-bold text-twilight transition hover:brightness-95 disabled:opacity-60"
+                class="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-star py-3 text-center text-sm font-semibold text-white transition hover:bg-twilight disabled:opacity-60"
               >
                 @if (isResending()) {
                   <app-infinity-loader size="xs" />
@@ -144,7 +144,7 @@
               <button
                 type="button"
                 (click)="retryReconcile()"
-                class="mt-6 block w-full rounded-xl bg-lime py-3 text-center text-sm font-bold text-twilight transition hover:brightness-95"
+                class="mt-6 block w-full rounded-xl bg-star py-3 text-center text-sm font-semibold text-white transition hover:bg-twilight"
               >
                 {{ t().regTryAgainButton }}
               </button>

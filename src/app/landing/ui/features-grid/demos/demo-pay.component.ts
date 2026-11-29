@@ -6,7 +6,7 @@ import { TranslationStore } from '@core/i18n/translation.store';
   selector: 'app-demo-pay',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   template: `
-    <div class="w-full max-w-[380px] rounded-2xl bg-white p-4 shadow-[0_20px_50px_rgba(8,54,69,0.3)]">
+    <div class="w-full max-w-[380px] rounded-2xl bg-white p-4 shadow-[0_20px_50px_rgba(18,48,74,0.3)]">
       <div class="mb-4 flex items-center gap-3">
         <span class="flex h-10 w-10 items-center justify-center rounded-xl bg-star text-white"><ion-icon name="receipt-outline" class="text-xl"></ion-icon></span>
         <div class="leading-tight">

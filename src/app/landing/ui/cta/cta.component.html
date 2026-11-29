@@ -1,43 +1,50 @@
-<section class="relative overflow-hidden bg-white px-4 pb-6 pt-14 sm:px-8 sm:pt-20 lg:px-16 lg:pt-[88px]">
-  <div class="mx-auto flex max-w-4xl flex-col items-center gap-5 text-center">
-    <h2 class="font-display text-3xl font-semibold leading-tight tracking-[-0.03em] text-twilight sm:text-5xl">
-      {{ t().cta.titleA }}
-      <span class="text-star">{{ t().cta.titleB }}</span>
-    </h2>
-    <p class="max-w-xl text-[15px] text-muted">{{ t().cta.subtitle }}</p>
-    <div class="flex flex-col items-center gap-3 sm:flex-row">
-      <button
-        type="button"
-        (click)="booking.open('cta')"
-        class="rounded-full bg-twilight px-7 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-star"
-      >
-        {{ t().scheduleDemo }}
-      </button>
-      <a
-        href="#pricing"
-        class="inline-flex items-center gap-2 rounded-full border border-twilight/20 bg-white px-7 py-3.5 text-sm font-semibold text-twilight transition-colors hover:border-twilight"
-      >
-        {{ t().startNow }}
-        <ion-icon name="arrow-forward-outline"></ion-icon>
-      </a>
+<section class="bg-white px-4 pb-6 pt-14 sm:px-8 sm:pt-20 lg:px-[120px] lg:pt-24">
+  <div class="mx-auto max-w-[1200px]">
+    <div class="relative flex min-h-[440px] flex-col items-center justify-center gap-5 overflow-hidden rounded-3xl bg-brand-800 px-6 py-12 text-center">
+      <img [src]="media.ctaPhoto" alt="" class="absolute inset-0 h-full w-full object-cover" loading="lazy" />
+      <div class="absolute inset-0 bg-twilight/70" aria-hidden="true"></div>
+
+      <h2 class="relative max-w-[760px] font-display text-3xl font-semibold leading-[1.1] tracking-[-0.03em] text-white sm:text-5xl">
+        {{ t().cta.titleA }} {{ t().cta.titleB }}
+      </h2>
+      <p class="relative max-w-xl text-base text-white/85">{{ t().cta.subtitle }}</p>
+      <div class="relative flex flex-col items-center gap-3 sm:flex-row">
+        <button
+          type="button"
+          (click)="booking.open('cta')"
+          class="inline-flex items-center gap-2 rounded-lg bg-white px-6 py-3.5 text-[15px] font-semibold text-twilight transition-colors hover:bg-sand"
+        >
+          {{ t().scheduleDemo }}
+          <ion-icon name="arrow-forward-outline" class="-rotate-45"></ion-icon>
+        </button>
+        <a
+          href="#pricing"
+          class="inline-flex items-center gap-2 rounded-lg border border-white/50 bg-white/10 px-6 py-3.5 text-[15px] font-semibold text-white transition-colors hover:bg-white/20"
+        >
+          {{ t().startNow }}
+          <ion-icon name="arrow-forward-outline"></ion-icon>
+        </a>
+      </div>
     </div>
+
+    <footer class="mt-12 pb-2">
+      <div class="flex flex-col items-center justify-between gap-6 sm:flex-row">
+        <div class="flex flex-col items-center gap-2.5 sm:items-start">
+          <a href="#" class="flex items-center gap-2" [attr.aria-label]="brand">
+            <img src="img/logo-mark.png" alt="" class="h-7 w-auto" loading="lazy" />
+            <span class="ml-0.5 font-display text-[22px] font-extrabold tracking-tight text-twilight">Tax<span class="text-star">offix</span></span>
+          </a>
+          <p class="text-sm text-muted">{{ t().footer.tagline }}</p>
+        </div>
+        <nav class="flex flex-wrap items-center justify-center gap-x-8 gap-y-2 text-sm font-medium text-twilight">
+          <a href="#features" class="hover:text-star">{{ t().nav.features }}</a>
+          <a href="#pricing" class="hover:text-star">{{ t().nav.pricing }}</a>
+          <a href="#faq" class="hover:text-star">{{ t().nav.faq }}</a>
+          <a routerLink="/privacy" class="hover:text-star">{{ t().footer.privacy }}</a>
+          <a routerLink="/terms" class="hover:text-star">{{ t().footer.terms }}</a>
+        </nav>
+      </div>
+      <p class="mt-7 border-t border-line pt-5 text-[13px] text-muted">© {{ year }} {{ legalName }}. {{ t().footer.rights }}</p>
+    </footer>
   </div>
-
-  <footer class="mt-14 border-t border-line pt-8">
-    <div class="flex flex-col items-center justify-between gap-4 text-sm text-muted sm:flex-row">
-      <p>{{ t().footer.tagline }}</p>
-      <nav class="flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
-        <a href="#features" class="hover:text-twilight">{{ t().nav.features }}</a>
-        <a href="#pricing" class="hover:text-twilight">{{ t().nav.pricing }}</a>
-        <a href="#faq" class="hover:text-twilight">{{ t().nav.faq }}</a>
-        <a routerLink="/privacy" class="hover:text-twilight">{{ t().footer.privacy }}</a>
-        <a routerLink="/terms" class="hover:text-twilight">{{ t().footer.terms }}</a>
-      </nav>
-    </div>
-
-    <p class="pointer-events-none mt-6 select-none text-center font-display text-[22vw] font-extrabold leading-[0.8] tracking-[-0.05em] text-twilight/10 sm:text-[18vw] lg:text-[260px]" aria-hidden="true">
-      {{ brand.toLowerCase() }}
-    </p>
-    <p class="mt-4 text-center text-xs text-twilight/50">© {{ year }} {{ legalName }}. {{ t().footer.rights }}</p>
-  </footer>
 </section>

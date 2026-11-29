@@ -84,7 +84,7 @@
       }
 
       <!-- Métricas -->
-      <article class="grid grid-cols-2 divide-line rounded-xl border border-line bg-white sm:grid-cols-3 sm:divide-x">
+      <article class="grid grid-cols-2 divide-line rounded-xl border border-line bg-white lg:grid-cols-4 lg:divide-x">
         <div class="min-w-0 px-5 py-4">
           <p class="text-[11px] font-semibold uppercase tracking-wide text-muted">{{ t().accOvPlanEyebrow }}</p>
           <p class="mt-1 truncate text-lg font-semibold text-twilight">{{ data.plan.name }}</p>
@@ -97,71 +97,104 @@
             {{ statusLabel() }}
           </p>
         </div>
-        <div class="col-span-2 min-w-0 border-t border-line px-5 py-4 sm:col-span-1 sm:border-t-0">
+        <div class="min-w-0 border-t border-line px-5 py-4 lg:border-t-0">
           <p class="text-[11px] font-semibold uppercase tracking-wide text-muted">{{ t().accOvNextChargeLabel }}</p>
           <p class="mt-1 text-sm font-semibold text-twilight">{{ nextDateLabel() }}</p>
           @if (renewsInLabel(); as countdown) {
             <p class="text-[13px] text-muted">{{ countdown }}</p>
           }
         </div>
+        <div class="min-w-0 border-t border-line px-5 py-4 lg:border-t-0">
+          <p class="text-[11px] font-semibold uppercase tracking-wide text-muted">{{ t().accOvSeatsTitle }}</p>
+          <p class="mt-1 text-lg font-semibold text-twilight tabular-nums">{{ seatsCount() }}</p>
+          <p class="truncate text-[13px] text-muted">{{ seatsBreakdown() }}</p>
+        </div>
       </article>
 
-      <!-- Asientos -->
-      <article class="flex flex-col rounded-xl border border-line bg-white p-5">
-        <div class="flex items-center justify-between gap-3">
-          <h2 class="text-sm font-semibold text-twilight">{{ t().accOvSeatsTitle }}</h2>
-          <a routerLink="/account/seats" class="text-[13px] font-semibold text-star hover:underline">
-            {{ t().accOvBuySeats }}
-          </a>
-        </div>
-
-        <p class="mt-3 text-2xl font-semibold text-twilight tabular-nums">{{ seatsLabel() }}</p>
-
-        @if (seatsPercent(); as percent) {
-          <div class="mt-3 h-2 w-full overflow-hidden rounded-full bg-sand">
-            <div class="h-full rounded-full bg-star transition-[width] duration-500" [style.width.%]="percent"></div>
+      <!-- Dos columnas en escritorio: la lista larga a la izquierda, lo que se consulta de un vistazo a la derecha. -->
+      <div class="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <!-- Productos y complementos -->
+        <article class="overflow-hidden rounded-xl border border-line bg-white">
+          <div class="flex items-center justify-between gap-3 px-5 py-4">
+            <div class="min-w-0">
+              <h2 class="text-sm font-semibold text-twilight">{{ t().accOvAddOnsListTitle }}</h2>
+              <p class="mt-0.5 text-[13px] text-muted">{{ activeAddOnsLabel() }} · {{ addOnsSummary() }}</p>
+            </div>
+            <a routerLink="/account/add-ons" class="shrink-0 text-[13px] font-semibold text-star hover:underline">
+              {{ t().accOvManageAddOns }}
+            </a>
           </div>
-        }
 
-        <p class="mt-3 text-[13px] text-muted">{{ seatsBreakdown() }}</p>
-      </article>
+          @if (data.addOns.length > 0) {
+            <ul>
+              @for (addOn of data.addOns; track addOn.code) {
+                <li class="flex flex-wrap items-center justify-between gap-2 border-t border-line px-5 py-3">
+                  <div class="min-w-0">
+                    <p class="truncate text-sm font-medium text-twilight">{{ displayName(addOn) }}</p>
+                    @if (addOnDetail(addOn); as detail) {
+                      <p class="text-xs text-muted">{{ detail }}</p>
+                    }
+                  </div>
+                  <span class="inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold"
+                    [class]="addOn.eligibility === 'Active' ? 'bg-azure/20 text-twilight'
+                      : addOn.eligibility === 'Included' ? 'bg-sand text-twilight'
+                      : 'border border-line text-muted'">
+                    @if (addOn.eligibility === 'Active') {
+                      <span class="h-1.5 w-1.5 rounded-full bg-star"></span>
+                    }
+                    {{ addOnStatusLabel(addOn) }}
+                  </span>
+                </li>
+              }
+            </ul>
+          }
+        </article>
 
-      <!-- Productos y complementos -->
-      <article class="overflow-hidden rounded-xl border border-line bg-white">
-        <div class="flex items-center justify-between gap-3 px-5 py-4">
-          <div class="min-w-0">
-            <h2 class="text-sm font-semibold text-twilight">{{ t().accOvAddOnsListTitle }}</h2>
-            <p class="mt-0.5 text-[13px] text-muted">{{ activeAddOnsLabel() }} · {{ addOnsSummary() }}</p>
-          </div>
-          <a routerLink="/account/add-ons" class="shrink-0 text-[13px] font-semibold text-star hover:underline">
-            {{ t().accOvManageAddOns }}
-          </a>
-        </div>
+        <div class="space-y-4">
+          <!-- Asientos -->
+          <article class="flex flex-col rounded-xl border border-line bg-white p-5">
+            <div class="flex items-center justify-between gap-3">
+              <h2 class="text-sm font-semibold text-twilight">{{ t().accOvSeatsTitle }}</h2>
+              <a routerLink="/account/seats" class="text-[13px] font-semibold text-star hover:underline">
+                {{ t().accOvBuySeats }}
+              </a>
+            </div>
 
-        @if (data.addOns.length > 0) {
-          <ul>
-            @for (addOn of data.addOns; track addOn.code) {
-              <li class="flex flex-wrap items-center justify-between gap-2 border-t border-line px-5 py-3">
-                <div class="min-w-0">
-                  <p class="truncate text-sm font-medium text-twilight">{{ displayName(addOn) }}</p>
-                  @if (addOnDetail(addOn); as detail) {
-                    <p class="text-xs text-muted">{{ detail }}</p>
-                  }
-                </div>
-                <span class="inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold"
-                  [class]="addOn.eligibility === 'Active' ? 'bg-azure/20 text-twilight'
-                    : addOn.eligibility === 'Included' ? 'bg-sand text-twilight'
-                    : 'border border-line text-muted'">
-                  @if (addOn.eligibility === 'Active') {
-                    <span class="h-1.5 w-1.5 rounded-full bg-star"></span>
-                  }
-                  {{ addOnStatusLabel(addOn) }}
-                </span>
-              </li>
+            <p class="mt-3 text-2xl font-semibold text-twilight tabular-nums">{{ seatsLabel() }}</p>
+
+            @if (seatsPercent(); as percent) {
+              <div class="mt-3 h-2 w-full overflow-hidden rounded-full bg-sand">
+                <div class="h-full rounded-full bg-star transition-[width] duration-500" [style.width.%]="percent"></div>
+              </div>
             }
-          </ul>
-        }
-      </article>
+
+            <p class="mt-3 text-[13px] text-muted">{{ seatsBreakdown() }}</p>
+          </article>
+
+          <!-- Últimos cobros: atajo al historial, solo si hay algo que mostrar. -->
+          @if (recentPayments().length > 0) {
+            <article class="overflow-hidden rounded-xl border border-line bg-white">
+              <div class="flex items-center justify-between gap-3 px-5 py-4">
+                <h2 class="text-sm font-semibold text-twilight">{{ t().accBillingTitle }}</h2>
+                <a routerLink="/account/billing" class="shrink-0 text-[13px] font-semibold text-star hover:underline">
+                  {{ t().accOvSeeBilling }}
+                </a>
+              </div>
+              <ul>
+                @for (payment of recentPayments(); track payment.id) {
+                  <li class="flex items-center justify-between gap-3 border-t border-line px-5 py-3">
+                    <div class="min-w-0">
+                      <p class="truncate text-sm font-medium text-twilight">{{ paymentDescription(payment) }}</p>
+                      <p class="text-xs text-muted">{{ paymentDate(payment) }} · {{ paymentStatus(payment) }}</p>
+                    </div>
+                    <p class="shrink-0 text-sm font-semibold text-twilight tabular-nums">{{ paymentAmount(payment) }}</p>
+                  </li>
+                }
+              </ul>
+            </article>
+          }
+        </div>
+      </div>
     </div>
   }
 </section>

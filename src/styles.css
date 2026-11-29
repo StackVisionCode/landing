@@ -11,6 +11,16 @@
   }
 }
 
+/* Iconos siempre visibles.
+   ionicons oculta cada <ion-icon> (`visibility: hidden`) hasta marcarlo con la clase `hydrated`. En las
+   páginas prerenderizadas esa clase se pierde: al hidratar, Angular reescribe el atributo `class` de los
+   iconos que llevan clases propias en el template y borra la que puso ionicons, así que el icono quedaba
+   dibujado pero invisible para siempre. Aquí se anula ese ocultamiento: un icono que todavía no cargó
+   simplemente no pinta nada, y uno que ya cargó nunca vuelve a esconderse. */
+ion-icon {
+  visibility: inherit !important;
+}
+
 /* Resalte de titulares: Bold Blue de marca, sin gradiente. */
 .highlight {
   color: #1e466b;

@@ -22,15 +22,21 @@ module.exports = {
           900: '#16334D',
         },
         ink: '#0D0D0D',
-        // Paleta del landing Taxoffix (propuesta C).
-        cream: '#F8F4ED',
-        sand: '#F4EDE4',
-        lime: '#E3FF00',
-        azure: '#4DD8FF',
+        // Paleta del sitio (landing V4, registro y Account): solo azules y neutros fríos.
+        // Los nombres vienen de la propuesta anterior y se conservan para no tocar cientos de
+        // clases; lo que cambia es el valor. Guía rápida de qué es cada uno hoy:
+        //   twilight = azul marino (texto y superficies oscuras)   star  = azul de acción
+        //   azure    = azul claro de apoyo                          lime  = acento claro sobre oscuro
+        //   cream    = fondo neutro de página                       sand  = tinte azul muy suave
+        //   muted    = texto secundario                             line  = bordes
+        cream: '#F4F6F9',
+        sand: '#EEF6FE',
+        lime: '#B4DBF9',
+        azure: '#67BAF4',
         star: '#057BC1',
-        twilight: '#083645',
-        muted: '#3E5F6B',
-        line: '#E4DCCF',
+        twilight: '#12304A',
+        muted: '#5B7083',
+        line: '#E1EAF2',
       },
       fontFamily: {
         sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],

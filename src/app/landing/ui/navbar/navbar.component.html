@@ -1,166 +1,186 @@
-<header class="sticky top-3 z-40 px-3 pt-3 sm:px-4 sm:pt-4">
-  <div
-    class="mx-auto max-w-5xl border border-line shadow-[0_6px_20px_rgba(8,54,69,0.1)] transition-[background-color,border-radius] duration-300"
-    [class.rounded-full]="!mobileMenuOpen()"
-    [class.rounded-[28px]]="mobileMenuOpen()"
-    [class.bg-white]="!scrolled()"
-    [class.bg-white/85]="scrolled()"
-    [class.backdrop-blur-md]="scrolled()"
-  >
-    <div
-      class="flex items-center justify-between pl-5 pr-2 transition-[height] duration-300 sm:pl-6"
-      [class.h-14]="!scrolled()"
-      [class.h-12]="scrolled()"
-    >
-      <a href="#" class="flex items-center gap-2" [attr.aria-label]="brand">
-        <img src="img/logo-mark.png" alt="" class="h-7 w-auto" />
-        <span class="ml-0.5 font-display text-[22px] font-extrabold tracking-tight text-twilight">Tax<span class="text-star">offix</span></span>
-      </a>
+<header
+  class="fixed inset-x-0 top-0 z-40 border-b transition-[background-color,border-color,box-shadow] duration-300"
+  [class.border-white/20]="!solid()"
+  [class.bg-transparent]="!solid()"
+  [class.border-line]="solid()"
+  [class.bg-white/95]="solid()"
+  [class.backdrop-blur-md]="solid()"
+  [class.shadow-sm]="solid()"
+>
+  <div class="mx-auto flex h-[72px] max-w-[1440px] items-center justify-between px-4 sm:px-8 lg:px-[120px]">
+    <a href="#" class="flex items-center gap-2" [attr.aria-label]="brand">
+      <img src="img/logo-mark.png" alt="" class="h-7 w-auto transition-[filter] duration-300" [class.brightness-0]="!solid()" [class.invert]="!solid()" />
+      <span
+        class="ml-0.5 font-display text-[22px] font-extrabold tracking-tight transition-colors duration-300"
+        [class.text-white]="!solid()"
+        [class.text-twilight]="solid()"
+      >Tax<span [class.text-star]="solid()">offix</span></span>
+    </a>
 
-      <nav class="relative hidden w-[380px] items-center justify-center gap-1 md:flex" (mouseleave)="onNavLeave()">
+    <nav class="relative hidden items-center justify-center gap-1 md:flex" (mouseleave)="onNavLeave()">
+      <span
+        class="pointer-events-none absolute inset-y-0.5 left-0 z-0 rounded-full transition-[transform,width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+        [class.bg-white/15]="!solid()"
+        [class.bg-cream]="solid()"
+        [style.width.px]="sliderStyle().width"
+        [style.transform]="'translateX(' + sliderStyle().left + 'px)'"
+        [style.opacity]="sliderStyle().opacity"
+      ></span>
+
+      @for (link of navLinks(); track link.id) {
+        <a
+          #navLink
+          [href]="'#' + link.id"
+          (click)="scrollToSection($event, link.id)"
+          (mouseenter)="onLinkHover(link.id)"
+          class="relative z-10 rounded-full px-3.5 py-2 text-sm font-medium transition-colors"
+          [class.text-white]="!solid()"
+          [class.text-muted]="solid() && activeSection() !== link.id"
+          [class.hover:text-twilight]="solid()"
+          [class.text-twilight]="solid() && activeSection() === link.id"
+        >
+          {{ link.label }}
+          @if (activeSection() === link.id) {
+            <span class="absolute bottom-0.5 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full" [class.bg-star]="solid()" [class.bg-white]="!solid()"></span>
+          }
+        </a>
+      }
+    </nav>
+
+    <div class="hidden items-center gap-3 md:flex">
+      <div
+        class="relative flex w-[84px] items-center rounded-full p-0.5 text-xs font-semibold transition-colors duration-300"
+        [class.bg-white/15]="!solid()"
+        [class.bg-cream]="solid()"
+        role="group"
+        aria-label="Idioma / Language"
+      >
         <span
-          class="pointer-events-none absolute inset-y-0.5 left-0 z-0 rounded-full bg-cream transition-[transform,width] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
-          [style.width.px]="sliderStyle().width"
-          [style.transform]="'translateX(' + sliderStyle().left + 'px)'"
-          [style.opacity]="sliderStyle().opacity"
+          class="pointer-events-none absolute inset-y-0.5 left-0.5 w-[calc(50%-2px)] rounded-full bg-white shadow-sm transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+          [class.translate-x-full]="lang() === 'en'"
         ></span>
-
-        @for (link of navLinks(); track link.id) {
+        <button
+          type="button"
+          (click)="lang() !== 'es' && toggleLang()"
+          [attr.aria-pressed]="lang() === 'es'"
+          class="relative z-10 flex-1 rounded-full py-1 text-center transition-colors duration-300"
+          [class.text-twilight]="lang() === 'es'"
+          [class.text-white]="lang() !== 'es' && !solid()"
+          [class.text-muted]="lang() !== 'es' && solid()"
+        >
+          ES
+        </button>
+        <button
+          type="button"
+          (click)="lang() !== 'en' && toggleLang()"
+          [attr.aria-pressed]="lang() === 'en'"
+          class="relative z-10 flex-1 rounded-full py-1 text-center transition-colors duration-300"
+          [class.text-twilight]="lang() === 'en'"
+          [class.text-white]="lang() !== 'en' && !solid()"
+          [class.text-muted]="lang() !== 'en' && solid()"
+        >
+          EN
+        </button>
+      </div>
+      <div class="relative">
+        <button
+          type="button"
+          (click)="toggleAccess($event)"
+          aria-haspopup="menu"
+          [attr.aria-expanded]="accessOpen()"
+          class="flex items-center gap-1.5 rounded-lg px-5 py-2.5 text-sm font-semibold transition-colors active:scale-95"
+          [class.bg-white]="!solid()"
+          [class.text-twilight]="!solid()"
+          [class.hover:bg-sand]="!solid()"
+          [class.bg-twilight]="solid()"
+          [class.text-white]="solid()"
+          [class.hover:bg-star]="solid()"
+        >
+          {{ t().access }}
+          <ion-icon name="chevron-down-outline" class="text-sm transition-transform duration-300 motion-reduce:transition-none" [class.rotate-180]="accessOpen()"></ion-icon>
+        </button>
+        <div
+          role="menu"
+          class="absolute right-0 top-full mt-2 w-48 origin-top-right overflow-hidden rounded-2xl border border-line bg-white p-1.5 shadow-[0_12px_30px_rgba(18,48,74,0.18)] transition-[opacity,transform,visibility] duration-200 ease-out motion-reduce:transition-none"
+          [class.visible]="accessOpen()"
+          [class.opacity-100]="accessOpen()"
+          [class.scale-100]="accessOpen()"
+          [class.translate-y-0]="accessOpen()"
+          [class.invisible]="!accessOpen()"
+          [class.opacity-0]="!accessOpen()"
+          [class.scale-95]="!accessOpen()"
+          [class.-translate-y-1]="!accessOpen()"
+        >
           <a
-            #navLink
-            [href]="'#' + link.id"
-            (click)="scrollToSection($event, link.id)"
-            (mouseenter)="onLinkHover(link.id)"
-            class="relative z-10 rounded-full px-3.5 py-2 text-sm font-medium text-muted transition-colors hover:text-twilight"
-            [class.text-twilight]="activeSection() === link.id"
-          >
-            {{ link.label }}
-            @if (activeSection() === link.id) {
-              <span class="absolute bottom-0.5 left-1/2 h-1 w-1 -translate-x-1/2 rounded-full bg-star"></span>
-            }
-          </a>
-        }
-      </nav>
-
-      <div class="hidden items-center gap-2 md:flex">
-        <div class="relative flex w-[84px] items-center rounded-full bg-cream p-0.5 text-xs font-semibold" role="group" aria-label="Idioma / Language">
-          <span
-            class="pointer-events-none absolute inset-y-0.5 left-0.5 w-[calc(50%-2px)] rounded-full bg-white shadow-sm transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
-            [class.translate-x-full]="lang() === 'en'"
-          ></span>
-          <button
-            type="button"
-            (click)="lang() !== 'es' && toggleLang()"
-            [attr.aria-pressed]="lang() === 'es'"
-            class="relative z-10 flex-1 rounded-full py-1 text-center transition-colors duration-300"
-            [class.text-twilight]="lang() === 'es'"
-            [class.text-muted]="lang() !== 'es'"
-          >
-            ES
-          </button>
-          <button
-            type="button"
-            (click)="lang() !== 'en' && toggleLang()"
-            [attr.aria-pressed]="lang() === 'en'"
-            class="relative z-10 flex-1 rounded-full py-1 text-center transition-colors duration-300"
-            [class.text-twilight]="lang() === 'en'"
-            [class.text-muted]="lang() !== 'en'"
-          >
-            EN
-          </button>
-        </div>
-        <div class="relative">
-          <button
-            type="button"
-            (click)="toggleAccess($event)"
-            aria-haspopup="menu"
-            [attr.aria-expanded]="accessOpen()"
-            class="flex items-center gap-1.5 rounded-full bg-twilight px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-star active:scale-95"
-          >
-            {{ t().access }}
-            <ion-icon name="chevron-down-outline" class="text-sm transition-transform duration-300 motion-reduce:transition-none" [class.rotate-180]="accessOpen()"></ion-icon>
-          </button>
-          <div
-            role="menu"
-            class="absolute right-0 top-full mt-2 w-48 origin-top-right overflow-hidden rounded-2xl border border-line bg-white p-1.5 shadow-[0_12px_30px_rgba(8,54,69,0.18)] transition-[opacity,transform,visibility] duration-200 ease-out motion-reduce:transition-none"
-            [class.visible]="accessOpen()"
+            role="menuitem"
+            [routerLink]="signInPath"
+            [attr.tabindex]="accessOpen() ? 0 : -1"
+            class="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-twilight transition-[background-color,opacity,transform] duration-300 hover:bg-cream motion-reduce:transition-none"
             [class.opacity-100]="accessOpen()"
-            [class.scale-100]="accessOpen()"
-            [class.translate-y-0]="accessOpen()"
-            [class.invisible]="!accessOpen()"
+            [class.translate-x-0]="accessOpen()"
+            [class.delay-75]="accessOpen()"
             [class.opacity-0]="!accessOpen()"
-            [class.scale-95]="!accessOpen()"
-            [class.-translate-y-1]="!accessOpen()"
+            [class.-translate-x-2]="!accessOpen()"
           >
-            <a
-              role="menuitem"
-              [routerLink]="signInPath"
-              [attr.tabindex]="accessOpen() ? 0 : -1"
-              class="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-twilight transition-[background-color,opacity,transform] duration-300 hover:bg-cream motion-reduce:transition-none"
-              [class.opacity-100]="accessOpen()"
-              [class.translate-x-0]="accessOpen()"
-              [class.delay-75]="accessOpen()"
-              [class.opacity-0]="!accessOpen()"
-              [class.-translate-x-2]="!accessOpen()"
-            >
-              <ion-icon name="log-in-outline" class="text-lg text-star"></ion-icon>
-              {{ t().signIn }}
-            </a>
-            <a
-              role="menuitem"
-              [href]="siteConfig.appUrl"
-              [attr.tabindex]="accessOpen() ? 0 : -1"
-              class="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-twilight transition-[background-color,opacity,transform] duration-300 hover:bg-cream motion-reduce:transition-none"
-              [class.opacity-100]="accessOpen()"
-              [class.translate-x-0]="accessOpen()"
-              [class.delay-150]="accessOpen()"
-              [class.opacity-0]="!accessOpen()"
-              [class.-translate-x-2]="!accessOpen()"
-            >
-              <ion-icon name="apps-outline" class="text-lg text-star"></ion-icon>
-              {{ t().goToApp }}
-            </a>
-          </div>
+            <ion-icon name="log-in-outline" class="text-lg text-star"></ion-icon>
+            {{ t().signIn }}
+          </a>
+          <a
+            role="menuitem"
+            [href]="siteConfig.appUrl"
+            [attr.tabindex]="accessOpen() ? 0 : -1"
+            class="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium text-twilight transition-[background-color,opacity,transform] duration-300 hover:bg-cream motion-reduce:transition-none"
+            [class.opacity-100]="accessOpen()"
+            [class.translate-x-0]="accessOpen()"
+            [class.delay-150]="accessOpen()"
+            [class.opacity-0]="!accessOpen()"
+            [class.-translate-x-2]="!accessOpen()"
+          >
+            <ion-icon name="apps-outline" class="text-lg text-star"></ion-icon>
+            {{ t().goToApp }}
+          </a>
         </div>
       </div>
-
-      <button
-        type="button"
-        (click)="toggleMobileMenu()"
-        class="flex h-10 w-10 items-center justify-center rounded-full text-twilight hover:bg-cream md:hidden"
-        [attr.aria-label]="mobileMenuOpen() ? 'Cerrar menú' : 'Abrir menú'"
-        [attr.aria-expanded]="mobileMenuOpen()"
-      >
-        <ion-icon [name]="mobileMenuOpen() ? 'close-outline' : 'menu-outline'" class="text-2xl"></ion-icon>
-      </button>
     </div>
 
-    @if (mobileMenuOpen()) {
-      <nav class="flex max-h-[calc(100dvh-6.5rem)] flex-col gap-1 overflow-y-auto overscroll-contain border-t border-line px-3 py-3 md:hidden">
-        @for (link of navLinks(); track link.id) {
-          <a
-            [href]="'#' + link.id"
-            (click)="scrollToSection($event, link.id)"
-            class="rounded-xl px-3 py-2.5 text-sm font-medium text-twilight transition-colors hover:bg-cream"
-            [class.bg-cream]="activeSection() === link.id"
-          >
-            {{ link.label }}
-          </a>
-        }
-        <a [routerLink]="signInPath" (click)="closeMobileMenu()" class="rounded-xl px-3 py-2.5 text-sm font-medium text-twilight hover:bg-cream">
-          {{ t().signIn }}
-        </a>
-        <a [href]="siteConfig.appUrl" (click)="closeMobileMenu()" class="rounded-xl px-3 py-2.5 text-sm font-medium text-twilight hover:bg-cream">{{ t().goToApp }}</a>
-        <div class="mt-1 flex items-center gap-3 border-t border-line pt-3">
-          <button
-            type="button"
-            (click)="toggleLang()"
-            class="rounded-full border border-line px-4 py-2 text-xs font-semibold text-muted"
-          >
-            {{ lang() === 'es' ? 'EN' : 'ES' }}
-          </button>
-        </div>
-      </nav>
-    }
+    <button
+      type="button"
+      (click)="toggleMobileMenu()"
+      class="flex h-10 w-10 items-center justify-center rounded-full md:hidden"
+      [class.text-white]="!solid()"
+      [class.text-twilight]="solid()"
+      [attr.aria-label]="mobileMenuOpen() ? 'Cerrar menú' : 'Abrir menú'"
+      [attr.aria-expanded]="mobileMenuOpen()"
+    >
+      <ion-icon [name]="mobileMenuOpen() ? 'close-outline' : 'menu-outline'" class="text-2xl"></ion-icon>
+    </button>
   </div>
+
+  @if (mobileMenuOpen()) {
+    <nav class="flex max-h-[calc(100dvh-4.5rem)] flex-col gap-1 overflow-y-auto overscroll-contain border-t border-line bg-white px-3 py-3 md:hidden">
+      @for (link of navLinks(); track link.id) {
+        <a
+          [href]="'#' + link.id"
+          (click)="scrollToSection($event, link.id)"
+          class="rounded-xl px-3 py-2.5 text-sm font-medium text-twilight transition-colors hover:bg-cream"
+          [class.bg-cream]="activeSection() === link.id"
+        >
+          {{ link.label }}
+        </a>
+      }
+      <a [routerLink]="signInPath" (click)="closeMobileMenu()" class="rounded-xl px-3 py-2.5 text-sm font-medium text-twilight hover:bg-cream">
+        {{ t().signIn }}
+      </a>
+      <a [href]="siteConfig.appUrl" (click)="closeMobileMenu()" class="rounded-xl px-3 py-2.5 text-sm font-medium text-twilight hover:bg-cream">{{ t().goToApp }}</a>
+      <div class="mt-1 flex items-center gap-3 border-t border-line pt-3">
+        <button
+          type="button"
+          (click)="toggleLang()"
+          class="rounded-full border border-line px-4 py-2 text-xs font-semibold text-muted"
+        >
+          {{ lang() === 'es' ? 'EN' : 'ES' }}
+        </button>
+      </div>
+    </nav>
+  }
 </header>

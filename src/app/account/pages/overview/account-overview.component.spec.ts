@@ -83,6 +83,7 @@ describe('AccountOverviewComponent', () => {
     const api = {
       get: vi.fn(() => (data ? of(data) : throwError(() => new Error('boom')))),
       limits: vi.fn(() => limitsResult),
+      payments: vi.fn(() => of({ items: [], totalCount: 0 })),
       cancelPendingPlanChange: vi.fn(() => of(void 0)),
       ...overrides,
     };
@@ -114,6 +115,43 @@ describe('AccountOverviewComponent', () => {
     expect(component.priceLabel()).toContain('49');
     expect(component.nextDateLabel()).toContain('2026');
     expect(component.statusTone()).toBe('ok');
+  });
+
+  it('muestra los últimos cobros como atajo al historial', () => {
+    const payments = of({
+      items: [
+        {
+          id: 'pay1',
+          status: 'Succeeded',
+          type: 'SubscriptionRenewal',
+          amountCents: 4900,
+          currency: 'USD',
+          refundedAmountCents: 0,
+          providerCode: 'stripe',
+          paidAtUtc: '2026-09-01T00:00:00Z',
+          createdAtUtc: '2026-09-01T00:00:00Z',
+          hasReceipt: true,
+          canRetry: false,
+        },
+      ],
+      totalCount: 1,
+    });
+    const { component, page } = create(subscription(), of(limits), { payments: vi.fn(() => payments) });
+
+    expect(component.recentPayments().length).toBe(1);
+    expect(component.paymentAmount(component.recentPayments()[0])).toContain('49');
+    expect(page.querySelector('a[href="/account/billing"]')).not.toBeNull();
+    expect(component.seatsCount()).toBe('7 / 10');
+  });
+
+  it('sigue sirviendo el resumen si el historial de cobros no responde', () => {
+    const { component, page } = create(subscription(), of(limits), {
+      payments: vi.fn(() => throwError(() => new Error('boom'))),
+    });
+
+    expect(component.failed()).toBe(false);
+    expect(component.recentPayments()).toEqual([]);
+    expect(page.textContent).toContain('Pro');
   });
 
   it('compone los asientos usados con el dato de Auth', () => {

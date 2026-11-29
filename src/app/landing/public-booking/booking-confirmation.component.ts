@@ -26,7 +26,7 @@ import {
   zoneLabel,
 } from '@core/public-booking/slot-calendar';
 
-const CONFETTI_COLORS = ['#E3FF00', '#4DD8FF', '#057BC1', '#083645'];
+const CONFETTI_COLORS = ['#B4DBF9', '#67BAF4', '#057BC1', '#12304A'];
 
 /**
  * La demo confirmada (DEMO-11): check animado, la tarjeta con el anfitrión y la hora, "Add to calendar" como

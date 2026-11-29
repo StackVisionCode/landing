@@ -1,142 +1,22 @@
-/* Entrada escalonada del hero + la historia (antes → Taxoffix → después).
-   Los retardos llegan por --d desde la plantilla. Se usa `translate`
-   (propiedad individual) para no pisar los `rotate-*` de Tailwind. */
+/* Entrada suave de la frase y los botones; sin movimiento si el usuario lo pide. */
 .hero-rise {
-  opacity: 0;
-  translate: 0 18px;
-  animation: hero-rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation: hero-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
   animation-delay: var(--d, 0s);
 }
-
-.story-in {
-  opacity: 0;
-  translate: 0 14px;
-  animation: hero-rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-  animation-delay: var(--d, 0s);
-}
-
-.hero-chip {
-  opacity: 0;
-  scale: 0.4;
-  animation: chip-pop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) 0.35s forwards;
-}
-
 
 @keyframes hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
   to {
     opacity: 1;
-    translate: 0 0;
+    transform: translateY(0);
   }
 }
 
-@keyframes chip-pop {
-  to {
-    opacity: 1;
-    scale: 1;
+@media (prefers-reduced-motion: reduce) {
+  .hero-rise {
+    animation: none;
   }
-}
-
-
-/* ===== La historia: motor Taxoffix =====
-   Móvil: columna (pendientes → motor → resueltos). Desde md: tres zonas con el motor al centro y
-   rieles de conexión. Los pendientes viajan hacia el motor (--tx/--ty) y los resultados salen de él. */
-.story{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
-.story-head{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#3e5f6b}
-.line{display:none}
-.pend,.done{--tx:0px;--ty:var(--dy);--to:50% 100%;--tx2:0px;--ty2:var(--dy2);--to2:50% 0%}
-.pend{position:relative;z-index:1;opacity:calc(1 - var(--p));scale:calc(1 - .85 * var(--p));translate:calc(var(--tx) * var(--p)) calc(var(--ty) * var(--p));transform-origin:var(--to);box-shadow:0 6px 16px rgba(8,54,69,.12),0 0 0 5px rgba(77,216,255,calc(.35 * var(--a))),0 10px 26px rgba(5,123,193,calc(.3 * var(--a)))}
-.done{position:relative;height:58px;border:1px dashed rgba(8,54,69,.25);border-radius:16px}
-.ghost,.done-bob{display:flex;align-items:center;gap:12px;height:100%;padding:0 12px 0 8px}
-.ghost{opacity:.45}
-.done-card{position:absolute;inset:-1px;z-index:1;border-radius:16px;background:#fff;opacity:var(--q);scale:calc(.2 + .8 * var(--q));translate:calc(var(--tx2) * (1 - var(--q))) calc(var(--ty2) * (1 - var(--q)));transform-origin:var(--to2);box-shadow:0 6px 16px rgba(8,54,69,.15),0 10px 28px rgba(5,123,193,calc(.35 * var(--f)))}
-.done-bob{animation:bob 4.6s ease-in-out var(--bd,0s) infinite}
-@keyframes bob{50%{translate:0 -4px;rotate:.4deg}}
-.story-panel{position:relative;z-index:2;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin:6px 0;padding:14px 16px;border-radius:20px;background:#083645;animation:panel-glow 19s linear infinite}
-.core{width:28px;height:28px;opacity:calc(.5 + .5 * var(--w))}
-.core circle{fill:none;stroke-width:2.2;stroke-linecap:round;transform-origin:center;transform-box:fill-box}
-.c1{stroke:#4dd8ff;stroke-dasharray:9 7;animation:spin 6s linear infinite}
-.c2{stroke:#e3ff00;stroke-dasharray:4 8;animation:spin 4s linear infinite reverse}
-.core .c3{fill:#e3ff00;stroke:none}
-@keyframes spin{to{rotate:360deg}}
-.panel-action{display:grid;flex:1 1 140px;min-height:2.6em;align-items:center}
-.lbl{grid-area:1 / 1;display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;line-height:1.3;color:#fff;opacity:0;translate:0 6px}
-.lbl svg{flex:none;color:#e3ff00}
-.cnt-wrap{display:inline-grid}
-.cnt{grid-area:1 / 1;opacity:0}
-.bar{order:9;flex:1 0 100%;height:3px;overflow:hidden;border-radius:2px;background:rgba(255,255,255,.15)}
-.bar i{display:block;height:100%;background:linear-gradient(90deg,#4dd8ff,#e3ff00);transform-origin:left;scale:0 1;animation:bar 19s linear infinite}
-@media (min-width:768px){
-.story{grid-template-columns:minmax(0,1fr) 40px 184px 40px minmax(0,1fr);grid-template-rows:auto repeat(4,auto);row-gap:12px;align-items:center}
-.story-head--l{grid-column:1;grid-row:1}
-.story-head--r{grid-column:5;grid-row:1}
-.pend{grid-column:1;grid-row:var(--r);--tx:132px;--ty:0px;--to:100% 50%}
-.done{grid-column:5;grid-row:var(--r);--tx2:-132px;--ty2:0px;--to2:0% 50%}
-.line{display:block;grid-row:var(--r);height:2px;background:linear-gradient(90deg,rgba(5,123,193,.1),rgba(5,123,193,.4))}
-.line--l{grid-column:2;opacity:calc(1 - var(--p))}
-.line--r{grid-column:4;opacity:calc(1 - var(--q));background:linear-gradient(90deg,rgba(5,123,193,.4),rgba(5,123,193,.1))}
-.story-panel{grid-column:3;grid-row:2 / span 4;flex-direction:column;align-items:flex-start;justify-content:space-between;align-self:stretch;margin:0;padding:18px 16px;border-radius:24px}
-.core{width:60px;height:60px;align-self:center}
-.panel-action{flex:none;width:100%}
-}
-
-/* Línea de tiempo (19 s): cliente i empieza en 1.8 + 4i. Atención → entra al motor → proceso (etiqueta, barra) → sale flotando → cuenta. Todo se reinicia a los 18.3 s. Generado. */
-@property --p{syntax:'<number>';inherits:true;initial-value:0}
-@property --a{syntax:'<number>';inherits:true;initial-value:0}
-@property --q{syntax:'<number>';inherits:true;initial-value:0}
-@property --f{syntax:'<number>';inherits:true;initial-value:0}
-@property --w{syntax:'<number>';inherits:true;initial-value:0}
-.pend-0{animation:pend-0 19s ease-in-out infinite}
-@keyframes pend-0{0%{--p:0;--a:0}9.4%{--a:0}11.5%{--a:1;--p:0}15.7%{--a:0;--p:1}96.3%{--p:1}99.4%{--p:0}100%{--p:0;--a:0}}
-
-.done-0{animation:done-0 19s ease-out infinite}
-@keyframes done-0{0%{--q:0;--f:0}24.2%{--q:0;--f:0}28.9%{--q:1;--f:1}31.5%{--f:0}96.3%{--q:1}99.4%{--q:0}100%{--q:0;--f:0}}
-
-.lbl-0{animation:lbl 19s ease-out 3.0s infinite}
-.pend-1{animation:pend-1 19s ease-in-out infinite}
-@keyframes pend-1{0%{--p:0;--a:0}30.5%{--a:0}32.6%{--a:1;--p:0}36.8%{--a:0;--p:1}96.3%{--p:1}99.4%{--p:0}100%{--p:0;--a:0}}
-
-.done-1{animation:done-1 19s ease-out infinite}
-@keyframes done-1{0%{--q:0;--f:0}45.2%{--q:0;--f:0}50%{--q:1;--f:1}52.6%{--f:0}96.3%{--q:1}99.4%{--q:0}100%{--q:0;--f:0}}
-
-.lbl-1{animation:lbl 19s ease-out 7.0s infinite}
-.pend-2{animation:pend-2 19s ease-in-out infinite}
-@keyframes pend-2{0%{--p:0;--a:0}51.5%{--a:0}53.6%{--a:1;--p:0}57.8%{--a:0;--p:1}96.3%{--p:1}99.4%{--p:0}100%{--p:0;--a:0}}
-
-.done-2{animation:done-2 19s ease-out infinite}
-@keyframes done-2{0%{--q:0;--f:0}66.3%{--q:0;--f:0}71%{--q:1;--f:1}73.6%{--f:0}96.3%{--q:1}99.4%{--q:0}100%{--q:0;--f:0}}
-
-.lbl-2{animation:lbl 19s ease-out 11.0s infinite}
-.pend-3{animation:pend-3 19s ease-in-out infinite}
-@keyframes pend-3{0%{--p:0;--a:0}72.6%{--a:0}74.7%{--a:1;--p:0}78.9%{--a:0;--p:1}96.3%{--p:1}99.4%{--p:0}100%{--p:0;--a:0}}
-
-.done-3{animation:done-3 19s ease-out infinite}
-@keyframes done-3{0%{--q:0;--f:0}87.3%{--q:0;--f:0}92.1%{--q:1;--f:1}94.7%{--f:0}96.3%{--q:1}99.4%{--q:0}100%{--q:0;--f:0}}
-
-.lbl-3{animation:lbl 19s ease-out 15.0s infinite}
-@keyframes panel-glow{0%{box-shadow:0 0 0 0 rgba(77,216,255,0);--w:0}15.2%{box-shadow:0 0 0 0 rgba(77,216,255,0);--w:0}16.3%{box-shadow:0 0 0 6px rgba(77,216,255,.3),0 0 48px rgba(77,216,255,.5);--w:1}24.2%{box-shadow:0 0 0 6px rgba(77,216,255,.3),0 0 48px rgba(77,216,255,.5);--w:1}25.7%{box-shadow:0 0 0 0 rgba(77,216,255,0);--w:0}36.3%{box-shadow:0 0 0 0 rgba(77,216,255,0);--w:0}37.3%{box-shadow:0 0 0 6px rgba(77,216,255,.3),0 0 48px rgba(77,216,255,.5);--w:1}45.2%{box-shadow:0 0 0 6px rgba(77,216,255,.3),0 0 48px rgba(77,216,255,.5);--w:1}46.8%{box-shadow:0 0 0 0 rgba(77,216,255,0);--w:0}57.3%{box-shadow:0 0 0 0 rgba(77,216,255,0);--w:0}58.4%{box-shadow:0 0 0 6px rgba(77,216,255,.3),0 0 48px rgba(77,216,255,.5);--w:1}66.3%{box-shadow:0 0 0 6px rgba(77,216,255,.3),0 0 48px rgba(77,216,255,.5);--w:1}67.8%{box-shadow:0 0 0 0 rgba(77,216,255,0);--w:0}78.4%{box-shadow:0 0 0 0 rgba(77,216,255,0);--w:0}79.4%{box-shadow:0 0 0 6px rgba(77,216,255,.3),0 0 48px rgba(77,216,255,.5);--w:1}87.3%{box-shadow:0 0 0 6px rgba(77,216,255,.3),0 0 48px rgba(77,216,255,.5);--w:1}88.9%{box-shadow:0 0 0 0 rgba(77,216,255,0);--w:0}100%{box-shadow:0 0 0 0 rgba(77,216,255,0);--w:0}}
-
-@keyframes bar{0%{scale:0 1}15.7%{scale:0 1}25.2%{scale:1 1}25.4%{scale:0 1}36.8%{scale:0 1}46.3%{scale:1 1}46.5%{scale:0 1}57.8%{scale:0 1}67.3%{scale:1 1}67.5%{scale:0 1}78.9%{scale:0 1}88.4%{scale:1 1}88.6%{scale:0 1}100%{scale:0 1}}
-
-@keyframes lbl{0%{opacity:0;translate:0 6px}1.5%{opacity:1;translate:0 0}10.5%{opacity:1;translate:0 0}12.1%{opacity:0;translate:0 -6px}100%{opacity:0;translate:0 -6px}}
-
-.lbl-idle{animation:lbl-idle 19s ease-out infinite}
-@keyframes lbl-idle{0%{opacity:1;translate:0 0}14.4%{opacity:1;translate:0 0}15.7%{opacity:0;translate:0 -6px}91.5%{opacity:0;translate:0 6px}93.1%{opacity:1;translate:0 0}100%{opacity:1;translate:0 0}}
-
-.cnt-0{animation:cnt-0 19s step-end infinite}
-@keyframes cnt-0{0%{opacity:1}27.3%{opacity:0}97.8%{opacity:1}100%{opacity:1}}
-
-.cnt-1{animation:cnt 19s step-end 5.2s infinite}
-.cnt-2{animation:cnt 19s step-end 9.2s infinite}
-.cnt-3{animation:cnt 19s step-end 13.2s infinite}
-@keyframes cnt{0%{opacity:1}21%{opacity:0}100%{opacity:0}}
-
-.cnt-4{animation:cnt-4 19s step-end infinite}
-@keyframes cnt-4{0%{opacity:0}90.5%{opacity:1}97.8%{opacity:0}100%{opacity:0}}
-
-@media (prefers-reduced-motion:reduce){
-.hero-rise,.story-in,.hero-chip{animation:none;opacity:1;translate:0 0;scale:1}
-.pend,.pend-0,.pend-1,.pend-2,.pend-3,.done,.done-0,.done-1,.done-2,.done-3,.done-bob,.story-panel,.c1,.c2,.bar i,.lbl,.cnt{animation:none}
-.pend{--p:0;--a:0}
-.done{--q:1;--f:0}
-.lbl-idle,.cnt-4{opacity:1;translate:0 0}
 }

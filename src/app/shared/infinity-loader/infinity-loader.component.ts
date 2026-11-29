@@ -51,17 +51,17 @@ const SIZE_PX: Record<InfinityLoaderSize, number> = { xs: 18, sm: 26, md: 44, lg
         opacity: 0.55;
       }
       .il-head {
-        stroke: #4dd8ff;
+        stroke: #67BAF4;
         stroke-dasharray: 8 92;
         animation: il-run 1.6s cubic-bezier(0.45, 0, 0.35, 1) infinite;
-        filter: drop-shadow(0 0 3px rgba(77, 216, 255, 0.95));
+        filter: drop-shadow(0 0 3px rgba(103,186,244, 0.95));
       }
       .infinity-light .il-base {
         stroke: #ffffff;
         opacity: 0.25;
       }
       .infinity-light .il-trail {
-        stroke: #4dd8ff;
+        stroke: #67BAF4;
         opacity: 0.6;
       }
       .infinity-light .il-head {

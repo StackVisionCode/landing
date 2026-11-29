@@ -64,7 +64,7 @@ describe('PricingComponent', () => {
   it('el destacado sale del dato isFeatured, no del código del plan', () => {
     const { cards } = create([plan('pro', 69, 2), plan('gold', 99, 3, true)]);
 
-    const highlighted = cards().filter((card) => card.classList.contains('bg-twilight'));
+    const highlighted = cards().filter((card) => card.hasAttribute('data-featured'));
     expect(highlighted.map((card) => card.querySelector('h3')!.textContent!.trim())).toEqual([
       'GOLD',
     ]);

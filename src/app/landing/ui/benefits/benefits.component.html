@@ -1,40 +1,125 @@
-<section id="benefits" class="bg-cream px-4 py-14 sm:px-8 sm:py-20 lg:px-16 lg:py-[88px]">
-  <div class="mx-auto flex max-w-3xl flex-col items-center text-center">
-    <span class="rounded-full border border-line bg-white px-3.5 py-1.5 text-xs font-medium text-muted">{{ t().benefits.badge }}</span>
-    <h2 class="mt-5 font-display text-3xl font-semibold leading-tight tracking-[-0.03em] text-twilight sm:text-5xl">
-      {{ t().benefits.titleA }}
-      <span class="inline-block rounded-lg bg-lime px-2 text-twilight">{{ t().benefits.titleB }}</span>
-    </h2>
-  </div>
-
-  <div class="mx-auto mt-10 grid max-w-[1280px] gap-4 sm:mt-14 md:grid-cols-3">
-    @for (card of t().benefits.cards; track card.title; let i = $index) {
-      <article class="flex flex-col gap-3 rounded-[20px] bg-white p-6">
-        @if (i === 2) {
-          <div class="flex h-[90px] items-end gap-2" aria-hidden="true">
-            @for (bar of bars; track $index) {
-              <span class="flex-1 rounded-t-md bg-azure" [class.bg-star]="$index === 5" [style.height.%]="bar"></span>
-            }
-          </div>
-        } @else {
-          <span class="flex h-11 w-11 items-center justify-center rounded-full text-twilight" [class.bg-azure]="i % 2 === 0" [class.bg-lime]="i % 2 === 1">
-            <ion-icon [name]="card.icon" class="text-xl"></ion-icon>
-          </span>
-        }
-        <h3 class="font-display text-lg font-bold text-twilight">{{ card.title }}</h3>
-        <p class="text-sm leading-relaxed text-muted">{{ card.desc }}</p>
-      </article>
-    }
-
-    <article class="flex flex-col justify-end gap-4 rounded-[20px] bg-gradient-to-br from-azure to-star p-6 text-white md:min-h-[200px]">
-      <h3 class="font-display text-xl font-bold leading-snug">{{ t().benefits.ctaTitle }}</h3>
+<section id="features" class="bg-white py-14 sm:py-20 lg:pb-[72px] lg:pt-24">
+  <div class="mx-auto flex max-w-[1440px] items-end justify-between gap-6 px-4 sm:px-8 lg:px-[120px]">
+    <div class="flex max-w-2xl flex-col gap-3">
+      <h2 class="font-display text-3xl font-semibold leading-tight tracking-[-0.03em] text-twilight sm:text-[44px]">
+        {{ t().features.titleA }} {{ t().features.titleB }}
+      </h2>
+      <p class="text-base leading-relaxed text-muted">{{ t().benefits.titleA }} {{ t().benefits.titleB }}.</p>
+    </div>
+    <div class="hidden shrink-0 items-center gap-3 sm:flex">
       <button
         type="button"
-        (click)="booking.open('benefits')"
-        class="w-fit rounded-full bg-twilight px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-black"
+        (click)="move(-1)"
+        [disabled]="atStart()"
+        [attr.aria-label]="t().v4.carouselPrev"
+        class="flex h-12 w-12 items-center justify-center rounded-full border border-line bg-white text-twilight transition-colors hover:bg-cream disabled:text-muted/50 disabled:hover:bg-white"
       >
-        {{ t().scheduleDemo }}
+        <ion-icon name="arrow-back-outline" class="text-lg"></ion-icon>
       </button>
-    </article>
+      <button
+        type="button"
+        (click)="move(1)"
+        [disabled]="atEnd()"
+        [attr.aria-label]="t().v4.carouselNext"
+        class="flex h-12 w-12 items-center justify-center rounded-full bg-twilight text-white transition-colors hover:bg-star disabled:bg-line disabled:text-muted"
+      >
+        <ion-icon name="arrow-forward-outline" class="text-lg"></ion-icon>
+      </button>
+    </div>
   </div>
+
+  <!-- El padding lateral va dentro del carril para que las tarjetas puedan salir hasta el borde de la pantalla. -->
+  <div class="mx-auto mt-10 max-w-[1440px]">
+    <ul
+      #track
+      (scroll)="onScroll()"
+      class="flex snap-x snap-mandatory gap-6 overflow-x-auto scroll-smooth px-4 pb-2 [-ms-overflow-style:none] [scrollbar-width:none] sm:px-8 lg:scroll-px-[120px] lg:px-[120px] [&::-webkit-scrollbar]:hidden"
+    >
+      @for (item of t().features.items; track item.title) {
+        <!--
+          Todas las tarjetas miden lo mismo. Cerrada: frase corta y etiquetas. Al pasar el mouse (o al
+          enfocarla con teclado o tocarla) se abre: entra el detalle con la vista previa. Las dos capas
+          comparten el mismo hueco, así que nada alrededor se mueve.
+        -->
+        <li
+          tabindex="0"
+          class="group relative flex h-[330px] w-[86vw] max-w-[380px] shrink-0 snap-start flex-col gap-4 rounded-[20px] bg-sand p-7 outline-none transition-[background-color,box-shadow] duration-300 hover:bg-brand-100 hover:shadow-[0_18px_40px_rgba(18,48,74,0.12)] focus-visible:ring-2 focus-visible:ring-star sm:w-[380px]"
+        >
+          <div class="flex items-center gap-3">
+            <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-star text-white">
+              <ion-icon [name]="item.icon" class="text-xl"></ion-icon>
+            </span>
+            <h3 class="min-w-0 flex-1 font-display text-[21px] font-semibold leading-snug tracking-tight text-twilight">{{ item.title }}</h3>
+            <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white text-star transition-transform duration-300 group-hover:rotate-45 group-focus-within:rotate-45" aria-hidden="true">
+              <ion-icon name="add-outline" class="text-lg"></ion-icon>
+            </span>
+          </div>
+
+          <div class="relative flex-1">
+            <!-- Cerrada -->
+            <div class="absolute inset-0 flex flex-col gap-4 transition-[opacity,transform] duration-300 group-hover:pointer-events-none group-hover:-translate-y-2 group-hover:opacity-0 group-focus-within:-translate-y-2 group-focus-within:opacity-0">
+              <p class="font-display text-[19px] font-medium leading-snug text-twilight">{{ lead(item.desc) }}</p>
+              <ul class="mt-auto flex flex-wrap gap-2">
+                @for (pill of item.pills; track pill) {
+                  <li class="rounded-full bg-white px-3 py-1 text-xs font-semibold text-star">{{ pill }}</li>
+                }
+              </ul>
+            </div>
+
+            <!-- Abierta -->
+            <div class="absolute inset-0 flex translate-y-3 flex-col gap-3 opacity-0 transition-[opacity,transform] duration-300 group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:translate-y-0 group-focus-within:opacity-100">
+              <p class="line-clamp-3 text-sm leading-relaxed text-muted">{{ detail(item.desc) }}</p>
+              <ul class="mt-auto flex flex-col gap-2">
+                @for (row of item.cards.slice(0, 2); track row.title) {
+                  <li class="flex items-center gap-3 rounded-xl bg-white p-3">
+                    <span class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-sand text-star">
+                      <ion-icon [name]="row.icon" class="text-base"></ion-icon>
+                    </span>
+                    <span class="min-w-0 flex-1">
+                      <span class="block truncate text-[13px] font-semibold text-twilight">{{ row.title }}</span>
+                      <span class="block truncate text-xs text-muted">{{ row.sub }}</span>
+                      @if (row.progress; as progress) {
+                        <span class="mt-1.5 block h-1.5 overflow-hidden rounded-full bg-sand">
+                          <span class="block h-full rounded-full bg-star" [style.width.%]="progress"></span>
+                        </span>
+                      }
+                    </span>
+                    @if (row.chip; as chip) {
+                      <span class="shrink-0 rounded-full bg-brand-100 px-2.5 py-1 text-[11px] font-semibold text-brand-800">{{ chip }}</span>
+                    }
+                  </li>
+                }
+              </ul>
+            </div>
+          </div>
+        </li>
+      }
+    </ul>
+  </div>
+
+  <div class="mt-8 flex items-center justify-center gap-2">
+    @for (item of t().features.items; track item.title; let i = $index) {
+      <button
+        type="button"
+        (click)="goTo(i)"
+        [attr.aria-label]="t().v4.carouselGoTo(i + 1)"
+        [attr.aria-current]="active() === i ? 'true' : null"
+        class="h-2 rounded-full transition-[width,background-color] duration-300"
+        [class.w-7]="active() === i"
+        [class.bg-star]="active() === i"
+        [class.w-2]="active() !== i"
+        [class.bg-lime]="active() !== i"
+      ></button>
+    }
+  </div>
+
+  <!-- Los cinco beneficios, solo icono y título: el detalle ya está en las tarjetas. -->
+  <ul class="mx-auto mt-10 flex max-w-[1440px] flex-wrap justify-center gap-3 px-4 sm:px-8 lg:px-[120px]">
+    @for (card of t().benefits.cards; track card.title) {
+      <li class="inline-flex items-center gap-2 rounded-full border border-line px-4 py-2.5 text-sm font-semibold text-twilight">
+        <ion-icon [name]="card.icon" class="text-base text-star"></ion-icon>
+        {{ card.title }}
+      </li>
+    }
+  </ul>
 </section>

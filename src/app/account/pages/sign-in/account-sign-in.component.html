@@ -1,334 +1,299 @@
-<div class="relative min-h-screen overflow-hidden bg-cream font-sans text-twilight">
-  <!-- Fondo: resplandor + barra de luz detrás de la tarjeta (solo escritorio). -->
-  <div class="pointer-events-none absolute left-1/2 top-1/2 hidden h-[780px] w-[920px] -translate-x-1/2 -translate-y-1/2 bg-[radial-gradient(ellipse_at_center,rgba(77,216,255,0.3),transparent_65%)] lg:block"></div>
-  <div
-    class="signin-beam pointer-events-none absolute inset-y-0 left-1/2 hidden w-2.5 -translate-x-1/2 rounded-full bg-gradient-to-b from-azure to-star shadow-[0_0_34px_rgba(5,123,193,0.6)] lg:block"
-  ></div>
+<div class="flex min-h-screen flex-col bg-white font-sans text-twilight lg:flex-row lg:p-4">
+  <!-- Mismo panel azul que el alta: aquí con el titular de la cuenta. -->
+  <aside
+    class="relative hidden w-[520px] shrink-0 flex-col justify-between overflow-hidden rounded-3xl bg-[linear-gradient(160deg,#12304A_0%,#0A3F8F_60%,#057BC1_100%)] p-11 text-white lg:flex xl:w-[540px]"
+  >
+    <span class="pointer-events-none absolute -bottom-52 -right-40 h-[560px] w-[560px] rounded-full border border-white/10" aria-hidden="true"></span>
+    <span class="pointer-events-none absolute -bottom-36 -right-24 h-[420px] w-[420px] rounded-full border border-white/10" aria-hidden="true"></span>
 
-  <header class="absolute inset-x-0 top-0 z-20 flex items-center justify-between px-4 py-5 sm:px-8 lg:px-12">
-    <a routerLink="/" class="flex items-center gap-2" [attr.aria-label]="brand">
-      <img src="img/logo-mark.png" alt="" class="h-7 w-auto" />
-      <span class="font-display text-2xl font-extrabold tracking-tight text-twilight">Tax<span class="text-star">offix</span></span>
+    <a routerLink="/" class="relative flex items-center gap-2" [attr.aria-label]="brand">
+      <img src="img/logo-mark.png" alt="" class="h-7 w-auto brightness-0 invert" />
+      <span class="ml-0.5 font-display text-[22px] font-extrabold tracking-tight">Taxoffix</span>
     </a>
 
-    <div class="relative flex w-[84px] items-center rounded-full border border-line bg-white p-0.5 text-xs font-semibold" role="group" aria-label="Idioma / Language">
-      <span
-        class="pointer-events-none absolute inset-y-0.5 left-0.5 w-[calc(50%-2px)] rounded-full bg-cream transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
-        [class.translate-x-full]="lang() === 'en'"
-      ></span>
-      <button
-        type="button"
-        (click)="lang() !== 'es' && toggleLang()"
-        [attr.aria-pressed]="lang() === 'es'"
-        class="relative z-10 flex-1 rounded-full py-1 text-center transition-colors duration-300"
-        [class.text-twilight]="lang() === 'es'"
-        [class.text-muted]="lang() !== 'es'"
-      >
-        ES
-      </button>
-      <button
-        type="button"
-        (click)="lang() !== 'en' && toggleLang()"
-        [attr.aria-pressed]="lang() === 'en'"
-        class="relative z-10 flex-1 rounded-full py-1 text-center transition-colors duration-300"
-        [class.text-twilight]="lang() === 'en'"
-        [class.text-muted]="lang() !== 'en'"
-      >
-        EN
-      </button>
-    </div>
-  </header>
-
-  <div #stage class="relative z-10 mx-auto grid min-h-screen max-w-[1440px] items-center gap-6 px-4 pb-10 pt-24 sm:px-8 lg:grid-cols-[1fr_460px_1fr] lg:gap-0 lg:px-12">
-    <!-- Hilos: cada pendiente lanza un hilo que pasa por detrás de la tarjeta y atrapa a su cliente resuelto. -->
-    <svg class="pointer-events-none absolute inset-0 z-[15] hidden h-full w-full overflow-visible lg:block" aria-hidden="true">
-      <defs>
-        <linearGradient id="thread-grad" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="1440" y2="0">
-          <stop offset="0" stop-color="#4DD8FF" />
-          <stop offset="1" stop-color="#057BC1" />
-        </linearGradient>
-      </defs>
-      @for (th of threads(); track th.i) {
-        <path class="signin-thread" pathLength="1" [attr.d]="th.d" [style.--t]="th.delay + 's'" />
-      }
-      @for (th of threads(); track th.i) {
-        <circle class="signin-head" r="7" cx="0" cy="0" [style.offset-path]="'path(\'' + th.d + '\')'" [style.--t]="th.delay + 's'" />
-      }
-    </svg>
-
-    <!-- Historia, lado "antes": cada pendiente fluye hacia el formulario (escritorio). -->
-    <div class="relative z-10 hidden self-stretch py-16 lg:flex lg:flex-col lg:justify-around" aria-hidden="true">
-      @for (i of rows; track i) {
-        <div #rowEl class="signin-emerge-l flex items-center gap-3" [style.margin-left.px]="i % 2 === 0 ? 24 : 96" [style.--d]="0.5 + i * 0.14 + 's'">
-          <img [src]="before[i]" alt="" class="signin-bob h-16 w-16 shrink-0 rounded-full border-4 border-white object-cover shadow-[0_8px_20px_rgba(8,54,69,0.25)]" [style.--f]="i * 0.5 + 's'" />
-          <span #tagEl class="signin-tag rounded-[10px] bg-white px-3.5 py-2 text-[13px] font-medium text-twilight shadow-[0_6px_14px_rgba(8,54,69,0.15)]" [style.--f]="i * 0.7 + 's'">
-            {{ story().items[i].name }} · {{ story().items[i].pending }}
-          </span>
-        </div>
-      }
+    <div class="relative space-y-9">
+      <h1 class="font-display text-[38px] font-semibold leading-[1.12] tracking-[-0.03em]">{{ t().accSignInPanelHeadline }}</h1>
+      <ul class="space-y-5">
+        @for (point of panelPoints(); track $index) {
+          <li class="flex items-center gap-3.5">
+            <span class="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-full bg-star text-white ring-1 ring-white/30">
+              <ion-icon name="checkmark" class="text-base"></ion-icon>
+            </span>
+            <span class="text-[17px] font-medium text-white">{{ point }}</span>
+          </li>
+        }
+      </ul>
     </div>
 
-    <!-- Tarjeta de acceso -->
-    <main class="signin-card relative z-20 mx-auto w-full max-w-[460px] rounded-[28px] bg-white p-7 shadow-[0_24px_60px_rgba(8,54,69,0.2)] sm:p-10">
-      <!-- Historia compacta (móvil/tablet) -->
-      <div class="mb-6 flex items-center gap-3 lg:hidden" aria-hidden="true">
-        <img [src]="before[0]" alt="" class="h-11 w-11 rounded-full border-[3px] border-white object-cover shadow-md" />
-        <span class="h-0.5 flex-1 bg-star/30"></span>
-        <span class="h-11 w-2.5 rounded-full bg-gradient-to-b from-azure to-star"></span>
-        <span class="h-0.5 flex-1 bg-star/30"></span>
-        <span class="flex h-11 w-11 items-center justify-center rounded-full bg-lime text-twilight">
-          <ion-icon name="checkmark-outline" class="text-xl"></ion-icon>
-        </span>
-      </div>
+    <p class="relative max-w-[380px] text-[13px] leading-normal text-white/70">{{ t().accSignInPanelFootnote }}</p>
+  </aside>
 
-      @if (step() === 'credentials') {
-        <div class="signin-step">
-        <div class="flex flex-col items-center text-center">
-          <span class="flex h-14 w-14 items-center justify-center rounded-[18px] bg-lime text-twilight">
-            <ion-icon name="lock-closed-outline" class="text-2xl"></ion-icon>
-          </span>
-          <h1 class="mt-5 font-display text-[28px] font-semibold leading-[1.12] tracking-[-0.03em] text-twilight">
-            {{ t().accSignInTitle }}
-          </h1>
-          <p class="mt-2.5 text-sm leading-relaxed text-muted">{{ t().accSignInBody }}</p>
-        </div>
-
-        <form (submit)="$event.preventDefault(); submitCredentials()" class="mt-7 space-y-3.5">
-          @if (error(); as message) {
-            <p role="alert" class="rounded-2xl bg-red-50 px-4 py-2.5 text-sm text-red-600">{{ message }}</p>
-          }
-
-          <div>
-            <label for="acc-email" class="sr-only">{{ t().authEmailLabel }}</label>
-            <div class="relative">
-              <ion-icon
-                name="mail-outline"
-                class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-lg text-muted"
-              ></ion-icon>
-              <input
-                id="acc-email"
-                name="email"
-                type="email"
-                autocomplete="username"
-                [placeholder]="t().authEmailPlaceholder"
-                [ngModel]="email()"
-                (ngModelChange)="email.set($event)"
-                [disabled]="busy()"
-                class="h-[52px] w-full rounded-full border border-line bg-cream pl-11 pr-4 text-sm text-twilight placeholder:text-muted focus:border-star focus:bg-white focus:outline-none focus:ring-2 focus:ring-star/25 disabled:opacity-50"
-              />
-            </div>
-          </div>
-
-          <div>
-            <label for="acc-password" class="sr-only">{{ t().accSignInPassword }}</label>
-            <div class="relative">
-              <ion-icon
-                name="lock-closed-outline"
-                class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-lg text-muted"
-              ></ion-icon>
-              <input
-                id="acc-password"
-                name="password"
-                [type]="passwordVisible() ? 'text' : 'password'"
-                autocomplete="current-password"
-                [placeholder]="t().accSignInPasswordPlaceholder"
-                [ngModel]="password()"
-                (ngModelChange)="password.set($event)"
-                [disabled]="busy()"
-                class="h-[52px] w-full rounded-full border border-line bg-cream pl-11 pr-12 text-sm text-twilight placeholder:text-muted focus:border-star focus:bg-white focus:outline-none focus:ring-2 focus:ring-star/25 disabled:opacity-50"
-              />
-              <button
-                type="button"
-                (click)="togglePassword()"
-                [attr.aria-label]="passwordVisible() ? t().accSignInHidePassword : t().accSignInShowPassword"
-                class="absolute right-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-muted transition-colors hover:bg-white hover:text-twilight"
-              >
-                <ion-icon [name]="passwordVisible() ? 'eye-off-outline' : 'eye-outline'" class="text-lg"></ion-icon>
-              </button>
-            </div>
-          </div>
-
-          <button
-            type="submit"
-            [disabled]="!canSubmitCredentials()"
-            class="flex h-[54px] w-full items-center justify-center gap-2 rounded-full bg-twilight text-[15px] font-semibold text-white transition-colors hover:bg-star disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            @if (waiting()) {
-              {{ t().accSignInWait }} {{ waitLabel() }}
-            } @else {
-              {{ busy() ? t().accSignInWorking : t().accSignInSubmit }}
-              @if (!busy()) {
-                <ion-icon name="arrow-forward-outline" class="text-lg text-lime"></ion-icon>
-              }
-            }
-          </button>
-        </form>
-
-        <p class="mt-6 text-center text-[13px] text-muted">
-          {{ t().accSignInWorkspaceHint }}
-          <a [href]="workspaceUrl" class="font-semibold text-star hover:underline">{{ t().accSignInCta }}</a>
-        </p>
-        </div>
-      } @else if (step() === 'office') {
-        <div class="signin-step">
+  <div class="flex flex-1 flex-col">
+    <header class="flex items-center justify-between px-6 py-5 lg:justify-end lg:px-10">
+      <a routerLink="/" class="flex items-center gap-2 lg:hidden" [attr.aria-label]="brand">
+        <img src="img/logo-mark.png" alt="" class="h-7 w-auto" />
+        <span class="font-display text-2xl font-extrabold tracking-tight text-twilight">Tax<span class="text-star">offix</span></span>
+      </a>
+      <div class="relative flex w-[84px] items-center rounded-full border border-line bg-white p-0.5 text-xs font-semibold" role="group" aria-label="Idioma / Language">
+        <span
+          class="pointer-events-none absolute inset-y-0.5 left-0.5 w-[calc(50%-2px)] rounded-full bg-cream transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none"
+          [class.translate-x-full]="lang() === 'en'"
+        ></span>
         <button
           type="button"
-          (click)="backToCredentials()"
-          class="mb-4 flex items-center gap-1.5 text-[13px] font-medium text-muted transition-colors hover:text-twilight"
+          (click)="lang() !== 'es' && toggleLang()"
+          [attr.aria-pressed]="lang() === 'es'"
+          class="relative z-10 flex-1 rounded-full py-1 text-center transition-colors duration-300"
+          [class.text-twilight]="lang() === 'es'"
+          [class.text-muted]="lang() !== 'es'"
         >
-          <ion-icon name="arrow-back-outline"></ion-icon>
-          {{ t().accSignInBack }}
+          ES
         </button>
+        <button
+          type="button"
+          (click)="lang() !== 'en' && toggleLang()"
+          [attr.aria-pressed]="lang() === 'en'"
+          class="relative z-10 flex-1 rounded-full py-1 text-center transition-colors duration-300"
+          [class.text-twilight]="lang() === 'en'"
+          [class.text-muted]="lang() !== 'en'"
+        >
+          EN
+        </button>
+      </div>
+    </header>
 
-        <h1 class="font-display text-[28px] font-semibold leading-[1.12] tracking-[-0.03em] text-twilight">
-          {{ t().accSignInOfficeTitle }}
-        </h1>
-        <p class="mt-2.5 text-sm leading-relaxed text-muted">{{ t().accSignInOfficeBody }}</p>
-
-        <form (submit)="$event.preventDefault(); submitOffice()" class="mt-6 space-y-3.5">
-          @if (error(); as message) {
-            <p role="alert" class="rounded-2xl bg-red-50 px-4 py-2.5 text-sm text-red-600">{{ message }}</p>
-          }
-
-          <ul class="space-y-2.5">
-            @for (office of offices(); track office.tenantId) {
-              <li>
-                <button
-                  type="button"
-                  (click)="chooseOffice(office.tenantId)"
-                  [class]="
-                    office.tenantId === chosenTenantId()
-                      ? 'flex w-full items-center gap-3 rounded-2xl border-2 border-star bg-cream px-3.5 py-3 text-left'
-                      : 'flex w-full items-center gap-3 rounded-2xl border border-line bg-white px-3.5 py-3 text-left transition-colors hover:border-star/40 hover:bg-cream'
-                  "
-                >
-                  <span
-                    class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"
-                    [class]="office.tenantId === chosenTenantId() ? 'bg-star text-white' : 'bg-cream text-star'"
-                  >
-                    <ion-icon name="business-outline" class="text-lg"></ion-icon>
-                  </span>
-                  <span class="min-w-0 flex-1">
-                    <span class="block truncate text-sm font-semibold text-twilight">{{ office.tenantName }}</span>
-                    <span class="block truncate text-xs text-muted">{{ office.subdomain }}</span>
-                  </span>
-                  @if (office.tenantId === chosenTenantId()) {
-                    <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-lime text-twilight">
-                      <ion-icon name="checkmark-outline" class="text-sm"></ion-icon>
-                    </span>
-                  }
-                </button>
-              </li>
+    <div class="flex flex-1 items-center justify-center px-6 pb-12 lg:px-14">
+      <main class="signin-card w-full max-w-[440px]">
+        @if (step() === 'credentials') {
+          <div class="signin-step">
+          <div class="flex flex-col items-center text-center">
+            <span class="flex h-14 w-14 items-center justify-center rounded-[18px] bg-lime text-twilight">
+              <ion-icon name="lock-closed-outline" class="text-2xl"></ion-icon>
+            </span>
+            <h1 class="mt-5 font-display text-[28px] font-semibold leading-[1.12] tracking-[-0.03em] text-twilight">
+              {{ t().accSignInTitle }}
+            </h1>
+            <p class="mt-2.5 text-sm leading-relaxed text-muted">{{ t().accSignInBody }}</p>
+          </div>
+  
+          <form (submit)="$event.preventDefault(); submitCredentials()" class="mt-7 space-y-3.5">
+            @if (error(); as message) {
+              <p role="alert" class="rounded-2xl bg-red-50 px-4 py-2.5 text-sm text-red-600">{{ message }}</p>
             }
-          </ul>
-
-          @if (needsCode()) {
+  
             <div>
-              <label for="acc-code" class="mb-1.5 block text-[13px] font-semibold text-twilight">{{ t().accSignInCodeLabel }}</label>
+              <label for="acc-email" class="sr-only">{{ t().authEmailLabel }}</label>
               <div class="relative">
                 <ion-icon
-                  name="shield-checkmark-outline"
+                  name="mail-outline"
                   class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-lg text-muted"
                 ></ion-icon>
                 <input
-                  id="acc-code"
-                  name="code"
-                  type="text"
-                  inputmode="numeric"
-                  autocomplete="one-time-code"
-                  [ngModel]="mfaCode()"
-                  (ngModelChange)="mfaCode.set($event)"
+                  id="acc-email"
+                  name="email"
+                  type="email"
+                  autocomplete="username"
+                  [placeholder]="t().authEmailPlaceholder"
+                  [ngModel]="email()"
+                  (ngModelChange)="email.set($event)"
                   [disabled]="busy()"
-                  class="h-[52px] w-full rounded-full border border-line bg-cream pl-11 pr-4 text-sm tracking-[0.25em] text-twilight focus:border-star focus:bg-white focus:outline-none focus:ring-2 focus:ring-star/25 disabled:opacity-50"
+                  class="h-[52px] w-full rounded-full border border-line bg-cream pl-11 pr-4 text-sm text-twilight placeholder:text-muted focus:border-star focus:bg-white focus:outline-none focus:ring-2 focus:ring-star/25 disabled:opacity-50"
                 />
               </div>
-              <p class="mt-1.5 text-xs text-muted">{{ t().accSignInCodeHint }}</p>
             </div>
-
-            <label class="flex cursor-pointer items-start gap-2.5 text-xs text-muted">
-              <input
-                type="checkbox"
-                name="rememberDevice"
-                [ngModel]="rememberDevice()"
-                (ngModelChange)="rememberDevice.set($event)"
-                [disabled]="busy()"
-                class="mt-0.5 h-4 w-4 shrink-0 rounded border-line text-star focus:ring-star/30 disabled:opacity-50"
-              />
-              <span>{{ t().accSignInRememberDevice }}</span>
-            </label>
-          }
-
-          <button
-            type="submit"
-            [disabled]="!canSubmitOffice()"
-            class="flex h-[54px] w-full items-center justify-center gap-2 rounded-full bg-twilight text-[15px] font-semibold text-white transition-colors hover:bg-star disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            @if (waiting()) {
-              {{ t().accSignInWait }} {{ waitLabel() }}
-            } @else {
-              {{ busy() ? t().accSignInWorking : t().accSignInContinue }}
-              @if (!busy()) {
-                <ion-icon name="arrow-forward-outline" class="text-lg text-lime"></ion-icon>
+  
+            <div>
+              <label for="acc-password" class="sr-only">{{ t().accSignInPassword }}</label>
+              <div class="relative">
+                <ion-icon
+                  name="lock-closed-outline"
+                  class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-lg text-muted"
+                ></ion-icon>
+                <input
+                  id="acc-password"
+                  name="password"
+                  [type]="passwordVisible() ? 'text' : 'password'"
+                  autocomplete="current-password"
+                  [placeholder]="t().accSignInPasswordPlaceholder"
+                  [ngModel]="password()"
+                  (ngModelChange)="password.set($event)"
+                  [disabled]="busy()"
+                  class="h-[52px] w-full rounded-full border border-line bg-cream pl-11 pr-12 text-sm text-twilight placeholder:text-muted focus:border-star focus:bg-white focus:outline-none focus:ring-2 focus:ring-star/25 disabled:opacity-50"
+                />
+                <button
+                  type="button"
+                  (click)="togglePassword()"
+                  [attr.aria-label]="passwordVisible() ? t().accSignInHidePassword : t().accSignInShowPassword"
+                  class="absolute right-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full text-muted transition-colors hover:bg-white hover:text-twilight"
+                >
+                  <ion-icon [name]="passwordVisible() ? 'eye-off-outline' : 'eye-outline'" class="text-lg"></ion-icon>
+                </button>
+              </div>
+            </div>
+  
+            <button
+              type="submit"
+              [disabled]="!canSubmitCredentials()"
+              class="flex h-[54px] w-full items-center justify-center gap-2 rounded-full bg-twilight text-[15px] font-semibold text-white transition-colors hover:bg-star disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              @if (waiting()) {
+                {{ t().accSignInWait }} {{ waitLabel() }}
+              } @else {
+                {{ busy() ? t().accSignInWorking : t().accSignInSubmit }}
+                @if (!busy()) {
+                  <ion-icon name="arrow-forward-outline" class="text-lg text-lime"></ion-icon>
+                }
               }
+            </button>
+          </form>
+  
+          <p class="mt-6 text-center text-[13px] text-muted">
+            {{ t().accSignInWorkspaceHint }}
+            <a [href]="workspaceUrl" class="font-semibold text-star hover:underline">{{ t().accSignInCta }}</a>
+          </p>
+          </div>
+        } @else if (step() === 'office') {
+          <div class="signin-step">
+          <button
+            type="button"
+            (click)="backToCredentials()"
+            class="mb-4 flex items-center gap-1.5 text-[13px] font-medium text-muted transition-colors hover:text-twilight"
+          >
+            <ion-icon name="arrow-back-outline"></ion-icon>
+            {{ t().accSignInBack }}
+          </button>
+  
+          <h1 class="font-display text-[28px] font-semibold leading-[1.12] tracking-[-0.03em] text-twilight">
+            {{ t().accSignInOfficeTitle }}
+          </h1>
+          <p class="mt-2.5 text-sm leading-relaxed text-muted">{{ t().accSignInOfficeBody }}</p>
+  
+          <form (submit)="$event.preventDefault(); submitOffice()" class="mt-6 space-y-3.5">
+            @if (error(); as message) {
+              <p role="alert" class="rounded-2xl bg-red-50 px-4 py-2.5 text-sm text-red-600">{{ message }}</p>
+            }
+  
+            <ul class="space-y-2.5">
+              @for (office of offices(); track office.tenantId) {
+                <li>
+                  <button
+                    type="button"
+                    (click)="chooseOffice(office.tenantId)"
+                    [class]="
+                      office.tenantId === chosenTenantId()
+                        ? 'flex w-full items-center gap-3 rounded-2xl border-2 border-star bg-cream px-3.5 py-3 text-left'
+                        : 'flex w-full items-center gap-3 rounded-2xl border border-line bg-white px-3.5 py-3 text-left transition-colors hover:border-star/40 hover:bg-cream'
+                    "
+                  >
+                    <span
+                      class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl"
+                      [class]="office.tenantId === chosenTenantId() ? 'bg-star text-white' : 'bg-cream text-star'"
+                    >
+                      <ion-icon name="business-outline" class="text-lg"></ion-icon>
+                    </span>
+                    <span class="min-w-0 flex-1">
+                      <span class="block truncate text-sm font-semibold text-twilight">{{ office.tenantName }}</span>
+                      <span class="block truncate text-xs text-muted">{{ office.subdomain }}</span>
+                    </span>
+                    @if (office.tenantId === chosenTenantId()) {
+                      <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-lime text-twilight">
+                        <ion-icon name="checkmark-outline" class="text-sm"></ion-icon>
+                      </span>
+                    }
+                  </button>
+                </li>
+              }
+            </ul>
+  
+            @if (needsCode()) {
+              <div>
+                <label for="acc-code" class="mb-1.5 block text-[13px] font-semibold text-twilight">{{ t().accSignInCodeLabel }}</label>
+                <div class="relative">
+                  <ion-icon
+                    name="shield-checkmark-outline"
+                    class="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-lg text-muted"
+                  ></ion-icon>
+                  <input
+                    id="acc-code"
+                    name="code"
+                    type="text"
+                    inputmode="numeric"
+                    autocomplete="one-time-code"
+                    [ngModel]="mfaCode()"
+                    (ngModelChange)="mfaCode.set($event)"
+                    [disabled]="busy()"
+                    class="h-[52px] w-full rounded-full border border-line bg-cream pl-11 pr-4 text-sm tracking-[0.25em] text-twilight focus:border-star focus:bg-white focus:outline-none focus:ring-2 focus:ring-star/25 disabled:opacity-50"
+                  />
+                </div>
+                <p class="mt-1.5 text-xs text-muted">{{ t().accSignInCodeHint }}</p>
+              </div>
+  
+              <label class="flex cursor-pointer items-start gap-2.5 text-xs text-muted">
+                <input
+                  type="checkbox"
+                  name="rememberDevice"
+                  [ngModel]="rememberDevice()"
+                  (ngModelChange)="rememberDevice.set($event)"
+                  [disabled]="busy()"
+                  class="mt-0.5 h-4 w-4 shrink-0 rounded border-line text-star focus:ring-star/30 disabled:opacity-50"
+                />
+                <span>{{ t().accSignInRememberDevice }}</span>
+              </label>
+            }
+  
+            <button
+              type="submit"
+              [disabled]="!canSubmitOffice()"
+              class="flex h-[54px] w-full items-center justify-center gap-2 rounded-full bg-twilight text-[15px] font-semibold text-white transition-colors hover:bg-star disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              @if (waiting()) {
+                {{ t().accSignInWait }} {{ waitLabel() }}
+              } @else {
+                {{ busy() ? t().accSignInWorking : t().accSignInContinue }}
+                @if (!busy()) {
+                  <ion-icon name="arrow-forward-outline" class="text-lg text-lime"></ion-icon>
+                }
+              }
+            </button>
+          </form>
+          </div>
+        } @else {
+          <div class="signin-step">
+          <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-lime text-twilight">
+            <ion-icon name="log-out-outline" class="text-2xl"></ion-icon>
+          </div>
+          <h1 class="mt-5 text-center font-display text-[26px] font-semibold leading-[1.12] tracking-[-0.03em] text-twilight">{{ t().accTakeoverTitle }}</h1>
+          <p class="mt-2.5 text-center text-sm leading-relaxed text-muted">{{ t().accTakeoverBody }}</p>
+  
+          @if (error(); as message) {
+            <p role="alert" class="mt-4 rounded-2xl bg-red-50 px-4 py-2.5 text-sm text-red-600">{{ message }}</p>
+          }
+  
+          <button
+            type="button"
+            (click)="confirmTakeover()"
+            [disabled]="busy()"
+            class="mt-6 flex h-[54px] w-full items-center justify-center gap-2 rounded-full bg-twilight text-[15px] font-semibold text-white transition-colors hover:bg-star disabled:cursor-not-allowed disabled:opacity-60"
+          >
+            {{ busy() ? t().accSignInWorking : t().accTakeoverConfirm }}
+            @if (!busy()) {
+              <ion-icon name="arrow-forward-outline" class="text-lg text-lime"></ion-icon>
             }
           </button>
-        </form>
-        </div>
-      } @else {
-        <div class="signin-step">
-        <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-lime text-twilight">
-          <ion-icon name="log-out-outline" class="text-2xl"></ion-icon>
-        </div>
-        <h1 class="mt-5 text-center font-display text-[26px] font-semibold leading-[1.12] tracking-[-0.03em] text-twilight">{{ t().accTakeoverTitle }}</h1>
-        <p class="mt-2.5 text-center text-sm leading-relaxed text-muted">{{ t().accTakeoverBody }}</p>
-
-        @if (error(); as message) {
-          <p role="alert" class="mt-4 rounded-2xl bg-red-50 px-4 py-2.5 text-sm text-red-600">{{ message }}</p>
-        }
-
-        <button
-          type="button"
-          (click)="confirmTakeover()"
-          [disabled]="busy()"
-          class="mt-6 flex h-[54px] w-full items-center justify-center gap-2 rounded-full bg-twilight text-[15px] font-semibold text-white transition-colors hover:bg-star disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          {{ busy() ? t().accSignInWorking : t().accTakeoverConfirm }}
-          @if (!busy()) {
-            <ion-icon name="arrow-forward-outline" class="text-lg text-lime"></ion-icon>
-          }
-        </button>
-        <a
-          [href]="workspaceUrl"
-          class="mt-3 flex h-[54px] w-full items-center justify-center rounded-full border border-line bg-white text-[15px] font-semibold text-twilight transition-colors hover:border-twilight"
-        >
-          {{ t().accTakeoverUseWorkspace }}
-        </a>
-        </div>
-      }
-
-      <p class="mt-6 flex items-center justify-center gap-2 text-xs font-medium text-muted">
-        <ion-icon name="shield-checkmark-outline" class="text-base text-star"></ion-icon>
-        {{ c().trust.items[0] }}
-      </p>
-    </main>
-
-    <!-- Historia, lado "después": los mismos clientes ya resueltos (escritorio). -->
-    <div class="relative z-10 hidden self-stretch py-16 lg:flex lg:flex-col lg:justify-around" aria-hidden="true">
-      @for (k of rows; track k) {
-        @let i = rightOrder[k];
-        <div #pillEl class="signin-emerge-r" [style.margin-left.px]="k % 2 === 0 ? 40 : 8" [style.margin-right.px]="k % 2 === 0 ? 0 : 32" [style.--d]="0.65 + k * 0.14 + 's'">
-        <div class="signin-bob signin-caught flex items-center gap-3 rounded-full bg-white p-2 pr-4 shadow-[0_6px_16px_rgba(8,54,69,0.15)]" [style.--f]="0.4 + k * 0.6 + 's'" [style.--t]="threadDelay(i) + 's'">
-          <img [src]="after[i]" alt="" class="h-11 w-11 shrink-0 rounded-full object-cover" />
-          <div class="min-w-0 flex-1 leading-tight">
-            <p class="truncate text-sm font-semibold text-twilight">{{ story().items[i].name }}</p>
-            <p class="truncate text-xs text-muted">{{ story().items[i].done }}</p>
+          <a
+            [href]="workspaceUrl"
+            class="mt-3 flex h-[54px] w-full items-center justify-center rounded-full border border-line bg-white text-[15px] font-semibold text-twilight transition-colors hover:border-twilight"
+          >
+            {{ t().accTakeoverUseWorkspace }}
+          </a>
           </div>
-          <span class="signin-check relative flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-lime text-twilight" [style.--t]="threadDelay(i) + 's'">
-            <ion-icon name="checkmark-outline" class="text-sm"></ion-icon>
-          </span>
-        </div>
-        </div>
-      }
+        }
+  
+        <p class="mt-6 flex items-center justify-center gap-2 text-xs font-medium text-muted">
+          <ion-icon name="shield-checkmark-outline" class="text-base text-star"></ion-icon>
+          {{ c().trust.items[0] }}
+        </p>
+      </main>
     </div>
   </div>
 </div>
