@@ -7,15 +7,14 @@ import { HowItWorksComponent } from '@landing/ui/how-it-works/how-it-works.compo
 import { TeamPhotoComponent } from '@landing/ui/team-photo/team-photo.component';
 import { AppBannerComponent } from '@landing/ui/app-banner/app-banner.component';
 import { PricingComponent } from '@landing/ui/pricing/pricing.component';
-import { PlanComparisonComponent } from '@landing/ui/plan-comparison/plan-comparison.component';
-import { AddOnsComponent } from '@landing/ui/addons/addons.component';
 import { FaqComponent } from '@landing/ui/faq/faq.component';
 import { CtaComponent } from '@landing/ui/cta/cta.component';
 
 /**
  * Landing V4: hero con video de fondo, video de producto, beneficios en carrusel, dos bloques con
  * foto, pasos, banner de la app de clientes, precios, FAQ y cierre. La grilla de funciones con demos
- * y el newsletter de la versión anterior siguen en el repo, pero ya no forman parte de la página.
+ * y el newsletter de la versión anterior siguen en el repo, pero ya no forman parte de la página. La comparación
+ * de planes y los add-ons también esperan fuera de la página hasta su diseño final.
  */
 @Component({
   selector: 'app-landing-page',
@@ -28,8 +27,6 @@ import { CtaComponent } from '@landing/ui/cta/cta.component';
     TeamPhotoComponent,
     AppBannerComponent,
     PricingComponent,
-    PlanComparisonComponent,
-    AddOnsComponent,
     FaqComponent,
     CtaComponent,
   ],
