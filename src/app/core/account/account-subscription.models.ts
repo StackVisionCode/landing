@@ -1,3 +1,6 @@
+import type { AddOnGrant } from '@core/plans/addons.models';
+import type { CatalogLabels } from '@core/plans/plans.models';
+
 /** Contratos de `GET /subscriptions/me/account` y `GET /auth/tenants/limits`. Los montos vienen en centavos. */
 
 /** El plan tal como se contrató, no el del catálogo de hoy. */
@@ -68,6 +71,38 @@ export interface AccountAddOn {
   activeQuantity: number;
   /** Si el tenant puede comprar OTRA instancia del mismo SKU estando ya activo. */
   canStack: boolean;
+  /** F9/F10 (aditivos): lo que concede por unidad y sus textos en/es. */
+  grants?: AddOnGrant[] | null;
+  labels?: CatalogLabels | null;
+}
+
+/** `GET /addons/quote`: lo que cobraría hoy la compra (prorrateo y descuento del servidor). */
+export interface AddOnQuote {
+  addOnCode: string;
+  name: string;
+  quantity: number;
+  grossTotalCents: number;
+  discountCents: number | null;
+  netTotalCents: number;
+  currency: string;
+  discountPercentBasisPoints: number | null;
+  discountAmountCents: number | null;
+}
+
+/** Qué cambia con un cambio de plan; `blocking` = no se puede confirmar hasta liberar. */
+export interface PlanChangeConsequence {
+  type: 'module_removed' | 'feature_removed' | 'limit_reduced' | 'over_capacity' | string;
+  key: string;
+  from: string | null;
+  to: string | null;
+  used: number | null;
+  blocking: boolean;
+}
+
+/** `GET /entitlements/catalog`: nombres en/es de cada clave. */
+export interface EntitlementCatalogEntry {
+  key: string;
+  labels: CatalogLabels;
 }
 
 /** Respuesta de los endpoints de cancelación de intents pending. Idempotente: ya cerrada → `alreadyCancelled: true`. */
@@ -307,6 +342,8 @@ export interface PlanChangePreview {
   /** Descuento vigente que lleva el cobro (ya restado en amountCents) y cómo se lee. */
   discountCents?: number;
   discountLabel?: string | null;
+  /** Qué cambia (F8); null si no se pudo calcular: no se pinta nada. */
+  consequences?: PlanChangeConsequence[] | null;
 }
 
 export interface PlanChangePreviewLine {

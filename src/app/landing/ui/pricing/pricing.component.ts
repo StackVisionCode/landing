@@ -1,9 +1,10 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA, computed, inject, signal } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslationStore } from '@core/i18n/translation.store';
 import { PlanCatalogStore } from '@core/plans/plan-catalog.store';
 import { annualSavings, formatUsd, maxAnnualSavingsPercent, storageLabel } from '@core/plans/plan-pricing';
-import { moduleLabel } from '@core/plans/module-labels';
+import { planModuleLabel } from '@core/plans/module-labels';
+import { BillingCycleStore } from '@core/plans/billing-cycle.store';
 import type { PlanResponse } from '@core/plans/plans.models';
 
 /**
@@ -21,7 +22,8 @@ export class PricingComponent {
   private readonly translation = inject(TranslationStore);
   protected readonly t = this.translation.c;
   protected readonly lang = this.translation.lang;
-  protected readonly isAnnual = signal(false);
+  // Ciclo compartido con la sección de add-ons.
+  protected readonly isAnnual = inject(BillingCycleStore).isAnnual;
 
   protected readonly plans = this.catalog.plans;
   protected readonly isLoading = this.catalog.isLoading;
@@ -70,7 +72,9 @@ export class PricingComponent {
     const usersLabel = this.t().pricing.users(plan.maxUsers);
     const storage = plan.storageQuotaBytes > 0 ? [this.t().pricing.storage(storageLabel(plan.storageQuotaBytes))] : [];
     const moduleLabels = plan.enabledModules.flatMap((key) =>
-      key === 'campaigns' ? [moduleLabel(key, this.lang()), this.translation.t().plansFreeChannels] : [moduleLabel(key, this.lang())],
+      key === 'campaigns'
+        ? [planModuleLabel(plan, key, this.lang()), this.translation.t().plansFreeChannels]
+        : [planModuleLabel(plan, key, this.lang())],
     );
     return [usersLabel, ...storage, ...moduleLabels];
   }

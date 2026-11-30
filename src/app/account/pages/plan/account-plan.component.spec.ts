@@ -112,6 +112,18 @@ describe('AccountPlanComponent', () => {
       changePlan: vi.fn(() => of({ status: 'PaymentProcessing', planChangeRequestId: 'r1', checkoutUrl: null })),
       cancelSubscription: vi.fn(() => of(void 0)),
       resumeSubscription: vi.fn(() => of(void 0)),
+      entitlementCatalog: vi.fn(() =>
+        of([
+          {
+            key: 'email.max_connected_mailboxes',
+            labels: { en: { name: 'Connected mailboxes', description: '' }, es: { name: 'Buzones conectados', description: '' } },
+          },
+          {
+            key: 'access.client_mobile',
+            labels: { en: { name: 'Client mobile app', description: '' }, es: { name: 'App móvil del cliente', description: '' } },
+          },
+        ]),
+      ),
       ...overrides,
     };
     const plansApi = { getPlans: vi.fn(() => of(onSale)) };
@@ -264,6 +276,93 @@ describe('AccountPlanComponent', () => {
 
     expect(api.changePlan).not.toHaveBeenCalled();
     expect(fixture.nativeElement.textContent).toContain("That plan doesn't fit your office yet");
+  });
+
+  it('la vista previa lista lo que cambia, con los nombres del catálogo', () => {
+    const { component, fixture } = create({
+      planChangePreview: vi.fn(() =>
+        of(
+          preview({
+            consequences: [
+              { type: 'feature_removed', key: 'access.client_mobile', from: 'True', to: 'False', used: null, blocking: false },
+              { type: 'limit_reduced', key: 'email.max_connected_mailboxes', from: 'unlimited', to: '5', used: null, blocking: false },
+              { type: 'module_removed', key: 'module.email', from: 'True', to: 'False', used: null, blocking: false },
+            ],
+          }),
+        ),
+      ),
+    });
+
+    component.choose(component.plans()[0]);
+    fixture.detectChanges();
+    const text = fixture.nativeElement.textContent as string;
+
+    expect(text).toContain('What changes with this plan');
+    expect(text).toContain("You'll lose Client mobile app.");
+    expect(text).toContain('Connected mailboxes: Unlimited → 5.');
+    expect(text).toContain("You'll lose Integrated email.");
+  });
+
+  it('un downgrade que excede una capacidad se explica y no se puede confirmar', () => {
+    const { component, api, fixture } = create({
+      planChangePreview: vi.fn(() =>
+        of(
+          preview({
+            blocked: true,
+            blockedReason: 'Subscription.DowngradeExceedsCapacity',
+            consequences: [
+              { type: 'over_capacity', key: 'email.max_connected_mailboxes', from: 'unlimited', to: '2', used: 3, blocking: true },
+            ],
+          }),
+        ),
+      ),
+    });
+
+    component.choose(component.plans()[0]);
+    fixture.detectChanges();
+    component.confirm();
+    fixture.detectChanges();
+
+    expect(api.changePlan).not.toHaveBeenCalled();
+    expect(fixture.nativeElement.textContent).toContain(
+      "You're using 3 Connected mailboxes and the new plan includes 2. Free up some before changing plans.",
+    );
+  });
+
+  it('si el backend rechaza al confirmar por capacidad, lo dice con sus datos', () => {
+    const { component, fixture } = create({
+      changePlan: vi.fn(() =>
+        throwError(
+          () =>
+            new HttpErrorResponse({
+              status: 409,
+              error: {
+                code: 'Subscription.DowngradeExceedsCapacity',
+                message: 'backend text',
+                params: { key: 'email.max_connected_mailboxes', used: 3, limit: 2 },
+              },
+            }),
+        ),
+      ),
+    });
+    component.choose(component.plans()[0]);
+    fixture.detectChanges();
+
+    component.confirm();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain(
+      "You're using 3 Connected mailboxes and the new plan includes 2. Free up some before changing plans.",
+    );
+  });
+
+  it('sin consecuencias calculadas no pinta la lista', () => {
+    const { component, fixture } = create({ planChangePreview: vi.fn(() => of(preview({ consequences: null }))) });
+
+    component.choose(component.plans()[0]);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).not.toContain('What changes with this plan');
   });
 
   it('confirmar un downgrade lo agenda y lo dice', () => {

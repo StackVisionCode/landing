@@ -18,6 +18,8 @@ import {
   PagedSeats,
   SeatCheckoutStatus,
   SeatQuote,
+  AddOnQuote,
+  EntitlementCatalogEntry,
   StartAddOnCheckoutRequest,
   StartAddOnCheckoutResponse,
   StartSeatCheckoutRequest,
@@ -60,6 +62,16 @@ export class AccountSubscriptionService {
   }
 
   /** Cotización server-side: el prorrateo al período en curso lo calcula el backend. */
+  /** Lo que cobraría hoy la compra de `quantity` unidades: lo calcula el servidor. */
+  addOnQuote(addOnCode: string, quantity: number): Observable<AddOnQuote> {
+    return this.http.get<AddOnQuote>(`${this.base}/addons/quote`, { params: { addOnCode, quantity: String(quantity) } });
+  }
+
+  /** Nombres en/es de cada clave, para explicar qué cambia con un plan. */
+  entitlementCatalog(): Observable<EntitlementCatalogEntry[]> {
+    return this.http.get<EntitlementCatalogEntry[]>(`${this.base}/entitlements/catalog`);
+  }
+
   seatQuote(seatType: string, quantity: number): Observable<SeatQuote> {
     return this.http.get<SeatQuote>(`${this.base}/seats/quote?seatType=${seatType}&quantity=${quantity}`);
   }

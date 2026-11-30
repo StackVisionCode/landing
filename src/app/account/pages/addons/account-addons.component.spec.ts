@@ -140,6 +140,19 @@ describe('AccountAddOnsComponent', () => {
           expiresAtUtc: '2026-09-26T00:00:00Z',
         }),
       ),
+      addOnQuote: vi.fn((code: string, quantity: number) =>
+        of({
+          addOnCode: code,
+          name: code,
+          quantity,
+          grossTotalCents: 1000 * quantity,
+          discountCents: null,
+          netTotalCents: 1000 * quantity,
+          currency: 'USD',
+          discountPercentBasisPoints: null,
+          discountAmountCents: null,
+        }),
+      ),
       ...overrides,
     };
     TestBed.configureTestingModule({
@@ -210,6 +223,64 @@ describe('AccountAddOnsComponent', () => {
       }),
     );
     expect(api.startAddOnCheckout).not.toHaveBeenCalledWith(expect.objectContaining({ payerEmail: expect.anything() }));
+  });
+
+  it('un complemento acumulable se compra por cantidad, con cotización previa', () => {
+    const { component, api, fixture, page } = create([addOn('addon.signature.requests_50', 'Available', { canStack: true })]);
+    const target = component.available()[0];
+
+    expect(page.querySelector('input[type="number"]')).not.toBeNull();
+    component.setQuantity(target, 3);
+    component.buy(target);
+    fixture.detectChanges();
+
+    expect(api.addOnQuote).toHaveBeenCalledWith('addon.signature.requests_50', 3);
+    expect(component.quoteAmount()).toContain('30.00');
+    component.onProviderPicked(PICKED);
+    expect(api.startAddOnCheckout).toHaveBeenCalledWith(
+      expect.objectContaining({ addOnCode: 'addon.signature.requests_50', quantity: 3 }),
+    );
+  });
+
+  it('un complemento que no se acumula no ofrece cantidad y compra uno', () => {
+    const { component, api, page } = create([addOn('sms.addon', 'Available')]);
+    const target = component.available()[0];
+
+    expect(page.querySelector('input[type="number"]')).toBeNull();
+    component.setQuantity(target, 4);
+    component.buy(target);
+    component.onProviderPicked(PICKED);
+
+    expect(api.startAddOnCheckout).toHaveBeenCalledWith(expect.objectContaining({ quantity: 1 }));
+  });
+
+  it('usa el nombre y la descripción en el idioma activo que manda la API', () => {
+    const { page } = create([
+      addOn('addon.external_drive', 'Available', {
+        modules: [],
+        labels: {
+          en: { name: 'External Drive', description: 'Connect your own cloud' },
+          es: { name: 'Nube externa', description: 'Conecta tu propia nube' },
+        },
+      }),
+    ]);
+
+    expect(page.textContent).toContain('External Drive');
+    expect(page.textContent).toContain('Connect your own cloud');
+  });
+
+  it('explica que al plan le falta lo que el complemento amplía', () => {
+    const { component, page, fixture } = create([addOn('sms.addon', 'Available')], null, {
+      startAddOnCheckout: vi.fn(() =>
+        throwError(() => new HttpErrorResponse({ status: 409, error: { code: 'AddOn.PrerequisiteMissing', params: { key: 'module.email' } } })),
+      ),
+    });
+
+    component.buy(component.available()[0]);
+    component.onProviderPicked(PICKED);
+    fixture.detectChanges();
+
+    expect(page.textContent).toContain("Your plan doesn't include what this add-on extends.");
   });
 
   it('no intenta comprar lo que el backend no marca como disponible', () => {

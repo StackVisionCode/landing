@@ -2,7 +2,7 @@ import { CUSTOM_ELEMENTS_SCHEMA, Component, computed, inject, signal } from '@an
 import { toSignal } from '@angular/core/rxjs-interop';
 import { catchError, of } from 'rxjs';
 import { ActivatedRoute } from '@angular/router';
-import { AccountAddOn, AccountOpenAddOnCheckout, AccountSubscription } from '@core/account/account-subscription.models';
+import { AccountAddOn, AccountOpenAddOnCheckout, AccountSubscription, AddOnQuote } from '@core/account/account-subscription.models';
 import { AccountSubscriptionService } from '@core/account/account-subscription.service';
 import { AccountPaymentOption, AccountPaymentOptionsService } from '@core/account/account-payment-options.service';
 import { checkoutProviderName, otherCheckoutOption } from '@core/account/checkout-provider';
@@ -28,6 +28,8 @@ const INTENT_KEY = 'tv-account-addon-intent';
  * no llega: menos que eso anunciaba demora sobre una compra que estaba a punto de confirmarse.
  */
 const MAX_POLLS = 20;
+/** Tope de interfaz de la cantidad (el mismo que los asientos). */
+const MAX_QUANTITY = 500;
 
 @Component({
   selector: 'app-account-addons',
@@ -126,6 +128,26 @@ export class AccountAddOnsComponent {
     });
   }
 
+  /** Cantidad elegida por add-on; solo cuenta donde el backend deja acumular (`canStack`). */
+  readonly quantities = signal<Record<string, number>>({});
+  /** Cotización del servidor de la compra que está por confirmarse. */
+  readonly quote = signal<AddOnQuote | null>(null);
+  readonly quoteAmount = computed(() => {
+    const quote = this.quote();
+    return quote ? this.money(quote.netTotalCents, quote.currency) : null;
+  });
+
+  quantityOf(addOn: AccountAddOn): number {
+    return addOn.canStack ? (this.quantities()[addOn.code] ?? 1) : 1;
+  }
+
+  /** Entero entre 1 y el tope; lo que no es número cuenta como 1. */
+  setQuantity(addOn: AccountAddOn, value: number | string): void {
+    if (!addOn.canStack) return;
+    const next = Math.max(1, Math.min(MAX_QUANTITY, Math.floor(Number(value) || 1)));
+    this.quantities.update(map => ({ ...map, [addOn.code]: next }));
+  }
+
   /** Add-on pendiente de confirmar provider en el picker — null cuando el picker está cerrado. */
   readonly pendingAddOn = signal<AccountAddOn | null>(null);
   readonly pickerOpen = computed(() => this.pendingAddOn() !== null);
@@ -139,6 +161,12 @@ export class AccountAddOnsComponent {
     }
     this.buyError.set(null);
     this.pendingAddOn.set(addOn);
+    // Cotización previa: el picker muestra lo que se cobra hoy por la cantidad elegida.
+    this.quote.set(null);
+    this.api.addOnQuote(addOn.code, this.quantityOf(addOn)).subscribe({
+      next: quote => this.quote.set(quote),
+      error: () => this.quote.set(null),
+    });
   }
 
   onProviderPickerDismissed(): void {
@@ -159,7 +187,7 @@ export class AccountAddOnsComponent {
     this.api
       .startAddOnCheckout({
         addOnCode: addOn.code,
-        quantity: 1,
+        quantity: this.quantityOf(addOn),
         autoRenew: true,
         successUrl: `${back}?checkout=success`,
         cancelUrl: `${back}?checkout=cancelled`,
@@ -292,8 +320,22 @@ export class AccountAddOnsComponent {
    * `addOn.name` queda como respaldo para un add-on que no aporte módulos (p. ej. uno de solo cupos).
    */
   displayName(addOn: AccountAddOn): string {
+    const label = this.apiLabel(addOn);
+    if (label?.name) return label.name;
     const [module] = addOn.modules ?? [];
     return module ? moduleLabel(module, this.i18n.lang()) : addOn.name;
+  }
+
+  /** Descripción en el idioma activo, solo si la API la manda. */
+  description(addOn: AccountAddOn): string {
+    return this.apiLabel(addOn)?.description ?? '';
+  }
+
+  /** Textos en/es que manda la API (F10); null con un backend anterior. */
+  private apiLabel(addOn: AccountAddOn): { name: string; description: string } | null {
+    const labels = addOn.labels;
+    if (!labels) return null;
+    return (this.i18n.lang() === 'en' ? labels.en : labels.es) ?? null;
   }
 
   priceLabel(addOn: AccountAddOn): string {
@@ -380,6 +422,8 @@ export class AccountAddOnsComponent {
         return t.accAddOnMutexBlocked;
       case 'Subscription.CannotPurchaseAddOns':
         return t.accAddOnSubscriptionNotActive;
+      case 'AddOn.PrerequisiteMissing':
+        return t.accAddOnPrerequisiteMissing;
       default:
         return t.accAddOnBuyError;
     }

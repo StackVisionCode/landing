@@ -1,4 +1,5 @@
-import { OFFERED_MODULES, moduleIcon, moduleLabel } from './module-labels';
+import { OFFERED_MODULES, moduleIcon, moduleLabel, planModuleLabel } from './module-labels';
+import type { PlanResponse } from './plans.models';
 
 describe('moduleLabel', () => {
   // Wallet es un módulo base del catálogo: sin etiqueta, la tarjeta de precios mostraba "wallet".
@@ -21,5 +22,21 @@ describe('moduleLabel', () => {
     expect(moduleLabel('mileage', 'es')).toBe('Registro de millaje');
     expect(moduleIcon('mileage')).toBe('car-outline');
     expect(OFFERED_MODULES).toContain('mileage');
+  });
+});
+
+describe('planModuleLabel', () => {
+  const plan = {
+    modules: [{ code: 'meetings', labels: { en: { name: 'Meetings', description: '' }, es: { name: 'Reuniones', description: '' } } }],
+  } as unknown as PlanResponse;
+
+  it('usa el nombre que manda la API en el idioma activo', () => {
+    expect(planModuleLabel(plan, 'meetings', 'en')).toBe('Meetings');
+    expect(planModuleLabel(plan, 'meetings', 'es')).toBe('Reuniones');
+  });
+
+  it('sin textos de la API cae al diccionario', () => {
+    expect(planModuleLabel(plan, 'wallet', 'en')).toBe('Prepaid wallet');
+    expect(planModuleLabel({} as PlanResponse, 'meetings', 'es')).toBe('Reuniones por vídeo');
   });
 });

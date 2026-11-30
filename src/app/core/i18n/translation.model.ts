@@ -520,6 +520,11 @@ export interface TranslationKeys {
   accAddOnAlreadyActive: string;
   accAddOnMutexBlocked: string;
   accAddOnSubscriptionNotActive: string;
+  accAddOnPrerequisiteMissing: string;
+  accAddOnQuantity: string;
+  accAddOnDecrease: string;
+  accAddOnIncrease: string;
+  accAddOnDueToday: string;
 
   // Account — Accept terms gate (si el backend bloquea con 409 Terms.NotAccepted)
   accTermsTitle: string;
@@ -607,6 +612,14 @@ export interface TranslationKeys {
   accPlanDowngradeFrom: string;
   accPlanSeatsAfter: string;
   accPlanBlockedSeats: string;
+  accPlanBlockedCapacity: string;
+  accPlanBlockedCapacityGeneric: string;
+  accPlanConsequencesTitle: string;
+  accPlanConsequenceLost: string;
+  accPlanConsequenceLimit: string;
+  accPlanConsequenceOverCapacity: string;
+  accPlanConsequenceUnknown: string;
+  accPlanUnlimited: string;
   accPlanSame: string;
   accPlanCycleMonthly: string;
   accPlanCycleYearly: string;

@@ -166,6 +166,15 @@
         <p class="mt-2 text-xs text-muted">{{ seats }}</p>
       }
 
+      @if (consequenceLines().length) {
+        <p class="mt-4 text-xs font-semibold text-twilight">{{ t().accPlanConsequencesTitle }}</p>
+        <ul class="mt-2 flex flex-col gap-1.5 rounded-lg border border-line px-4 py-3 text-[13px] text-twilight">
+          @for (line of consequenceLines(); track $index) {
+            <li [class.font-semibold]="line.blocking">{{ line.text }}</li>
+          }
+        </ul>
+      }
+
       @if (change.blocked) {
         <p role="alert" class="mt-4 rounded-lg border border-twilight/30 bg-sand px-4 py-3 text-[13px] font-medium text-twilight">{{ blockedLabel() }}</p>
       }

@@ -1,0 +1,54 @@
+@if (hasError()) {
+  <section class="bg-white px-4 py-10 sm:px-8 lg:px-[120px]">
+    <div class="mx-auto flex max-w-xl flex-col items-center gap-4 rounded-[28px] bg-sand p-8 text-center">
+      <p class="text-sm text-muted">{{ t().addons.error }}</p>
+      <button
+        type="button"
+        data-addons-retry
+        (click)="retry()"
+        class="rounded-lg bg-twilight px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-star"
+      >
+        {{ t().addons.retry }}
+      </button>
+    </div>
+  </section>
+} @else if (addOns().length) {
+  <section id="addons" class="bg-white px-4 py-14 sm:px-8 sm:py-20 lg:px-[120px]" aria-labelledby="addons-title">
+    <div class="mx-auto max-w-6xl">
+      <p class="text-center text-sm font-semibold uppercase tracking-wide text-star">{{ t().addons.badge }}</p>
+      <h2 id="addons-title" class="mt-2 text-center font-display text-3xl font-semibold text-twilight sm:text-4xl">{{ t().addons.title }}</h2>
+      <p class="mx-auto mt-3 max-w-2xl text-center text-sm text-muted">{{ t().addons.subtitle }}</p>
+
+      @for (group of groups(); track group.key) {
+        <div data-addon-group class="mt-10">
+          <h3 class="text-sm font-semibold text-twilight">{{ t().addons[group.key] }}</h3>
+          <ul class="mt-3 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+            @for (addOn of group.items; track addOn.code) {
+              <li class="flex flex-col gap-2 rounded-2xl border border-line bg-white p-5">
+                <p class="font-display text-lg font-semibold text-twilight" translate="no">{{ name(addOn) }}</p>
+                @if (description(addOn)) {
+                  <p class="text-sm text-muted" translate="no">{{ description(addOn) }}</p>
+                }
+                @if (price(addOn); as price) {
+                  <p class="mt-auto font-display text-twilight">
+                    <span class="text-2xl font-semibold">{{ price.amount }}</span>
+                    <span class="text-sm">{{ price.yearly ? t().addons.perYear : t().addons.perMonth }}</span>
+                  </p>
+                }
+                @if (addOn.allowsQuantity) {
+                  <p class="text-xs text-muted">{{ t().addons.byQuantity }}</p>
+                }
+                @if (availableOn(addOn); as available) {
+                  <p class="text-xs text-muted">{{ available }}</p>
+                }
+                @if (includedIn(addOn); as included) {
+                  <p class="text-xs font-medium text-star">{{ included }}</p>
+                }
+              </li>
+            }
+          </ul>
+        </div>
+      }
+    </div>
+  </section>
+}

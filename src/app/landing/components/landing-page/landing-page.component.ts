@@ -7,6 +7,8 @@ import { HowItWorksComponent } from '@landing/ui/how-it-works/how-it-works.compo
 import { TeamPhotoComponent } from '@landing/ui/team-photo/team-photo.component';
 import { AppBannerComponent } from '@landing/ui/app-banner/app-banner.component';
 import { PricingComponent } from '@landing/ui/pricing/pricing.component';
+import { PlanComparisonComponent } from '@landing/ui/plan-comparison/plan-comparison.component';
+import { AddOnsComponent } from '@landing/ui/addons/addons.component';
 import { FaqComponent } from '@landing/ui/faq/faq.component';
 import { CtaComponent } from '@landing/ui/cta/cta.component';
 
@@ -26,6 +28,8 @@ import { CtaComponent } from '@landing/ui/cta/cta.component';
     TeamPhotoComponent,
     AppBannerComponent,
     PricingComponent,
+    PlanComparisonComponent,
+    AddOnsComponent,
     FaqComponent,
     CtaComponent,
   ],

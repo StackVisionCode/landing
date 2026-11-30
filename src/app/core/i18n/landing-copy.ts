@@ -330,6 +330,33 @@ const es = {
     retry: 'Reintentar',
   },
 
+  // Nombres y descripciones de cada add-on y capacidad: los manda la API (en/es).
+  addons: {
+    badge: 'Complementos',
+    title: 'Agrega solo lo que necesitas',
+    subtitle: 'Amplía tu plan con complementos. Se suman a tu suscripción y puedes cancelarlos al final del período.',
+    groupModule: 'Módulos',
+    groupFeature: 'Funciones',
+    groupQuota: 'Más capacidad',
+    groupOther: 'Otros',
+    perMonth: '/mes',
+    perYear: '/año',
+    byQuantity: 'Compra las unidades que necesites',
+    includedIn: (plans: string) => `Incluido en ${plans}`,
+    availableOn: (plans: string) => `Disponible en ${plans}`,
+    error: 'No pudimos cargar los complementos. Inténtalo de nuevo.',
+    retry: 'Reintentar',
+  },
+
+  comparison: {
+    title: 'Qué incluye cada plan',
+    titleOne: 'Qué incluye el plan',
+    capability: 'Límite o acceso',
+    unlimited: 'Ilimitado',
+    included: 'Incluido',
+    notIncluded: 'No incluido',
+  },
+
   faq: {
     titleA: 'Preguntas',
     titleB: 'frecuentes',
@@ -901,6 +928,32 @@ const en: LandingCopy = {
     reserve: 'Reserve Now',
     error: 'We could not load the plans. Please try again.',
     retry: 'Retry',
+  },
+
+  addons: {
+    badge: 'Add-ons',
+    title: 'Add only what you need',
+    subtitle: 'Extend your plan with add-ons. They join your subscription and you can cancel them at the end of the period.',
+    groupModule: 'Modules',
+    groupFeature: 'Features',
+    groupQuota: 'More capacity',
+    groupOther: 'Other',
+    perMonth: '/mo',
+    perYear: '/yr',
+    byQuantity: 'Buy as many as you need',
+    includedIn: (plans: string) => `Included in ${plans}`,
+    availableOn: (plans: string) => `Available on ${plans}`,
+    error: 'We could not load the add-ons. Please try again.',
+    retry: 'Retry',
+  },
+
+  comparison: {
+    title: 'What each plan includes',
+    titleOne: 'What the plan includes',
+    capability: 'Limit or access',
+    unlimited: 'Unlimited',
+    included: 'Included',
+    notIncluded: 'Not included',
   },
 
   faq: {
