@@ -4,8 +4,10 @@ import { ActivatedRoute } from '@angular/router';
 import { catchError, forkJoin, of } from 'rxjs';
 import {
   AccountSubscription,
+  PlanChangeConsequence,
   PlanChangePreview,
 } from '@core/account/account-subscription.models';
+import type { CatalogLabels } from '@core/plans/plans.models';
 import { AccountSubscriptionService } from '@core/account/account-subscription.service';
 import { AccountSessionStore } from '@core/auth/account-session.store';
 import { apiErrorCode } from '@core/http/api-error';
@@ -254,6 +256,7 @@ export class AccountPlanComponent {
     this.stage.set('previewing');
     this.error.set(null);
     this.outcome.set(null);
+    this.loadCatalogOnce();
     this.api.planChangePreview(plan.code, this.viewCycle()).subscribe({
       next: preview => this.preview.set(preview),
       error: err => {
@@ -686,10 +689,70 @@ export class AccountPlanComponent {
     return preview?.savingsCents ? this.t().accPlanSavings.replace('{amount}', this.money(preview.savingsCents, preview.currency)) : '';
   });
 
+  /** Nombres en/es de cada clave (`GET /entitlements/catalog`), para decir qué cambia. */
+  private readonly catalogLabels = signal<Record<string, CatalogLabels>>({});
+  private catalogRequested = false;
+
+  private loadCatalogOnce(): void {
+    if (this.catalogRequested) return;
+    this.catalogRequested = true;
+    this.api
+      .entitlementCatalog()
+      .pipe(catchError(() => of([])))
+      .subscribe(entries =>
+        this.catalogLabels.set(Object.fromEntries((entries ?? []).map(entry => [entry.key, entry.labels]))),
+      );
+  }
+
+  /** Nombre visible de una clave: módulo, catálogo o un texto genérico (nunca la clave interna). */
+  private keyName(key: string): string {
+    const lang = this.i18n.lang();
+    if (key.startsWith('module.')) return moduleLabel(key.slice('module.'.length), lang);
+    const labels = this.catalogLabels()[key];
+    const name = labels ? (lang === 'en' ? labels.en?.name : labels.es?.name) : null;
+    return name?.trim() || this.t().accPlanConsequenceUnknown;
+  }
+
+  private valueText(value: string | number | null | undefined): string {
+    if (value === null || value === undefined) return '';
+    if (String(value).toLowerCase() === 'unlimited') return this.t().accPlanUnlimited;
+    const number = Number(value);
+    return Number.isFinite(number) ? new Intl.NumberFormat(this.i18n.lang()).format(number) : String(value);
+  }
+
+  private consequenceText(item: PlanChangeConsequence): string {
+    const t = this.t();
+    const name = this.keyName(item.key);
+    switch (item.type) {
+      case 'module_removed':
+      case 'feature_removed':
+        return t.accPlanConsequenceLost.replace('{name}', name);
+      case 'over_capacity':
+        return t.accPlanConsequenceOverCapacity
+          .replace('{used}', this.valueText(item.used))
+          .replace('{name}', name)
+          .replace('{limit}', this.valueText(item.to));
+      default:
+        return t.accPlanConsequenceLimit
+          .replace('{name}', name)
+          .replace('{from}', this.valueText(item.from))
+          .replace('{to}', this.valueText(item.to));
+    }
+  }
+
+  /** Qué cambia con el plan elegido (F8); sin el campo, no se pinta nada. */
+  readonly consequenceLines = computed(() =>
+    (this.preview()?.consequences ?? []).map(item => ({ text: this.consequenceText(item), blocking: item.blocking })),
+  );
+
   /** Por qué no se puede confirmar: el cupo de usuarios tiene su texto; lo demás lo explica el backend. */
   readonly blockedLabel = computed(() => {
     const preview = this.preview();
     if (!preview?.blocked) return '';
+    if (preview.blockedReason === 'Subscription.DowngradeExceedsCapacity') {
+      const blocking = preview.consequences?.find(item => item.blocking);
+      return blocking ? this.consequenceText(blocking) : this.t().accPlanBlockedCapacityGeneric;
+    }
     return preview.blockedReason === 'Subscription.DowngradeExceedsSeats' || !preview.blockedMessage
       ? this.t().accPlanBlockedSeats
       : preview.blockedMessage;
@@ -732,11 +795,24 @@ export class AccountPlanComponent {
     switch (apiErrorCode(err)) {
       case 'Subscription.DowngradeExceedsSeats':
         return t.accPlanBlockedSeats;
+      case 'Subscription.DowngradeExceedsCapacity':
+        return this.capacityMessage(err);
       case 'PlanChangeRequest.PaymentInProgress':
         return t.accPlanInProgress;
       default:
         return this.rejectionMessage(err) ?? t.accPlanChangeError;
     }
+  }
+
+  /** Capacidad excedida al confirmar: el backend manda `key`, `used` y `limit` en `params`. */
+  private capacityMessage(err: unknown): string {
+    const params = err instanceof HttpErrorResponse ? (err.error as { params?: Record<string, unknown> } | null)?.params : null;
+    const key = typeof params?.['key'] === 'string' ? params['key'] : null;
+    if (!key || params?.['used'] == null || params?.['limit'] == null) return this.t().accPlanBlockedCapacityGeneric;
+    return this.t()
+      .accPlanBlockedCapacity.replace('{used}', this.valueText(params['used'] as string | number))
+      .replace('{name}', this.keyName(key))
+      .replace('{limit}', this.valueText(params['limit'] as string | number));
   }
 
   /** Un rechazo de regla (4xx con Error del dominio) se explica con el motivo del backend. */

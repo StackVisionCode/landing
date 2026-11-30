@@ -609,6 +609,7 @@ export class RegisterComponent implements OnInit, OnDestroy {
         emailVerificationChallengeId: this.challengeId,
         billingCycle: this.cycle(),
         autoRenew: this.billingPreferenceMode() === 'Automatic',
+        language: this.translation.lang(),
       })
       .subscribe({
         next: (created) => {

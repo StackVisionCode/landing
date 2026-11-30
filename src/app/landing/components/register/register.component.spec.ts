@@ -475,6 +475,17 @@ describe('RegisterComponent', () => {
     expect(component.otpError()).toBe('');
   });
 
+  it('sends the language the buyer signs up in, so the signup receipt uses it', () => {
+    const onboarding = onboardingMock();
+    const component = create({ plan: 'plan-1' }, onboarding);
+    component.translation.setLang('es');
+    reachDetails(component);
+
+    component.submitDetails();
+
+    expect(onboarding.createOnboarding).toHaveBeenCalledWith(expect.objectContaining({ language: 'es' }));
+  });
+
   it('reuses the created onboarding when the checkout is retried after a throttle', () => {
     const onboarding = onboardingMock({
       startCheckout: vi
