@@ -612,6 +612,7 @@ export const en: TranslationKeys = {
   accPlanMonthly: 'Monthly',
   accPlanYearly: 'Yearly',
   accPlanSeats: 'Up to {count} users',
+  plansFreeChannels: 'Push & in-app notifications included (fair-use limits)',
   accPlanChoose: 'Choose this plan',
   accPlanChecking: 'Checking...',
   accPlanConfirm: 'Confirm change',

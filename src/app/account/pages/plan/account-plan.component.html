@@ -236,6 +236,10 @@
                 }
                 {{ row.label }}
               </li>
+              <!-- Canales gratuitos de Campaigns, sin cifras -->
+              @if (row.code === 'campaigns' && hasModule(plan, row.code)) {
+                <li data-free-channels class="pl-6 text-[12px] text-muted">{{ t().plansFreeChannels }}</li>
+              }
             }
           </ul>
         </article>

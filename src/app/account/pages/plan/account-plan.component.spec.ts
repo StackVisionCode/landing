@@ -209,6 +209,16 @@ describe('AccountPlanComponent', () => {
     expect(component.pendingLabel()).not.toContain('enterprise');
   });
 
+  it('la comparación dice que push e in-app van incluidos solo en los planes con Campaigns', () => {
+    const withCampaigns = { ...plan('pro', 49, 10, 2), enabledModules: ['documents', 'campaigns'] };
+    const { page } = create({}, null, [withCampaigns, plan('starter', 19, 3, 1)]);
+
+    const line = Array.from(page.querySelectorAll('[data-free-channels]'));
+    expect(line.length).toBe(1);
+    expect(line[0].textContent).toContain('Push & in-app notifications included (fair-use limits)');
+    expect(line[0].textContent).not.toMatch(/\d/);
+  });
+
   it('lista los planes de más barato a más caro y marca el contratado', () => {
     const { component, page } = create();
 

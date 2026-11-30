@@ -596,6 +596,8 @@ export interface TranslationKeys {
   accPlanMonthly: string;
   accPlanYearly: string;
   accPlanSeats: string;
+  /** Línea de los planes con Campaigns: canales gratuitos, sin cifras. */
+  plansFreeChannels: string;
   accPlanChoose: string;
   accPlanChecking: string;
   accPlanConfirm: string;

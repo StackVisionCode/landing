@@ -69,7 +69,9 @@ export class PricingComponent {
   featuresFor(plan: PlanResponse): string[] {
     const usersLabel = this.t().pricing.users(plan.maxUsers);
     const storage = plan.storageQuotaBytes > 0 ? [this.t().pricing.storage(storageLabel(plan.storageQuotaBytes))] : [];
-    const moduleLabels = plan.enabledModules.map((key) => moduleLabel(key, this.lang()));
+    const moduleLabels = plan.enabledModules.flatMap((key) =>
+      key === 'campaigns' ? [moduleLabel(key, this.lang()), this.translation.t().plansFreeChannels] : [moduleLabel(key, this.lang())],
+    );
     return [usersLabel, ...storage, ...moduleLabels];
   }
 }
