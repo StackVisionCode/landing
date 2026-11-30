@@ -550,6 +550,7 @@ export interface TranslationKeys {
   accAddOnsBlockedGroup: string;
   accAddOnsBlockedBadge: string;
   accAddOnsBlockedHint: string;
+  accAddOnsBlockedRequires: string;
   accAddOnNoPrice: string;
 
   // Account — vuelta del checkout de Add-ons

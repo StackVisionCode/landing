@@ -196,7 +196,10 @@
               <span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-cream text-muted">
                 <ion-icon name="lock-closed-outline" class="text-base"></ion-icon>
               </span>
-              <p class="truncate text-sm font-semibold text-muted">{{ displayName(addOn) }}</p>
+              <div class="min-w-0">
+                <p class="truncate text-sm font-semibold text-muted">{{ displayName(addOn) }}</p>
+                <p class="text-xs text-muted" data-blocked-reason>{{ blockedHint(addOn) }}</p>
+              </div>
             </div>
             <span class="w-fit rounded-md bg-cream px-2.5 py-0.5 text-xs font-semibold text-muted">{{ t().accAddOnsBlockedBadge }}</span>
             <span class="text-sm text-muted">{{ priceLabel(addOn) }}</span>
@@ -204,9 +207,6 @@
           </li>
         }
       </ul>
-      @if (blocked().length) {
-        <p class="border-t border-line px-5 py-3 text-xs text-muted">{{ t().accAddOnsBlockedHint }}</p>
-      }
       @if (included().length) {
         <p class="border-t border-line px-5 py-3 text-xs text-muted">{{ t().accAddOnsIncludedHint }}</p>
       }

@@ -573,6 +573,7 @@ export const es: TranslationKeys = {
   accAddOnsBlockedBadge: 'Bloqueado',
   accAddOnsBlockedHint:
     'Ya tienes otro complemento del mismo tipo. Cancélalo primero para cambiarlo.',
+  accAddOnsBlockedRequires: 'Requiere {name}. Añade {name} primero.',
   accAddOnNoPrice: 'Precio a consultar',
 
   // Account — vuelta del checkout de Add-ons

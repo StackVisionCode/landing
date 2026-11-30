@@ -9,7 +9,7 @@ import { checkoutProviderName, otherCheckoutOption } from '@core/account/checkou
 import { AccountSessionStore } from '@core/auth/account-session.store';
 import { apiErrorCode } from '@core/http/api-error';
 import { nextPollDelayMs } from '@core/http/polling';
-import { moduleLabel } from '@core/plans/module-labels';
+import { MODULE_LABELS, moduleLabel } from '@core/plans/module-labels';
 import { TranslationStore } from '@core/i18n/translation.store';
 import { ActionCooldown } from '@core/http/action-cooldown';
 import { formatClock } from '@core/http/throttling';
@@ -30,6 +30,11 @@ const INTENT_KEY = 'tv-account-addon-intent';
 const MAX_POLLS = 20;
 /** Tope de interfaz de la cantidad (el mismo que los asientos). */
 const MAX_QUANTITY = 500;
+/** Nombres de las funciones (no módulos) que un add-on puede exigir. */
+const FEATURE_LABELS: Record<string, { es: string; en: string }> = {
+  'communication.recording_enabled': { es: 'Grabación de llamadas', en: 'Call recording' },
+  'access.client_portal': { es: 'Portal del cliente', en: 'Client portal' },
+};
 
 @Component({
   selector: 'app-account-addons',
@@ -345,6 +350,31 @@ export class AccountAddOnsComponent {
     const price = this.money(addOn.unitAmountCents, addOn.currency ?? 'USD');
     const cycle = this.subscription()?.plan.billingCycle === 'Yearly' ? this.t().accAddOnPerYear : this.t().accAddOnPerMonth;
     return cycle.replace('{price}', price);
+  }
+
+  /** Motivo del bloqueo de cada fila; sin `blockedReason` (backend anterior), el texto de siempre. */
+  blockedHint(addOn: AccountAddOn): string {
+    const t = this.t();
+    switch (addOn.blockedReason) {
+      case 'MissingPrerequisite': {
+        const name = this.prerequisiteName(addOn.missingKey ?? null);
+        return name ? t.accAddOnsBlockedRequires.replaceAll('{name}', name) : t.accAddOnPrerequisiteMissing;
+      }
+      case 'SubscriptionStatus':
+        return t.accAddOnSubscriptionNotActive;
+      default:
+        return t.accAddOnsBlockedHint;
+    }
+  }
+
+  /** Nombre legible de la clave que falta; null si no se conoce (nunca la clave cruda). */
+  private prerequisiteName(key: string | null): string | null {
+    if (!key) return null;
+    const lang = this.i18n.lang();
+    const module = key.startsWith('module.') ? key.slice('module.'.length) : null;
+    const entry = module ? MODULE_LABELS[module] : FEATURE_LABELS[key];
+    if (!entry) return null;
+    return module ? moduleLabel(module, lang) : lang === 'en' ? entry.en : entry.es;
   }
 
   activeDetail(addOn: AccountAddOn): string {
