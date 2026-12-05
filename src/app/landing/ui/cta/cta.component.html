@@ -18,7 +18,8 @@
           <ion-icon name="arrow-forward-outline" class="-rotate-45"></ion-icon>
         </button>
         <a
-          href="#pricing"
+          routerLink="/"
+          fragment="pricing"
           class="inline-flex items-center gap-2 rounded-lg border border-white/50 bg-white/10 px-6 py-3.5 text-[15px] font-semibold text-white transition-colors hover:bg-white/20"
         >
           {{ t().startNow }}
@@ -30,16 +31,16 @@
     <footer class="mt-12 pb-2">
       <div class="flex flex-col items-center justify-between gap-6 sm:flex-row">
         <div class="flex flex-col items-center gap-2.5 sm:items-start">
-          <a href="#" class="flex items-center gap-2" [attr.aria-label]="brand">
+          <a routerLink="/" class="flex items-center gap-2" [attr.aria-label]="brand">
             <img src="img/logo-mark.png" alt="" class="h-7 w-auto" loading="lazy" />
             <span class="ml-0.5 font-display text-[22px] font-extrabold tracking-tight text-twilight">Tax<span class="text-star">offix</span></span>
           </a>
           <p class="text-sm text-muted">{{ t().footer.tagline }}</p>
         </div>
         <nav class="flex flex-wrap items-center justify-center gap-x-8 gap-y-2 text-sm font-medium text-twilight">
-          <a href="#features" class="hover:text-star">{{ t().nav.features }}</a>
-          <a href="#pricing" class="hover:text-star">{{ t().nav.pricing }}</a>
-          <a href="#faq" class="hover:text-star">{{ t().nav.faq }}</a>
+          <a routerLink="/" fragment="features" class="hover:text-star">{{ t().nav.features }}</a>
+          <a routerLink="/" fragment="pricing" class="hover:text-star">{{ t().nav.pricing }}</a>
+          <a routerLink="/" fragment="faq" class="hover:text-star">{{ t().nav.faq }}</a>
           <a routerLink="/privacy" class="hover:text-star">{{ t().footer.privacy }}</a>
           <a routerLink="/terms" class="hover:text-star">{{ t().footer.terms }}</a>
         </nav>
