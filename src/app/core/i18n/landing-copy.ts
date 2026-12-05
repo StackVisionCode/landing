@@ -381,7 +381,7 @@ const es = {
     heroLineB: 'al día.',
     watchVideo: 'Ver el video',
     video: {
-      title: 'Tu oficina en orden, en un solo video',
+      title: 'Tu oficina en un solo lugar',
       desc: 'Un recorrido corto por lo que verás al entrar: tus clientes, lo que vence y lo que falta por cobrar.',
       label: `Recorrido por ${PLATFORM_BRAND}`,
       play: 'Reproducir video',
@@ -952,7 +952,7 @@ const en: LandingCopy = {
     heroLineB: 'up to date.',
     watchVideo: 'Watch the video',
     video: {
-      title: 'Your office in order, in one video',
+      title: 'Your office in one place',
       desc: 'A short tour of what you will see when you sign in: your clients, what is due and what is left to collect.',
       label: `A tour of ${PLATFORM_BRAND}`,
       play: 'Play video',

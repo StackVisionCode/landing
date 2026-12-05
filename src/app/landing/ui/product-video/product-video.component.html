@@ -4,11 +4,17 @@
     <p class="max-w-xl text-base leading-relaxed text-muted">{{ t().v4.video.desc }}</p>
   </div>
 
-  <div class="relative mx-auto mt-9 aspect-video w-full max-w-[1040px] overflow-hidden rounded-3xl bg-twilight shadow-[0_24px_56px_rgba(18,48,74,0.2)]">
+  <div
+    class="relative mx-auto mt-9 w-full overflow-hidden rounded-3xl bg-twilight shadow-[0_24px_56px_rgba(18,48,74,0.2)]"
+    [class.aspect-video]="!mobile()"
+    [class.max-w-[1040px]]="!mobile()"
+    [class.aspect-[9/16]]="mobile()"
+    [class.max-w-[420px]]="mobile()"
+  >
     @if (playing()) {
-      <video class="h-full w-full bg-black object-contain" [src]="media.productVideo" [poster]="media.productVideoPoster" controls autoplay playsinline></video>
+      <video class="h-full w-full bg-black object-contain" [src]="video().src" [poster]="video().poster" controls autoplay playsinline></video>
     } @else {
-      <img [src]="media.productVideoPoster" alt="" class="absolute inset-0 h-full w-full object-cover" loading="lazy" />
+      <img [src]="video().poster" alt="" class="absolute inset-0 h-full w-full object-cover" loading="lazy" />
       <div class="absolute inset-0 bg-twilight/45" aria-hidden="true"></div>
       <button
         type="button"
