@@ -1,102 +1,62 @@
-<ng-template #art let-k>
-  <svg:defs>
-    <svg:filter [attr.id]="'pp-shadow-' + k" x="-40%" y="-40%" width="180%" height="180%">
-      <svg:feDropShadow dx="0" dy="22" stdDeviation="26" flood-color="#12304A" flood-opacity="0.16" />
-    </svg:filter>
-    <svg:filter [attr.id]="'pp-soft-' + k" x="-40%" y="-40%" width="180%" height="180%">
-      <svg:feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#12304A" flood-opacity="0.12" />
-    </svg:filter>
-    <svg:clipPath [attr.id]="'pp-icon-clip-' + k">
-      <svg:rect x="880" y="280" width="160" height="160" rx="38" />
-    </svg:clipPath>
-  </svg:defs>
-
-  <!-- Pistas: sombra fina debajo y la pista blanca encima. -->
-  @for (track of tracks; track $index) {
-    <svg:path [attr.d]="track.d" stroke="#DCE4EE" stroke-width="30" stroke-linecap="round" fill="none" transform="translate(0 4)" />
-    <svg:path [attr.d]="track.d" stroke="#FFFFFF" stroke-width="26" stroke-linecap="round" fill="none" />
-  }
-
-  <!-- Puntos que recorren las pistas (en reposo si se pide menos movimiento). -->
-  <svg:g class="pp-dots-moving">
-    @for (track of tracks; track $index) {
-      @for (dot of track.dots; track $index) {
-        <svg:circle r="8" [attr.fill]="dot.color">
-          <svg:animateMotion [attr.dur]="dot.dur + 's'" [attr.begin]="'-' + dot.delay + 's'" repeatCount="indefinite" [attr.path]="track.d" />
-        </svg:circle>
-      }
-    }
-  </svg:g>
-  <svg:g class="pp-dots-still">
-    <svg:circle cx="805" cy="132" r="8" fill="#057BC1" />
-    <svg:circle cx="1105" cy="620" r="8" fill="#22C55E" />
-    <svg:circle cx="560" cy="619" r="8" fill="#67BAF4" />
-    <svg:circle cx="1330" cy="289" r="8" fill="#F59E0B" />
-    <svg:circle cx="1260" cy="100" r="8" fill="#F59E0B" />
-  </svg:g>
-
-  <!-- Disco con el ícono de la app. -->
-  <svg:circle cx="960" cy="360" r="200" fill="#F7F9FC" [attr.filter]="'url(#pp-shadow-' + k + ')'" />
-  <svg:circle cx="960" cy="360" r="200" fill="none" stroke="#FFFFFF" stroke-width="16" />
-  <svg:circle cx="960" cy="360" r="150" fill="#FFFFFF" [attr.filter]="'url(#pp-soft-' + k + ')'" />
-  <svg:image [attr.href]="media.appIcon" x="880" y="280" width="160" height="160" [attr.clip-path]="'url(#pp-icon-clip-' + k + ')'" preserveAspectRatio="xMidYMid slice" />
-
-  <!-- Insignia: documento recibido. -->
-  <svg:g class="pp-pop">
-    <svg:circle cx="1104" cy="214" r="36" fill="#22C55E" stroke="#FFFFFF" stroke-width="7" [attr.filter]="'url(#pp-soft-' + k + ')'" />
-    <svg:path d="M1088 215 l11 11 l22 -24" fill="none" stroke="#FFFFFF" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
-  </svg:g>
-
-  <!-- Aviso flotante. -->
-  <svg:g transform="translate(1010 548)">
-    <svg:g class="pp-float">
-      <svg:rect x="0" y="0" width="290" height="60" rx="30" fill="#FFFFFF" [attr.filter]="'url(#pp-soft-' + k + ')'" />
-      <svg:circle cx="30" cy="30" r="18" fill="#EEF6FE" />
-      <svg:path d="M24 21 h8 l6 6 v12 a2 2 0 0 1 -2 2 h-12 a2 2 0 0 1 -2 -2 v-16 a2 2 0 0 1 2 -2 z M32 21 v6 h6" fill="none" stroke="#057BC1" stroke-width="2.2" stroke-linejoin="round" />
-      <svg:text x="58" y="36" class="pp-chip-text">{{ p().hero.badge }}</svg:text>
-    </svg:g>
-  </svg:g>
-</ng-template>
-
 <div class="min-h-screen bg-white font-sans text-twilight">
-  <app-navbar [light]="true" />
+  <app-navbar />
 
   <main class="flex flex-col">
-    <!-- HERO -->
-    <section class="relative overflow-hidden bg-cream pt-[72px]">
-      <svg
-        class="pointer-events-none absolute inset-0 hidden h-full w-full lg:block"
-        viewBox="0 0 1440 720"
-        preserveAspectRatio="xMidYMid slice"
-        aria-hidden="true"
-      >
-        <ng-container [ngTemplateOutlet]="art" [ngTemplateOutletContext]="{ $implicit: 'd' }" />
-      </svg>
+    <!-- HERO: foto de una oficina atendiendo a un cliente, titular centrado y el inicio del portal debajo. -->
+    <section class="relative overflow-hidden bg-twilight">
+      <img [src]="heroPhoto" alt="" class="pp-hero-photo absolute inset-0 h-full w-full object-cover" />
+      <div class="absolute inset-0 bg-[linear-gradient(180deg,rgba(9,40,84,0.82)_0%,rgba(5,92,160,0.70)_42%,rgba(5,123,193,0.55)_70%,rgba(255,255,255,0)_100%)]" aria-hidden="true"></div>
 
-      <div class="relative mx-auto flex max-w-[1440px] flex-col px-4 sm:px-8 lg:min-h-[680px] lg:justify-center lg:px-[120px]">
-        <div class="flex max-w-[540px] flex-col items-start gap-5 pt-10 lg:pt-0">
-          <p class="pp-rise flex items-center gap-2.5 rounded-full bg-white py-1.5 pl-1.5 pr-4 text-sm font-semibold text-star shadow-sm" style="--d: 0s">
-            <img [src]="media.appIcon" alt="" class="h-7 w-7 rounded-[8px]" />
-            {{ p().hero.tag }}
-          </p>
-          <h1 class="pp-rise font-display text-[2.6rem] font-semibold leading-[1.04] tracking-[-0.035em] text-twilight sm:text-6xl" style="--d: 0.08s">
-            {{ p().hero.title }}
-          </h1>
-          <p class="pp-rise max-w-[480px] text-lg leading-relaxed text-muted" style="--d: 0.16s">{{ p().hero.desc }}</p>
-          <button type="button" (click)="scrollTo('pp-features')" class="pp-rise group mt-2 inline-flex items-center gap-3 text-[15px] font-semibold text-twilight" style="--d: 0.24s">
-            <span class="h-px w-8 bg-twilight/40 transition-all group-hover:w-12"></span>
-            {{ p().hero.more }}
-            <span class="flex h-9 w-9 items-center justify-center rounded-full bg-star text-white transition-transform group-hover:translate-y-0.5">
-              <ion-icon name="arrow-down-outline"></ion-icon>
+      <div class="relative mx-auto flex max-w-[1200px] flex-col items-center px-4 pt-[124px] text-center sm:px-8 sm:pt-[150px]">
+        <p class="pp-rise inline-flex items-center gap-2.5 rounded-full bg-white/15 py-1 pl-1 pr-4 text-sm font-medium text-white ring-1 ring-white/25 backdrop-blur-md" style="--d: 0s">
+          <span class="rounded-full bg-white px-2.5 py-0.5 text-xs font-semibold text-star">{{ p().hero.badge }}</span>
+          {{ p().hero.tag }}
+        </p>
+        <h1 class="pp-rise mt-6 font-display text-[2.5rem] font-semibold leading-[1.04] tracking-[-0.035em] text-white sm:text-6xl lg:text-[68px]" style="--d: 0.08s">
+          <span class="block">{{ p().hero.lineA }}</span>
+          <span class="block text-lime">{{ p().hero.lineB }}</span>
+        </h1>
+        <p class="pp-rise mt-5 max-w-[620px] text-base leading-relaxed text-white/85 sm:text-lg" style="--d: 0.16s">{{ p().hero.desc }}</p>
+        <div class="pp-rise mt-8 flex flex-col items-center gap-3 sm:flex-row" style="--d: 0.24s">
+          <button
+            type="button"
+            (click)="booking.open('cta')"
+            class="inline-flex items-center gap-3 rounded-xl bg-white py-2 pl-5 pr-2 text-[15px] font-semibold text-twilight shadow-[0_10px_30px_rgba(5,20,45,0.25)] transition-transform hover:-translate-y-0.5"
+          >
+            {{ t().scheduleDemo }}
+            <span class="flex h-9 w-9 items-center justify-center rounded-lg bg-star text-white">
+              <ion-icon name="arrow-forward-outline" class="-rotate-45"></ion-icon>
             </span>
           </button>
+          <button
+            type="button"
+            (click)="scrollTo('pp-app')"
+            class="inline-flex h-[52px] items-center gap-2 rounded-xl bg-twilight px-6 text-[15px] font-semibold text-white ring-1 ring-white/15 transition-transform hover:-translate-y-0.5"
+          >
+            {{ p().hero.cta }}
+            <ion-icon name="arrow-down-outline"></ion-icon>
+          </button>
+        </div>
+
+        <!-- Inicio del portal en el navegador, con la app al lado. Se corta abajo y se funde en blanco. -->
+        <div class="pp-rise relative mt-14 w-full max-w-[1100px] sm:mt-16" style="--d: 0.34s">
+          <figure class="relative max-h-[300px] overflow-hidden rounded-t-2xl bg-white shadow-[0_30px_80px_rgba(5,20,45,0.35)] ring-1 ring-white/40 sm:max-h-[460px] lg:max-h-[540px]">
+            <div class="flex h-9 items-center gap-1.5 border-b border-line bg-white px-4">
+              <span class="h-2.5 w-2.5 rounded-full bg-[#FF5F57]"></span>
+              <span class="h-2.5 w-2.5 rounded-full bg-[#FEBC2E]"></span>
+              <span class="h-2.5 w-2.5 rounded-full bg-[#28C840]"></span>
+              <span class="ml-3 rounded-md bg-cream px-3 py-0.5 text-[11px] text-muted">tuoficina.taxoffix.io/portal</span>
+            </div>
+            <img [src]="shots().desk('dashboard')" [alt]="p().hero.shotAlt" class="block w-full" />
+          </figure>
+          <div class="pp-phone pp-float absolute -right-4 bottom-[-12%] hidden w-[210px] lg:block xl:-right-16">
+            <div class="rounded-[44px] bg-[#0E0E10] p-[7px] ring-1 ring-black/30">
+              <img [src]="shots().app('inicio')" [alt]="p().shots.phone" class="block w-full rounded-[38px]" />
+            </div>
+          </div>
         </div>
       </div>
-
-      <!-- Móvil y tablet: el dibujo va debajo del texto, encuadrado en el disco. -->
-      <svg class="pointer-events-none relative mx-auto mt-4 block w-full max-w-[560px] lg:hidden" viewBox="630 130 700 520" aria-hidden="true">
-        <ng-container [ngTemplateOutlet]="art" [ngTemplateOutletContext]="{ $implicit: 'm' }" />
-      </svg>
+      <div class="pointer-events-none absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-white via-white/80 to-transparent" aria-hidden="true"></div>
     </section>
 
     <!-- FUNCIONES -->
@@ -148,59 +108,95 @@
       </div>
     </section>
 
-    <!-- APP MÓVIL -->
-    <section class="relative overflow-hidden bg-[linear-gradient(110deg,#0A3F8F_0%,#057BC1_55%,#0B2E63_100%)] px-4 py-16 sm:px-8 sm:py-24 lg:px-[120px]">
-      <div class="pointer-events-none absolute -left-40 top-10 h-[560px] w-[560px] rounded-full border border-white/10" aria-hidden="true"></div>
-      <div class="pointer-events-none absolute -left-24 top-28 h-[420px] w-[420px] rounded-full border border-white/10" aria-hidden="true"></div>
-      <div class="pointer-events-none absolute right-[10%] top-1/3 h-[480px] w-[640px] rounded-full bg-azure/25 blur-[90px]" aria-hidden="true"></div>
+    <!-- APP MÓVIL: sección pegajosa. Al bajar, el teléfono pasa por cada módulo y el texto cambia con él. -->
+    <section id="pp-app" class="relative bg-[linear-gradient(110deg,#0A3F8F_0%,#057BC1_55%,#0B2E63_100%)]">
+      <div class="pp-track relative" [style.height]="'calc(' + (p().app.modules.length * 70) + 'vh + 100vh)'">
+        <div class="sticky top-0 flex h-screen items-center overflow-hidden px-4 sm:px-8 lg:px-[120px]">
+          <div class="pointer-events-none absolute -left-40 top-10 h-[560px] w-[560px] rounded-full border border-white/10" aria-hidden="true"></div>
+          <div class="pointer-events-none absolute -left-24 top-28 h-[420px] w-[420px] rounded-full border border-white/10" aria-hidden="true"></div>
+          <div class="pointer-events-none absolute right-[12%] top-1/4 h-[480px] w-[560px] rounded-full bg-azure/25 blur-[90px]" aria-hidden="true"></div>
 
-      <div class="relative mx-auto grid max-w-[1200px] items-center gap-14 lg:grid-cols-[1fr_1.1fr]">
-        <div class="flex flex-col gap-5" data-reveal>
-          <p class="flex items-center gap-2.5 text-sm font-semibold text-lime">
-            <img [src]="media.appIcon" alt="" class="h-9 w-9 rounded-[9px]" loading="lazy" />
-            {{ p().app.tag }}
-          </p>
-          <h2 class="font-display text-3xl font-semibold leading-[1.08] tracking-[-0.03em] text-white sm:text-[46px]">{{ p().app.title }}</h2>
-          <p class="text-lg leading-relaxed text-white/80">{{ p().app.desc }}</p>
-          <ul class="mt-2 flex flex-col gap-4">
-            @for (point of p().app.points; track $index) {
-              <li class="flex items-start gap-3.5">
-                <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/12 text-xl text-white ring-1 ring-white/15">
-                  <ion-icon [name]="point.icon"></ion-icon>
-                </span>
-                <span>
-                  <span class="block text-[15px] font-semibold text-white">{{ point.title }}</span>
-                  <span class="block text-[15px] leading-relaxed text-white/70">{{ point.desc }}</span>
-                </span>
-              </li>
-            }
-          </ul>
-        </div>
+          <div class="relative mx-auto grid w-full max-w-[1200px] items-center gap-6 pt-16 lg:grid-cols-[1fr_auto_0.9fr] lg:gap-14 lg:pt-10">
+            <!-- Texto: encabezado fijo y el módulo activo. -->
+            <div class="flex flex-col gap-3 lg:gap-5">
+              <p class="flex items-center gap-2.5 text-sm font-semibold text-lime">
+                <img [src]="media.appIcon" alt="" class="h-8 w-8 rounded-[8px]" loading="lazy" />
+                {{ p().app.tag }}
+              </p>
+              <h2 class="font-display text-[1.7rem] font-semibold leading-[1.08] tracking-[-0.03em] text-white sm:text-[44px]">{{ p().app.title }}</h2>
+              <p class="hidden text-lg leading-relaxed text-white/75 sm:block">{{ p().app.desc }}</p>
 
-        <!-- Tres teléfonos en fila, sin taparse: subida con cámara, inicio (al centro, más alto) y el menú
-             "More" abierto, completo. En móvil se deslizan de lado. -->
-        <div class="-mx-4 flex items-start snap-x snap-mandatory gap-5 overflow-x-auto px-4 pb-4 pt-2 sm:mx-0 sm:justify-center sm:overflow-visible sm:px-0 lg:gap-4" data-reveal>
-          @for (phone of phones; track phone.key; let i = $index) {
-            <div class="pp-phone relative w-[62%] shrink-0 snap-center sm:w-[31%]" [class.sm:mt-12]="i !== 1" style="aspect-ratio: 320 / 661">
-              <div class="absolute inset-x-[3.4%] inset-y-[1.2%] overflow-hidden rounded-[12%/5.8%] bg-white">
-                <img [src]="shots().mob(phone.key)" [alt]="p().shots.phone" class="h-full w-full object-cover object-top" loading="lazy" />
+              <div class="relative mt-1 min-h-[104px] lg:mt-4 lg:min-h-[150px]">
+                @for (m of p().app.modules; track m.key; let i = $index) {
+                  <div class="pp-mod absolute inset-x-0 top-0" [class.is-active]="i === active()" [class.is-past]="i < active()" [attr.aria-hidden]="i !== active()">
+                    <p class="text-xs font-semibold uppercase tracking-[0.18em] text-lime">{{ i + 1 }} / {{ p().app.modules.length }} · {{ m.label }}</p>
+                    <h3 class="mt-2 font-display text-xl font-semibold text-white sm:text-[28px]">{{ m.title }}</h3>
+                    <p class="mt-2 max-w-[440px] text-[15px] leading-relaxed text-white/75 sm:text-base">{{ m.desc }}</p>
+                  </div>
+                }
               </div>
-              <img [src]="media.iphoneFrame" alt="" class="absolute inset-0 h-full w-full" loading="lazy" />
             </div>
-          }
+
+            <!-- Teléfono: las pantallas se deslizan una sobre otra. -->
+            <div class="pp-device relative mx-auto w-[min(58vw,250px)] sm:w-[270px] lg:w-[300px]">
+              <div class="rounded-[50px] bg-[#0E0E10] p-[8px] shadow-[0_40px_80px_rgba(5,20,45,0.45)] ring-1 ring-white/10">
+                <div class="relative overflow-hidden rounded-[43px] bg-white" style="aspect-ratio: 1206 / 2622">
+                  @for (m of p().app.modules; track m.key; let i = $index) {
+                    <img
+                      [src]="shots().app(m.key)"
+                      [alt]="p().shots.phone + ' — ' + m.label"
+                      class="pp-screen absolute inset-0 h-full w-full object-cover"
+                      [class.is-active]="i === active()"
+                      [class.is-past]="i < active()"
+                      [attr.loading]="i < 2 ? null : 'lazy'"
+                    />
+                  }
+                </div>
+              </div>
+            </div>
+
+            <!-- Índice de módulos: el activo resaltado; clic para saltar a él. -->
+            <ol class="hidden flex-col gap-1 lg:flex">
+              @for (m of p().app.modules; track m.key; let i = $index) {
+                <li>
+                  <button
+                    type="button"
+                    (click)="goToModule(i)"
+                    class="group flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-[15px] font-medium transition-colors"
+                    [class.bg-white/15]="i === active()"
+                    [class.text-white]="i === active()"
+                    [class.text-white/55]="i !== active()"
+                  >
+                    <span class="h-1.5 rounded-full bg-current transition-all duration-500" [class.w-6]="i === active()" [class.w-1.5]="i !== active()"></span>
+                    {{ m.label }}
+                  </button>
+                </li>
+              }
+            </ol>
+          </div>
+
+          <!-- Progreso en móvil. -->
+          <div class="absolute inset-x-0 bottom-6 flex justify-center gap-1.5 lg:hidden" aria-hidden="true">
+            @for (m of p().app.modules; track m.key; let i = $index) {
+              <span class="h-1.5 rounded-full bg-white transition-all duration-500" [class.w-6]="i === active()" [class.w-1.5]="i !== active()" [class.opacity-40]="i !== active()"></span>
+            }
+          </div>
         </div>
       </div>
 
-      <div class="relative mx-auto mt-16 max-w-[1200px]" data-reveal>
-        <p class="text-sm font-semibold uppercase tracking-[0.16em] text-lime">{{ p().app.stepsTitle }}</p>
-        <ol class="mt-5 grid gap-4 sm:grid-cols-3">
-          @for (step of p().app.steps; track $index; let i = $index) {
-            <li class="flex items-center gap-4 rounded-2xl bg-white/10 p-5 ring-1 ring-white/15 backdrop-blur-sm">
-              <span class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-white font-display text-lg font-semibold text-star">{{ i + 1 }}</span>
-              <span class="text-[15px] font-medium text-white">{{ step }}</span>
-            </li>
-          }
-        </ol>
+      <!-- Lo que trae la app además de las secciones del portal. -->
+      <div class="relative mx-auto grid max-w-[1200px] gap-4 px-4 pb-20 sm:grid-cols-3 sm:px-8 lg:px-0">
+        @for (point of p().app.points; track $index) {
+          <div class="flex items-start gap-3.5 rounded-2xl bg-white/10 p-5 ring-1 ring-white/15 backdrop-blur-sm" data-reveal>
+            <span class="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-white/15 text-xl text-white">
+              <ion-icon [name]="point.icon"></ion-icon>
+            </span>
+            <span>
+              <span class="block text-[15px] font-semibold text-white">{{ point.title }}</span>
+              <span class="mt-0.5 block text-[14px] leading-relaxed text-white/70">{{ point.desc }}</span>
+            </span>
+          </div>
+        }
       </div>
     </section>
 

@@ -1,73 +1,46 @@
-import { Component, CUSTOM_ELEMENTS_SCHEMA, DestroyRef, afterNextRender, computed, effect, inject } from '@angular/core';
-import { NgTemplateOutlet } from '@angular/common';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, DestroyRef, afterNextRender, computed, effect, inject, signal } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { TranslationStore } from '@core/i18n/translation.store';
 import { PORTAL_COPY } from '@core/i18n/portal-copy';
 import { LANDING_MEDIA } from '@landing/landing-media';
+import { DemoBookingService } from '@landing/demo-booking.service';
 import { NavbarComponent } from '@landing/ui/navbar/navbar.component';
 import { CtaComponent } from '@landing/ui/cta/cta.component';
 
-/** Una línea del dibujo del hero (pista blanca) y los puntos que la recorren. */
-interface Track {
-  d: string;
-  dots: { color: string; dur: number; delay: number }[];
-}
-
 /**
  * Página del portal y la app del cliente (/client-portal), a la que lleva "Conocer el portal" del banner.
- * Hero con el ícono de la app en un disco sobre pistas por las que corren puntos, las funciones del
- * portal con capturas reales (datos ficticios), la app móvil y los detalles de marca y seguridad.
+ * Hero con una oficina atendiendo a un cliente de fondo y el inicio del portal debajo; las funciones del
+ * portal web con capturas reales (datos ficticios); la app nativa de iPhone en una sección pegajosa que
+ * pasa por cada módulo al bajar; y los detalles de marca y seguridad.
  */
 @Component({
   selector: 'app-client-portal-page',
-  imports: [NavbarComponent, CtaComponent, NgTemplateOutlet],
+  imports: [NavbarComponent, CtaComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './client-portal-page.component.html',
   styleUrl: './client-portal-page.component.css',
 })
 export class ClientPortalPageComponent {
   private readonly store = inject(TranslationStore);
-  protected readonly lang = this.store.lang;
+  protected readonly t = this.store.c;
   protected readonly p = computed(() => PORTAL_COPY[this.store.lang()]);
   protected readonly media = LANDING_MEDIA;
+  protected readonly booking = inject(DemoBookingService);
 
-  /** Capturas del portal por idioma: escritorio por función y móvil para la sección de la app. */
-  protected readonly shots = computed(() => {
-    // Por ahora el portal solo existe en inglés: las capturas son las mismas en los dos idiomas.
-    return {
-      desk: (key: string) => `img/portal/desk-${key}.jpg`,
-      mob: (key: string) => `img/portal/mob-${key}.jpg`,
-    };
-  });
+  /** Fondo del hero: asesores atendiendo a un cliente con sus papeles. */
+  protected readonly heroPhoto = 'img/features.jpg';
 
-  protected readonly tracks: Track[] = [
-    {
-      d: 'M700 -40 L1190 760',
-      dots: [
-        { color: '#057BC1', dur: 11, delay: 0 },
-        { color: '#22C55E', dur: 11, delay: 3.7 },
-        { color: '#F59E0B', dur: 11, delay: 7.4 },
-      ],
-    },
-    {
-      d: 'M300 760 L1520 100',
-      dots: [
-        { color: '#67BAF4', dur: 14, delay: 1.2 },
-        { color: '#22C55E', dur: 14, delay: 5.9 },
-        { color: '#057BC1', dur: 14, delay: 10.6 },
-      ],
-    },
-    {
-      d: 'M1500 470 L1040 -40',
-      dots: [
-        { color: '#F59E0B', dur: 9, delay: 2 },
-        { color: '#67BAF4', dur: 9, delay: 6.5 },
-      ],
-    },
-  ];
+  /**
+   * Capturas: `desk` es el portal web (solo existe en inglés, igual en los dos idiomas) y `app` la app
+   * nativa de iPhone (en español), tomada del simulador con sus datos de muestra.
+   */
+  protected readonly shots = computed(() => ({
+    desk: (key: string) => `img/portal/desk-${key}.jpg`,
+    app: (key: string) => `img/portal/app-${key}.jpg`,
+  }));
 
-  /** Teléfonos de la sección de la app, en orden: subida con cámara, inicio y el menú "More" abierto. */
-  protected readonly phones = [{ key: 'upload' }, { key: 'home' }, { key: 'menu' }];
+  /** Módulo de la app que se ve en el teléfono, según cuánto se ha bajado por la sección pegajosa. */
+  protected readonly active = signal(0);
 
   /** Muestras de marca en la tarjeta "Con el logo y los colores de tu oficina". */
   protected readonly brandTones = ['#057BC1', '#0F766E', '#7C3AED', '#B45309'];
@@ -76,19 +49,34 @@ export class ClientPortalPageComponent {
     const title = inject(Title);
     effect(() => title.setTitle(this.p().metaTitle));
 
-    // Cada bloque con data-reveal aparece (sube y se aclara) la primera vez que entra en pantalla. Se
-    // buscan en el documento en cada revisión, no una sola vez: la hidratación cambia los nodos del
-    // prerender y un IntersectionObserver creado al inicio se quedaba mirando elementos ya retirados.
+    // Cada bloque con data-reveal aparece (sube y se aclara) la primera vez que entra en pantalla, y en la
+    // sección de la app el avance del scroll decide qué módulo se ve. Los elementos se buscan en el
+    // documento en cada revisión: la hidratación cambia los nodos del prerender, y un observer creado al
+    // inicio se quedaba mirando elementos ya retirados.
     const destroyRef = inject(DestroyRef);
     afterNextRender(() => {
       let frame = 0;
+      const reveal = () => {
+        const limit = window.innerHeight * 0.92;
+        document
+          .querySelectorAll<HTMLElement>('app-client-portal-page [data-reveal]:not(.is-in)')
+          .forEach((el) => {
+            if (el.getBoundingClientRect().top < limit) el.classList.add('is-in');
+          });
+      };
+      const track = () => {
+        const el = document.querySelector<HTMLElement>('app-client-portal-page .pp-track');
+        if (!el) return;
+        const r = el.getBoundingClientRect();
+        const total = r.height - window.innerHeight;
+        const progress = total > 0 ? Math.min(Math.max(-r.top / total, 0), 0.9999) : 0;
+        const i = Math.floor(progress * this.p().app.modules.length);
+        if (i !== this.active()) this.active.set(i);
+      };
       const check = () => {
         frame = 0;
-        const limit = window.innerHeight * 0.92;
-        const pending = document.querySelectorAll<HTMLElement>('app-client-portal-page [data-reveal]:not(.is-in)');
-        pending.forEach((el) => {
-          if (el.getBoundingClientRect().top < limit) el.classList.add('is-in');
-        });
+        reveal();
+        track();
       };
       const schedule = () => {
         if (!frame) frame = requestAnimationFrame(check);
@@ -105,6 +93,16 @@ export class ClientPortalPageComponent {
         cancelAnimationFrame(frame);
       });
     });
+  }
+
+  /** Índice de módulos: baja hasta el punto de la sección donde se ve ese módulo. */
+  protected goToModule(i: number): void {
+    const el = document.querySelector<HTMLElement>('app-client-portal-page .pp-track');
+    if (!el) return;
+    const total = el.offsetHeight - window.innerHeight;
+    const n = this.p().app.modules.length;
+    const top = el.getBoundingClientRect().top + window.scrollY + total * ((i + 0.5) / n);
+    window.scrollTo({ top, behavior: 'smooth' });
   }
 
   protected scrollTo(id: string): void {
