@@ -8,7 +8,7 @@ import type { PriceSummary } from '@core/plans/plan-pricing';
  * la prueba social queda como placeholder hasta tener datos reales.
  */
 const es = {
-  nav: { features: 'Funciones', how: 'Cómo funciona', pricing: 'Precios', faq: 'FAQ' },
+  nav: { features: 'Features', how: 'Cómo funciona', pricing: 'Precios', faq: 'FAQ' },
   access: 'Acceder',
   signIn: 'Iniciar sesión',
   goToApp: 'Ir a la app',
