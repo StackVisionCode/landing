@@ -8,7 +8,7 @@
   [class.shadow-sm]="solid()"
 >
   <div class="mx-auto flex h-[72px] max-w-[1440px] items-center justify-between px-4 sm:px-8 lg:px-[120px]">
-    <a href="#" class="flex items-center gap-2" [attr.aria-label]="brand">
+    <a routerLink="/" (click)="toTop()" class="flex items-center gap-2" [attr.aria-label]="brand">
       <img src="img/logo-mark.png" alt="" class="h-7 w-auto transition-[filter] duration-300" [class.brightness-0]="!solid()" [class.invert]="!solid()" />
       <span
         class="ml-0.5 font-display text-[22px] font-extrabold tracking-tight transition-colors duration-300"

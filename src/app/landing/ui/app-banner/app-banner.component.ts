@@ -1,4 +1,5 @@
 import { Component, CUSTOM_ELEMENTS_SCHEMA, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
 import { TranslationStore } from '@core/i18n/translation.store';
 import { PLATFORM_BRAND } from '@core/config/site-config';
 import { LANDING_MEDIA } from '@landing/landing-media';
@@ -16,6 +17,7 @@ interface HomeApp {
  */
 @Component({
   selector: 'app-app-banner',
+  imports: [RouterLink],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './app-banner.component.html',
 })

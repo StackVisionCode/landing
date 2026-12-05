@@ -10,10 +10,11 @@ import {
   ViewChildren,
   computed,
   inject,
+  input,
   signal,
 } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { TranslationStore } from '@core/i18n/translation.store';
 import { SITE_CONFIG, PLATFORM_BRAND, PLATFORM_LEGAL_NAME } from '@core/config/site-config';
 
@@ -53,6 +54,10 @@ export class NavbarComponent implements AfterViewInit, OnDestroy {
    */
   protected readonly signInPath = '/account/sign-in';
   private readonly platformId = inject(PLATFORM_ID);
+  private readonly router = inject(Router);
+
+  /** Páginas con fondo claro arriba (p. ej. /client-portal): la barra va blanca desde el principio. */
+  readonly light = input(false);
 
   protected readonly mobileMenuOpen = signal(false);
 
@@ -66,7 +71,7 @@ export class NavbarComponent implements AfterViewInit, OnDestroy {
    * Arriba del todo la barra es transparente sobre el video del hero (texto blanco); al bajar, o con
    * el menú móvil abierto, pasa a blanca con borde para leerse sobre cualquier sección.
    */
-  protected readonly solid = computed(() => this.scrolled() || this.mobileMenuOpen());
+  protected readonly solid = computed(() => this.light() || this.scrolled() || this.mobileMenuOpen());
 
   /** Enlaces del nav con su label ya traducido — se recalcula al cambiar de idioma. */
   protected readonly navLinks = computed(() => NAV_LINK_DEFS.map((def) => ({ id: def.id, label: this.t().nav[def.key] })));
@@ -196,6 +201,11 @@ export class NavbarComponent implements AfterViewInit, OnDestroy {
     const performScroll = () => {
       const target = document.getElementById(id);
       if (!target) {
+        // La sección es del home y estamos en otra página: ir al home y bajar a ella al llegar.
+        void this.router.navigateByUrl('/').then(() => setTimeout(() => {
+          const el = document.getElementById(id);
+          if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - HEADER_OFFSET });
+        }, 60));
         return;
       }
       const top = target.getBoundingClientRect().top + window.scrollY - HEADER_OFFSET;
@@ -207,6 +217,12 @@ export class NavbarComponent implements AfterViewInit, OnDestroy {
     } else {
       performScroll();
     }
+  }
+
+  /** El logo lleva al home; si ya estamos en él, sube al principio. */
+  protected toTop(): void {
+    this.closeMobileMenu();
+    if (isPlatformBrowser(this.platformId)) window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   protected toggleAccess(event: Event): void {

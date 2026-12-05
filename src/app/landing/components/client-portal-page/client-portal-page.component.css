@@ -1,0 +1,101 @@
+/* Entrada del hero, escalonada con --d. */
+.pp-rise {
+  animation: pp-rise 0.8s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--d, 0s);
+}
+
+@keyframes pp-rise {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+}
+
+/* Bloques que aparecen al bajar: el componente les pone .is-in al entrar en pantalla. */
+:host [data-reveal] {
+  transition:
+    opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+:host [data-reveal]:not(.is-in) {
+  opacity: 0;
+  transform: translateY(28px);
+}
+
+/* Captura de cada tarjeta: entra deslizándose sobre el bloque azul. */
+.pp-card .pp-shot {
+  transition: transform 1s cubic-bezier(0.22, 1, 0.36, 1) 0.15s;
+}
+
+.pp-card:not(.is-in) .pp-shot {
+  transform: translateY(40px);
+}
+
+.pp-card .pp-block {
+  transition: transform 1s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pp-card:not(.is-in) .pp-block {
+  transform: translateY(-24px);
+}
+
+/* Teléfonos: sombra y ligera flotación. */
+.pp-phone {
+  filter: drop-shadow(0 30px 40px rgba(5, 20, 45, 0.35));
+}
+
+/* Detalles del dibujo del hero. */
+.pp-chip-text {
+  font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  fill: #12304a;
+}
+
+.pp-float {
+  animation: pp-float 5s ease-in-out infinite;
+}
+
+@keyframes pp-float {
+  50% {
+    transform: translateY(-10px);
+  }
+}
+
+.pp-pop {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: pp-pop 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.6s both;
+}
+
+@keyframes pp-pop {
+  from {
+    transform: scale(0);
+  }
+}
+
+.pp-dots-still {
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pp-rise,
+  .pp-float,
+  .pp-pop {
+    animation: none;
+  }
+  :host [data-reveal],
+  .pp-card .pp-shot,
+  .pp-card .pp-block {
+    transition: none;
+    opacity: 1;
+    transform: none;
+  }
+  .pp-dots-moving {
+    display: none;
+  }
+  .pp-dots-still {
+    display: inline;
+  }
+}

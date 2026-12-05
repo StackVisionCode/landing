@@ -17,6 +17,14 @@ export const routes: Routes = [
   },
   { path: 'register/complete', component: RegisterCompleteComponent, title: `Completa tu registro - ${PLATFORM_BRAND}` },
   {
+    // Portal y app del cliente: página de producto a la que lleva "Conocer el portal". No es /portal porque
+    // esa ruta es el portal real en el subdominio de cada oficina.
+    path: 'client-portal',
+    loadComponent: () =>
+      import('@landing/components/client-portal-page/client-portal-page.component').then(m => m.ClientPortalPageComponent),
+    title: `Client portal - ${PLATFORM_BRAND}`,
+  },
+  {
     // Book a live demo: enlace compartible y gestión con el token del correo. Perezosas: no pesan en el home.
     path: 'demo',
     loadComponent: () => import('@landing/public-booking/demo-page.component').then(m => m.DemoPageComponent),

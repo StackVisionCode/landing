@@ -245,3 +245,8 @@ ion-icon {
     transform: none;
   }
 }
+
+/* Los saltos a #sección (enlaces con fragmento) no quedan tapados por la barra fija. */
+html {
+  scroll-padding-top: 84px;
+}
