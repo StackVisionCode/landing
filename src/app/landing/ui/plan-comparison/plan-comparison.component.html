@@ -1,0 +1,42 @@
+@if (rows().length) {
+  <section id="compare" class="bg-sand px-4 pb-14 sm:px-8 lg:px-[120px]" aria-labelledby="compare-title">
+    <div class="mx-auto max-w-5xl rounded-[28px] bg-white p-6 sm:p-8">
+      <h2 id="compare-title" class="font-display text-2xl font-semibold text-twilight">
+        {{ plans().length > 1 ? t().comparison.title : t().comparison.titleOne }}
+      </h2>
+      @if (plans().length === 1) {
+        <ul class="mt-4 divide-y divide-line">
+          @for (row of rows(); track row.key) {
+            <li class="flex items-baseline justify-between gap-4 py-2 text-sm">
+              <span class="text-twilight" translate="no">{{ row.name }}</span>
+              <span class="font-semibold text-twilight">{{ row.values[0] }}</span>
+            </li>
+          }
+        </ul>
+      } @else {
+        <div class="mt-4 overflow-x-auto">
+          <table class="w-full text-left text-sm">
+            <thead>
+              <tr class="border-b border-line">
+                <th scope="col" class="py-2 pr-4 font-semibold text-twilight">{{ t().comparison.capability }}</th>
+                @for (plan of plans(); track plan.code) {
+                  <th scope="col" class="py-2 pr-4 font-semibold text-twilight" translate="no">{{ plan.name }}</th>
+                }
+              </tr>
+            </thead>
+            <tbody>
+              @for (row of rows(); track row.key) {
+                <tr class="border-b border-line last:border-0">
+                  <th scope="row" class="py-2 pr-4 font-normal text-twilight" translate="no">{{ row.name }}</th>
+                  @for (value of row.values; track $index) {
+                    <td class="py-2 pr-4 text-twilight">{{ value }}</td>
+                  }
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+    </div>
+  </section>
+}

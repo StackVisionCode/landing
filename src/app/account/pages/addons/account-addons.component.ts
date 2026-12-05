@@ -2,14 +2,14 @@ import { CUSTOM_ELEMENTS_SCHEMA, Component, computed, inject, signal } from '@an
 import { toSignal } from '@angular/core/rxjs-interop';
 import { catchError, of } from 'rxjs';
 import { ActivatedRoute } from '@angular/router';
-import { AccountAddOn, AccountOpenAddOnCheckout, AccountSubscription } from '@core/account/account-subscription.models';
+import { AccountAddOn, AccountOpenAddOnCheckout, AccountSubscription, AddOnQuote } from '@core/account/account-subscription.models';
 import { AccountSubscriptionService } from '@core/account/account-subscription.service';
 import { AccountPaymentOption, AccountPaymentOptionsService } from '@core/account/account-payment-options.service';
 import { checkoutProviderName, otherCheckoutOption } from '@core/account/checkout-provider';
 import { AccountSessionStore } from '@core/auth/account-session.store';
 import { apiErrorCode } from '@core/http/api-error';
 import { nextPollDelayMs } from '@core/http/polling';
-import { moduleLabel } from '@core/plans/module-labels';
+import { MODULE_LABELS, moduleLabel } from '@core/plans/module-labels';
 import { TranslationStore } from '@core/i18n/translation.store';
 import { ActionCooldown } from '@core/http/action-cooldown';
 import { formatClock } from '@core/http/throttling';
@@ -28,6 +28,13 @@ const INTENT_KEY = 'tv-account-addon-intent';
  * no llega: menos que eso anunciaba demora sobre una compra que estaba a punto de confirmarse.
  */
 const MAX_POLLS = 20;
+/** Tope de interfaz de la cantidad (el mismo que los asientos). */
+const MAX_QUANTITY = 500;
+/** Nombres de las funciones (no módulos) que un add-on puede exigir. */
+const FEATURE_LABELS: Record<string, { es: string; en: string }> = {
+  'communication.recording_enabled': { es: 'Grabación de llamadas', en: 'Call recording' },
+  'access.client_portal': { es: 'Portal del cliente', en: 'Client portal' },
+};
 
 @Component({
   selector: 'app-account-addons',
@@ -126,6 +133,26 @@ export class AccountAddOnsComponent {
     });
   }
 
+  /** Cantidad elegida por add-on; solo cuenta donde el backend deja acumular (`canStack`). */
+  readonly quantities = signal<Record<string, number>>({});
+  /** Cotización del servidor de la compra que está por confirmarse. */
+  readonly quote = signal<AddOnQuote | null>(null);
+  readonly quoteAmount = computed(() => {
+    const quote = this.quote();
+    return quote ? this.money(quote.netTotalCents, quote.currency) : null;
+  });
+
+  quantityOf(addOn: AccountAddOn): number {
+    return addOn.canStack ? (this.quantities()[addOn.code] ?? 1) : 1;
+  }
+
+  /** Entero entre 1 y el tope; lo que no es número cuenta como 1. */
+  setQuantity(addOn: AccountAddOn, value: number | string): void {
+    if (!addOn.canStack) return;
+    const next = Math.max(1, Math.min(MAX_QUANTITY, Math.floor(Number(value) || 1)));
+    this.quantities.update(map => ({ ...map, [addOn.code]: next }));
+  }
+
   /** Add-on pendiente de confirmar provider en el picker — null cuando el picker está cerrado. */
   readonly pendingAddOn = signal<AccountAddOn | null>(null);
   readonly pickerOpen = computed(() => this.pendingAddOn() !== null);
@@ -139,6 +166,12 @@ export class AccountAddOnsComponent {
     }
     this.buyError.set(null);
     this.pendingAddOn.set(addOn);
+    // Cotización previa: el picker muestra lo que se cobra hoy por la cantidad elegida.
+    this.quote.set(null);
+    this.api.addOnQuote(addOn.code, this.quantityOf(addOn)).subscribe({
+      next: quote => this.quote.set(quote),
+      error: () => this.quote.set(null),
+    });
   }
 
   onProviderPickerDismissed(): void {
@@ -159,7 +192,7 @@ export class AccountAddOnsComponent {
     this.api
       .startAddOnCheckout({
         addOnCode: addOn.code,
-        quantity: 1,
+        quantity: this.quantityOf(addOn),
         autoRenew: true,
         successUrl: `${back}?checkout=success`,
         cancelUrl: `${back}?checkout=cancelled`,
@@ -292,8 +325,22 @@ export class AccountAddOnsComponent {
    * `addOn.name` queda como respaldo para un add-on que no aporte módulos (p. ej. uno de solo cupos).
    */
   displayName(addOn: AccountAddOn): string {
+    const label = this.apiLabel(addOn);
+    if (label?.name) return label.name;
     const [module] = addOn.modules ?? [];
     return module ? moduleLabel(module, this.i18n.lang()) : addOn.name;
+  }
+
+  /** Descripción en el idioma activo, solo si la API la manda. */
+  description(addOn: AccountAddOn): string {
+    return this.apiLabel(addOn)?.description ?? '';
+  }
+
+  /** Textos en/es que manda la API (F10); null con un backend anterior. */
+  private apiLabel(addOn: AccountAddOn): { name: string; description: string } | null {
+    const labels = addOn.labels;
+    if (!labels) return null;
+    return (this.i18n.lang() === 'en' ? labels.en : labels.es) ?? null;
   }
 
   priceLabel(addOn: AccountAddOn): string {
@@ -303,6 +350,31 @@ export class AccountAddOnsComponent {
     const price = this.money(addOn.unitAmountCents, addOn.currency ?? 'USD');
     const cycle = this.subscription()?.plan.billingCycle === 'Yearly' ? this.t().accAddOnPerYear : this.t().accAddOnPerMonth;
     return cycle.replace('{price}', price);
+  }
+
+  /** Motivo del bloqueo de cada fila; sin `blockedReason` (backend anterior), el texto de siempre. */
+  blockedHint(addOn: AccountAddOn): string {
+    const t = this.t();
+    switch (addOn.blockedReason) {
+      case 'MissingPrerequisite': {
+        const name = this.prerequisiteName(addOn.missingKey ?? null);
+        return name ? t.accAddOnsBlockedRequires.replaceAll('{name}', name) : t.accAddOnPrerequisiteMissing;
+      }
+      case 'SubscriptionStatus':
+        return t.accAddOnSubscriptionNotActive;
+      default:
+        return t.accAddOnsBlockedHint;
+    }
+  }
+
+  /** Nombre legible de la clave que falta; null si no se conoce (nunca la clave cruda). */
+  private prerequisiteName(key: string | null): string | null {
+    if (!key) return null;
+    const lang = this.i18n.lang();
+    const module = key.startsWith('module.') ? key.slice('module.'.length) : null;
+    const entry = module ? MODULE_LABELS[module] : FEATURE_LABELS[key];
+    if (!entry) return null;
+    return module ? moduleLabel(module, lang) : lang === 'en' ? entry.en : entry.es;
   }
 
   activeDetail(addOn: AccountAddOn): string {
@@ -380,6 +452,8 @@ export class AccountAddOnsComponent {
         return t.accAddOnMutexBlocked;
       case 'Subscription.CannotPurchaseAddOns':
         return t.accAddOnSubscriptionNotActive;
+      case 'AddOn.PrerequisiteMissing':
+        return t.accAddOnPrerequisiteMissing;
       default:
         return t.accAddOnBuyError;
     }

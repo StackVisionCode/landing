@@ -140,6 +140,19 @@ describe('AccountAddOnsComponent', () => {
           expiresAtUtc: '2026-09-26T00:00:00Z',
         }),
       ),
+      addOnQuote: vi.fn((code: string, quantity: number) =>
+        of({
+          addOnCode: code,
+          name: code,
+          quantity,
+          grossTotalCents: 1000 * quantity,
+          discountCents: null,
+          netTotalCents: 1000 * quantity,
+          currency: 'USD',
+          discountPercentBasisPoints: null,
+          discountAmountCents: null,
+        }),
+      ),
       ...overrides,
     };
     TestBed.configureTestingModule({
@@ -210,6 +223,64 @@ describe('AccountAddOnsComponent', () => {
       }),
     );
     expect(api.startAddOnCheckout).not.toHaveBeenCalledWith(expect.objectContaining({ payerEmail: expect.anything() }));
+  });
+
+  it('un complemento acumulable se compra por cantidad, con cotización previa', () => {
+    const { component, api, fixture, page } = create([addOn('addon.signature.requests_50', 'Available', { canStack: true })]);
+    const target = component.available()[0];
+
+    expect(page.querySelector('input[type="number"]')).not.toBeNull();
+    component.setQuantity(target, 3);
+    component.buy(target);
+    fixture.detectChanges();
+
+    expect(api.addOnQuote).toHaveBeenCalledWith('addon.signature.requests_50', 3);
+    expect(component.quoteAmount()).toContain('30.00');
+    component.onProviderPicked(PICKED);
+    expect(api.startAddOnCheckout).toHaveBeenCalledWith(
+      expect.objectContaining({ addOnCode: 'addon.signature.requests_50', quantity: 3 }),
+    );
+  });
+
+  it('un complemento que no se acumula no ofrece cantidad y compra uno', () => {
+    const { component, api, page } = create([addOn('sms.addon', 'Available')]);
+    const target = component.available()[0];
+
+    expect(page.querySelector('input[type="number"]')).toBeNull();
+    component.setQuantity(target, 4);
+    component.buy(target);
+    component.onProviderPicked(PICKED);
+
+    expect(api.startAddOnCheckout).toHaveBeenCalledWith(expect.objectContaining({ quantity: 1 }));
+  });
+
+  it('usa el nombre y la descripción en el idioma activo que manda la API', () => {
+    const { page } = create([
+      addOn('addon.external_drive', 'Available', {
+        modules: [],
+        labels: {
+          en: { name: 'External Drive', description: 'Connect your own cloud' },
+          es: { name: 'Nube externa', description: 'Conecta tu propia nube' },
+        },
+      }),
+    ]);
+
+    expect(page.textContent).toContain('External Drive');
+    expect(page.textContent).toContain('Connect your own cloud');
+  });
+
+  it('explica que al plan le falta lo que el complemento amplía', () => {
+    const { component, page, fixture } = create([addOn('sms.addon', 'Available')], null, {
+      startAddOnCheckout: vi.fn(() =>
+        throwError(() => new HttpErrorResponse({ status: 409, error: { code: 'AddOn.PrerequisiteMissing', params: { key: 'module.email' } } })),
+      ),
+    });
+
+    component.buy(component.available()[0]);
+    component.onProviderPicked(PICKED);
+    fixture.detectChanges();
+
+    expect(page.textContent).toContain("Your plan doesn't include what this add-on extends.");
   });
 
   it('no intenta comprar lo que el backend no marca como disponible', () => {
@@ -304,6 +375,68 @@ describe('AccountAddOnsComponent', () => {
     ]);
 
     expect(page.textContent).toContain('Extra seats');
+  });
+
+  describe('motivo de un complemento bloqueado', () => {
+    const MUTEX_TEXT = 'You already have another add-on of the same type';
+
+    function blockedRow(page: HTMLElement): string {
+      return page.querySelector('[data-blocked-reason]')?.textContent ?? '';
+    }
+
+    it('por grupo excluyente: pide cancelar el otro primero', () => {
+      const { page } = create([addOn('addon-x', 'Blocked', { blockedReason: 'MutexGroup', missingKey: null })]);
+
+      expect(blockedRow(page)).toContain(MUTEX_TEXT);
+    });
+
+    it('por módulo que falta: lo nombra y pide añadirlo antes', () => {
+      const { page } = create([
+        addOn('addon-fi-extra', 'Blocked', { blockedReason: 'MissingPrerequisite', missingKey: 'module.financial_insights' }),
+      ]);
+
+      expect(blockedRow(page)).toContain('Requires Financial Insights. Add Financial Insights first.');
+      expect(page.textContent).not.toContain(MUTEX_TEXT);
+    });
+
+    it('por módulo que falta: usa el mismo diccionario que Plan', () => {
+      const { page } = create([
+        addOn('addon-mail-extra', 'Blocked', { blockedReason: 'MissingPrerequisite', missingKey: 'module.email' }),
+      ]);
+
+      expect(blockedRow(page)).toContain('Requires Integrated email.');
+    });
+
+    it('por función que falta: la nombra con texto legible, no con la clave', () => {
+      const { page } = create([
+        addOn('addon-rec', 'Blocked', { blockedReason: 'MissingPrerequisite', missingKey: 'communication.recording_enabled' }),
+      ]);
+
+      expect(blockedRow(page)).toContain('Requires Call recording.');
+      expect(page.textContent).not.toContain('communication.recording_enabled');
+    });
+
+    it('por clave desconocida: explica que el plan no trae lo que amplía', () => {
+      const { page } = create([
+        addOn('addon-new', 'Blocked', { blockedReason: 'MissingPrerequisite', missingKey: 'module.unknown_thing' }),
+      ]);
+
+      expect(blockedRow(page)).toContain("Your plan doesn't include what this add-on extends.");
+      expect(page.textContent).not.toContain('unknown_thing');
+    });
+
+    it('por estado de la suscripción: dice que ahora no se puede comprar', () => {
+      const { page } = create([addOn('addon-x', 'Blocked', { blockedReason: 'SubscriptionStatus', missingKey: null })]);
+
+      expect(blockedRow(page)).toContain('Your subscription is not active.');
+      expect(page.textContent).not.toContain(MUTEX_TEXT);
+    });
+
+    it('sin motivo (backend anterior): conserva el texto de siempre', () => {
+      const { page } = create([addOn('addon-x', 'Blocked')]);
+
+      expect(blockedRow(page)).toContain(MUTEX_TEXT);
+    });
   });
 
   describe('cancelar un addon pending', () => {

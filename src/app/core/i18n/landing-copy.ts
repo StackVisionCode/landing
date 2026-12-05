@@ -330,6 +330,33 @@ const es = {
     retry: 'Reintentar',
   },
 
+  // Nombres y descripciones de cada add-on y capacidad: los manda la API (en/es).
+  addons: {
+    badge: 'Complementos',
+    title: 'Agrega solo lo que necesitas',
+    subtitle: 'Amplía tu plan con complementos. Se suman a tu suscripción y puedes cancelarlos al final del período.',
+    groupModule: 'Módulos',
+    groupFeature: 'Funciones',
+    groupQuota: 'Más capacidad',
+    groupOther: 'Otros',
+    perMonth: '/mes',
+    perYear: '/año',
+    byQuantity: 'Compra las unidades que necesites',
+    includedIn: (plans: string) => `Incluido en ${plans}`,
+    availableOn: (plans: string) => `Disponible en ${plans}`,
+    error: 'No pudimos cargar los complementos. Inténtalo de nuevo.',
+    retry: 'Reintentar',
+  },
+
+  comparison: {
+    title: 'Qué incluye cada plan',
+    titleOne: 'Qué incluye el plan',
+    capability: 'Límite o acceso',
+    unlimited: 'Ilimitado',
+    included: 'Incluido',
+    notIncluded: 'No incluido',
+  },
+
   faq: {
     titleA: 'Preguntas',
     titleB: 'frecuentes',
@@ -554,7 +581,7 @@ const es = {
       invalid: 'Este enlace ya no es válido.',
       invalidHint: 'Usa el enlace del correo más reciente o agenda una demo nueva.',
       bookNew: 'Agendar una demo',
-      status: { Confirmed: 'Confirmada', Cancelled: 'Cancelada', Completed: 'Realizada', NoShow: 'No asistida' } as Record<string, string>,
+      status: { Confirmed: 'Confirmada', NeedsReschedule: 'Necesita otra hora', Cancelled: 'Cancelada', Completed: 'Realizada', NoShow: 'No asistida' } as Record<string, string>,
       with: (host: string) => `Con ${host}`,
       reschedule: 'Cambiar horario',
       cancel: 'Cancelar la demo',
@@ -565,6 +592,11 @@ const es = {
       cancelled: 'Tu demo quedó cancelada. Te enviamos un correo de confirmación.',
       rescheduled: 'Listo, cambiamos tu demo. Te enviamos un correo con el nuevo horario.',
       cannotChange: 'Esta demo ya no se puede cambiar desde aquí.',
+      needsReschedule: (when: string) =>
+        when
+          ? `Tu anfitrión ya no está disponible a esta hora. Elige otra hora antes del ${when}.`
+          : 'Tu anfitrión ya no está disponible a esta hora. Elige otra hora.',
+      rescheduleExpired: 'Venció el plazo para elegir otra hora, así que esta demo quedó cancelada.',
       pickNew: 'Elige el nuevo horario',
       confirmReschedule: 'Confirmar el cambio',
       saving: 'Guardando…',
@@ -903,6 +935,32 @@ const en: LandingCopy = {
     retry: 'Retry',
   },
 
+  addons: {
+    badge: 'Add-ons',
+    title: 'Add only what you need',
+    subtitle: 'Extend your plan with add-ons. They join your subscription and you can cancel them at the end of the period.',
+    groupModule: 'Modules',
+    groupFeature: 'Features',
+    groupQuota: 'More capacity',
+    groupOther: 'Other',
+    perMonth: '/mo',
+    perYear: '/yr',
+    byQuantity: 'Buy as many as you need',
+    includedIn: (plans: string) => `Included in ${plans}`,
+    availableOn: (plans: string) => `Available on ${plans}`,
+    error: 'We could not load the add-ons. Please try again.',
+    retry: 'Retry',
+  },
+
+  comparison: {
+    title: 'What each plan includes',
+    titleOne: 'What the plan includes',
+    capability: 'Limit or access',
+    unlimited: 'Unlimited',
+    included: 'Included',
+    notIncluded: 'Not included',
+  },
+
   faq: {
     titleA: 'Frequently asked',
     titleB: 'questions',
@@ -1125,7 +1183,7 @@ const en: LandingCopy = {
       invalid: 'This link is no longer valid.',
       invalidHint: 'Use the link from your most recent email or book a new demo.',
       bookNew: 'Book a demo',
-      status: { Confirmed: 'Confirmed', Cancelled: 'Canceled', Completed: 'Completed', NoShow: 'Missed' } as Record<string, string>,
+      status: { Confirmed: 'Confirmed', NeedsReschedule: 'Needs a new time', Cancelled: 'Canceled', Completed: 'Completed', NoShow: 'Missed' } as Record<string, string>,
       with: (host: string) => `With ${host}`,
       reschedule: 'Reschedule',
       cancel: 'Cancel the demo',
@@ -1136,6 +1194,11 @@ const en: LandingCopy = {
       cancelled: 'Your demo was canceled. We sent you a confirmation email.',
       rescheduled: 'Done, we moved your demo. We sent you an email with the new time.',
       cannotChange: "This demo can't be changed from here anymore.",
+      needsReschedule: (when: string) =>
+        when
+          ? `Your host is no longer available at this time. Please pick a new time before ${when}.`
+          : 'Your host is no longer available at this time. Please pick a new time.',
+      rescheduleExpired: 'The deadline to pick a new time has passed, so this demo was canceled.',
       pickNew: 'Pick the new time',
       confirmReschedule: 'Confirm the change',
       saving: 'Saving…',

@@ -69,12 +69,22 @@ export class ManageBookingComponent implements OnDestroy {
   protected readonly locale = computed(() => (this.translation.lang() === 'es' ? 'es' : 'en-US'));
   protected readonly when = computed(() => {
     const view = this.view();
-    if (!view) {
-      return '';
+    return view ? this.describe(new Date(view.startUtc)) : '';
+  });
+  /** Su anfitrión dejó de atender: tiene que elegir otra hora antes del plazo. */
+  protected readonly needsReschedule = computed(() => this.view()?.status === 'NeedsReschedule');
+  /** El plazo para elegir otra hora venció (el job la cancela después). */
+  protected readonly rescheduleExpired = computed(() => {
+    const view = this.view();
+    if (view?.status !== 'NeedsReschedule') {
+      return false;
     }
-    const zone = this.picker.timeZone();
-    const start = new Date(view.startUtc);
-    return `${formatFullDate(start, zone, this.locale())} · ${formatTime(start, zone, this.locale())} (${this.t().demoBooking.zoneTime(zoneLabel(zone), gmtOffset(zone, start))})`;
+    const deadline = view.rescheduleByUtc ? Date.parse(view.rescheduleByUtc) : NaN;
+    return !view.canChange || deadline <= Date.now();
+  });
+  protected readonly rescheduleBy = computed(() => {
+    const by = this.view()?.rescheduleByUtc;
+    return by ? this.describe(new Date(by)) : '';
   });
   protected readonly newWhen = computed(() => {
     const slot = this.selectedSlot();
@@ -164,7 +174,8 @@ export class ManageBookingComponent implements OnDestroy {
   }
 
   protected backToView(): void {
-    this.mode.set('view');
+    // «Para reprogramar»: no hay hora anterior a la cual volver; regresa al selector.
+    this.mode.set(this.needsReschedule() && !this.rescheduleExpired() ? 'reschedule' : 'view');
   }
 
   protected confirmReschedule(): void {
@@ -216,6 +227,15 @@ export class ManageBookingComponent implements OnDestroy {
     if (isValidZone(view.timeZone)) {
       this.picker.timeZone.set(view.timeZone);
     }
+    if (this.needsReschedule() && !this.rescheduleExpired()) {
+      this.startReschedule();
+    }
+  }
+
+  /** Fecha, hora y zona del visitante. */
+  private describe(at: Date): string {
+    const zone = this.picker.timeZone();
+    return `${formatFullDate(at, zone, this.locale())} · ${formatTime(at, zone, this.locale())} (${this.t().demoBooking.zoneTime(zoneLabel(zone), gmtOffset(zone, at))})`;
   }
 
   private onChangeError(err: unknown): void {
@@ -225,6 +245,11 @@ export class ManageBookingComponent implements OnDestroy {
         this.selectedSlot.set(null);
         this.notice.set('slotTaken');
         this.picker.load();
+        return;
+      case E.rescheduleWindowClosed:
+        this.view.update((view) => (view ? { ...view, canChange: false } : view));
+        this.mode.set('view');
+        this.notice.set(null);
         return;
       case E.alreadyHappened:
       case E.notConfirmed:

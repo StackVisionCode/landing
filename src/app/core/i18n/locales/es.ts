@@ -543,6 +543,11 @@ export const es: TranslationKeys = {
     'Ya tienes otro complemento del mismo tipo activo. Cancélalo primero para cambiarlo.',
   accAddOnSubscriptionNotActive:
     'Tu suscripción no está activa. Regulariza el pago pendiente para comprar complementos.',
+  accAddOnPrerequisiteMissing: 'Tu plan no incluye lo que amplía este complemento.',
+  accAddOnQuantity: 'Cantidad',
+  accAddOnDecrease: 'Reducir la cantidad',
+  accAddOnIncrease: 'Aumentar la cantidad',
+  accAddOnDueToday: 'A pagar hoy: {amount}',
 
   accTermsTitle: 'Revisa nuestros Términos del Servicio',
   accTermsSubtitle:
@@ -568,6 +573,7 @@ export const es: TranslationKeys = {
   accAddOnsBlockedBadge: 'Bloqueado',
   accAddOnsBlockedHint:
     'Ya tienes otro complemento del mismo tipo. Cancélalo primero para cambiarlo.',
+  accAddOnsBlockedRequires: 'Requiere {name}. Añade {name} primero.',
   accAddOnNoPrice: 'Precio a consultar',
 
   // Account — vuelta del checkout de Add-ons
@@ -620,6 +626,7 @@ export const es: TranslationKeys = {
   accPlanMonthly: 'Mensual',
   accPlanYearly: 'Anual',
   accPlanSeats: 'Hasta {count} usuarios',
+  plansFreeChannels: 'Notificaciones push e in-app incluidas (con límites de uso justo)',
   accPlanChoose: 'Elegir este plan',
   accPlanChecking: 'Comprobando...',
   accPlanConfirm: 'Confirmar cambio',
@@ -630,6 +637,14 @@ export const es: TranslationKeys = {
     'Mantienes tu plan actual hasta el {date} y luego pasas a {plan}. No se cobra nada.',
   accPlanSeatsAfter: 'El plan nuevo te da {seats} asientos y estás usando {used}.',
   accPlanBlockedSeats: 'Ese plan todavía no te entra: quita usuarios o compra asientos primero.',
+  accPlanBlockedCapacity: 'Estás usando {used} de {name} y el plan nuevo incluye {limit}. Libera algunos antes de cambiar de plan.',
+  accPlanBlockedCapacityGeneric: 'Estás usando más de lo que incluye el plan nuevo. Libera espacio antes de cambiar de plan.',
+  accPlanConsequencesTitle: 'Qué cambia con este plan',
+  accPlanConsequenceLost: 'Perderás {name}.',
+  accPlanConsequenceLimit: '{name}: {from} → {to}.',
+  accPlanConsequenceOverCapacity: 'Estás usando {used} de {name} y el plan nuevo incluye {limit}. Libera algunos antes de cambiar de plan.',
+  accPlanConsequenceUnknown: 'una función de tu plan',
+  accPlanUnlimited: 'Ilimitado',
   accPlanSame: 'Ese es el plan que ya tienes.',
   accPlanCycleMonthly: 'Mensual',
   accPlanCycleYearly: 'Anual',

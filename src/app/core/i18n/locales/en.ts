@@ -535,6 +535,11 @@ export const en: TranslationKeys = {
   accAddOnMutexBlocked: 'Another add-on of the same type is active. Cancel it first to switch.',
   accAddOnSubscriptionNotActive:
     'Your subscription is not active. Settle the overdue invoice to buy add-ons.',
+  accAddOnPrerequisiteMissing: "Your plan doesn't include what this add-on extends.",
+  accAddOnQuantity: 'Quantity',
+  accAddOnDecrease: 'Decrease quantity',
+  accAddOnIncrease: 'Increase quantity',
+  accAddOnDueToday: 'Due today: {amount}',
 
   accTermsTitle: 'Review our Terms of Service',
   accTermsSubtitle:
@@ -560,6 +565,7 @@ export const en: TranslationKeys = {
   accAddOnsBlockedBadge: 'Blocked',
   accAddOnsBlockedHint:
     'You already have another add-on of the same type. Cancel it first to switch.',
+  accAddOnsBlockedRequires: 'Requires {name}. Add {name} first.',
   accAddOnNoPrice: 'Price on request',
 
   // Account — vuelta del checkout de Add-ons
@@ -612,6 +618,7 @@ export const en: TranslationKeys = {
   accPlanMonthly: 'Monthly',
   accPlanYearly: 'Yearly',
   accPlanSeats: 'Up to {count} users',
+  plansFreeChannels: 'Push & in-app notifications included (fair-use limits)',
   accPlanChoose: 'Choose this plan',
   accPlanChecking: 'Checking...',
   accPlanConfirm: 'Confirm change',
@@ -622,6 +629,14 @@ export const en: TranslationKeys = {
     'You keep your current plan until {date}, then move to {plan}. Nothing is charged.',
   accPlanSeatsAfter: 'The new plan gives you {seats} seats and you are using {used}.',
   accPlanBlockedSeats: "That plan doesn't fit your office yet: remove users or buy seats first.",
+  accPlanBlockedCapacity: "You're using {used} {name} and the new plan includes {limit}. Free up some before changing plans.",
+  accPlanBlockedCapacityGeneric: "You're using more than the new plan includes. Free up some before changing plans.",
+  accPlanConsequencesTitle: 'What changes with this plan',
+  accPlanConsequenceLost: "You'll lose {name}.",
+  accPlanConsequenceLimit: '{name}: {from} → {to}.',
+  accPlanConsequenceOverCapacity: "You're using {used} {name} and the new plan includes {limit}. Free up some before changing plans.",
+  accPlanConsequenceUnknown: 'a feature of your plan',
+  accPlanUnlimited: 'Unlimited',
   accPlanSame: "That's the plan you already have.",
   accPlanCycleMonthly: 'Monthly',
   accPlanCycleYearly: 'Yearly',

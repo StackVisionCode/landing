@@ -1,4 +1,5 @@
 import type { Lang } from '@core/i18n/translation.model';
+import type { PlanResponse } from './plans.models';
 
 /** Etiquetas legibles para los `enabledModules` que devuelve el backend —
  *  decorativas, se mantienen aparte del sistema de i18n de copy de marca.
@@ -51,6 +52,13 @@ export function moduleLabel(key: string, lang: Lang): string {
   const entry = MODULE_LABELS[key];
   if (!entry) return key;
   return lang === 'en' ? entry.en : entry.es;
+}
+
+/** Nombre del módulo con los textos que manda la API para ese plan; sin ellos, el diccionario. */
+export function planModuleLabel(plan: Pick<PlanResponse, 'modules'>, key: string, lang: Lang): string {
+  const labels = plan.modules?.find((module) => module.code === key)?.labels;
+  const name = labels ? (lang === 'en' ? labels.en?.name : labels.es?.name) : null;
+  return name?.trim() || moduleLabel(key, lang);
 }
 
 /** Ícono por módulo, mismo `key` que arriba — compartido entre el marquee del

@@ -2,6 +2,7 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { of } from 'rxjs';
 import { PlansService } from '@core/plans/plans.service';
+import { TranslationStore } from '@core/i18n/translation.store';
 import type { PlanResponse } from '@core/plans/plans.models';
 import { PricingComponent } from './pricing.component';
 
@@ -89,6 +90,19 @@ describe('PricingComponent', () => {
 
     expect(page.textContent).toContain('Financial Insights');
     expect(page.textContent).not.toContain('financial_insights');
+  });
+
+  it('un plan con Campaigns dice que push e in-app van incluidos con límites de uso justo, sin cifras', () => {
+    const { fixture, page, cards } = create([plan('starter', 19, 1), plan('enterprise', 99, 3, true, ['customers', 'campaigns'])]);
+
+    const [starter, enterprise] = cards();
+    expect(enterprise.textContent).toContain('Push & in-app notifications included (fair-use limits)');
+    expect(starter.textContent).not.toContain('Push & in-app');
+
+    TestBed.inject(TranslationStore).setLang('es');
+    fixture.detectChanges();
+    expect(page.textContent).toContain('Notificaciones push e in-app incluidas (con límites de uso justo)');
+    TestBed.inject(TranslationStore).setLang('en');
   });
 
   // La tarjeta de Enterprise mostraba "mileage" (el código) porque el diccionario no lo conocía.
