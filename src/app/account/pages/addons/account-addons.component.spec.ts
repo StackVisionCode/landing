@@ -377,6 +377,68 @@ describe('AccountAddOnsComponent', () => {
     expect(page.textContent).toContain('Extra seats');
   });
 
+  describe('motivo de un complemento bloqueado', () => {
+    const MUTEX_TEXT = 'You already have another add-on of the same type';
+
+    function blockedRow(page: HTMLElement): string {
+      return page.querySelector('[data-blocked-reason]')?.textContent ?? '';
+    }
+
+    it('por grupo excluyente: pide cancelar el otro primero', () => {
+      const { page } = create([addOn('addon-x', 'Blocked', { blockedReason: 'MutexGroup', missingKey: null })]);
+
+      expect(blockedRow(page)).toContain(MUTEX_TEXT);
+    });
+
+    it('por módulo que falta: lo nombra y pide añadirlo antes', () => {
+      const { page } = create([
+        addOn('addon-fi-extra', 'Blocked', { blockedReason: 'MissingPrerequisite', missingKey: 'module.financial_insights' }),
+      ]);
+
+      expect(blockedRow(page)).toContain('Requires Financial Insights. Add Financial Insights first.');
+      expect(page.textContent).not.toContain(MUTEX_TEXT);
+    });
+
+    it('por módulo que falta: usa el mismo diccionario que Plan', () => {
+      const { page } = create([
+        addOn('addon-mail-extra', 'Blocked', { blockedReason: 'MissingPrerequisite', missingKey: 'module.email' }),
+      ]);
+
+      expect(blockedRow(page)).toContain('Requires Integrated email.');
+    });
+
+    it('por función que falta: la nombra con texto legible, no con la clave', () => {
+      const { page } = create([
+        addOn('addon-rec', 'Blocked', { blockedReason: 'MissingPrerequisite', missingKey: 'communication.recording_enabled' }),
+      ]);
+
+      expect(blockedRow(page)).toContain('Requires Call recording.');
+      expect(page.textContent).not.toContain('communication.recording_enabled');
+    });
+
+    it('por clave desconocida: explica que el plan no trae lo que amplía', () => {
+      const { page } = create([
+        addOn('addon-new', 'Blocked', { blockedReason: 'MissingPrerequisite', missingKey: 'module.unknown_thing' }),
+      ]);
+
+      expect(blockedRow(page)).toContain("Your plan doesn't include what this add-on extends.");
+      expect(page.textContent).not.toContain('unknown_thing');
+    });
+
+    it('por estado de la suscripción: dice que ahora no se puede comprar', () => {
+      const { page } = create([addOn('addon-x', 'Blocked', { blockedReason: 'SubscriptionStatus', missingKey: null })]);
+
+      expect(blockedRow(page)).toContain('Your subscription is not active.');
+      expect(page.textContent).not.toContain(MUTEX_TEXT);
+    });
+
+    it('sin motivo (backend anterior): conserva el texto de siempre', () => {
+      const { page } = create([addOn('addon-x', 'Blocked')]);
+
+      expect(blockedRow(page)).toContain(MUTEX_TEXT);
+    });
+  });
+
   describe('cancelar un addon pending', () => {
     // Al volver con ?checkout=cancelled y una intención guardada, la pantalla ofrece cerrarla.
     function createWithPendingIntent(overrides: object = {}) {

@@ -174,4 +174,63 @@ describe('ManageBookingComponent', () => {
 
     expect(text(fixture)).toContain('That time was just booked.');
   });
+
+  it('Needs reschedule shows notice and opens slot picker', async () => {
+    api.viewResult = () =>
+      of({ ...VIEW, status: 'NeedsReschedule', rescheduleByUtc: '2026-11-20T12:00:00Z' });
+    const fixture = await render('#token=token-1');
+
+    const notice = fixture.nativeElement.querySelector(
+      '[data-testid="manage-reschedule-needed"]',
+    ) as HTMLElement | null;
+    expect(notice?.textContent).toContain(
+      'Your host is no longer available at this time. Please pick a new time before',
+    );
+    expect(notice?.textContent).toContain('Friday, November 20, 2026');
+    expect(notice?.textContent).toContain('7:00');
+    // El selector ya está abierto y no hay forma de volver a la hora anterior.
+    expect(fixture.nativeElement.querySelector('[role="radio"]')).toBeTruthy();
+    const labels = [...fixture.nativeElement.querySelectorAll('button')].map((b) =>
+      b.textContent?.trim(),
+    );
+    expect(labels).not.toContain('Back');
+    expect(labels).not.toContain('Reschedule');
+
+    (fixture.nativeElement.querySelector('[role="radio"]') as HTMLButtonElement).click();
+    fixture.detectChanges();
+    click(fixture, 'Confirm the change');
+    expect(api.calls.at(-1)).toBe('reschedule:token-1:2026-11-19T15:00:00Z');
+    expect(text(fixture)).toContain('Done, we moved your demo.');
+  });
+
+  it('Expired reschedule deadline shows no picker', async () => {
+    api.viewResult = () =>
+      of({
+        ...VIEW,
+        status: 'NeedsReschedule',
+        canChange: false,
+        rescheduleByUtc: '2026-11-17T11:00:00Z',
+      });
+    const fixture = await render('#token=token-1');
+
+    expect(text(fixture)).toContain('The deadline to pick a new time has passed');
+    expect(fixture.nativeElement.querySelector('[role="radio"]')).toBeNull();
+    expect(text(fixture)).not.toContain('Reschedule');
+    expect(text(fixture)).not.toContain('Your host is no longer available');
+  });
+
+  it('Confirmed booking is unchanged', async () => {
+    const fixture = await render('#token=token-1');
+
+    expect(
+      fixture.nativeElement.querySelector('[data-testid="manage-reschedule-needed"]'),
+    ).toBeNull();
+    expect(fixture.nativeElement.querySelector('[role="radio"]')).toBeNull();
+    expect(text(fixture)).not.toContain('The deadline to pick a new time has passed');
+
+    click(fixture, 'Reschedule');
+    expect(fixture.nativeElement.querySelector('[role="radio"]')).toBeTruthy();
+    click(fixture, 'Back');
+    expect(fixture.nativeElement.querySelector('[role="radio"]')).toBeNull();
+  });
 });

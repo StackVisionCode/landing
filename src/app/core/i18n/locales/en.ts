@@ -565,6 +565,7 @@ export const en: TranslationKeys = {
   accAddOnsBlockedBadge: 'Blocked',
   accAddOnsBlockedHint:
     'You already have another add-on of the same type. Cancel it first to switch.',
+  accAddOnsBlockedRequires: 'Requires {name}. Add {name} first.',
   accAddOnNoPrice: 'Price on request',
 
   // Account — vuelta del checkout de Add-ons

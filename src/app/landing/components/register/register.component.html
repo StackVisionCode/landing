@@ -166,18 +166,37 @@
 
                 <div>
                   <label class="mb-1 block text-xs font-medium text-twilight">{{ t().regOtpLabel }}</label>
-                  <input
-                    type="text"
-                    inputmode="numeric"
-                    autocomplete="one-time-code"
-                    [ngModel]="otp()"
-                    (ngModelChange)="onOtpInput($event)"
-                    name="otp"
-                    maxlength="6"
-                    [disabled]="isVerifying()"
-                    placeholder="000000"
-                    class="w-full rounded-xl border border-line bg-white px-3 py-2.5 text-center text-lg font-semibold tracking-[0.3em] focus:border-star focus:outline-none focus:ring-2 focus:ring-star/25 disabled:opacity-50"
-                  />
+                  <!--
+                    Seis casillas que solo dibujan: el control real sigue siendo un único <input> (pegado,
+                    autocompletado del SMS y lectores de pantalla funcionan igual), transparente y encima.
+                  -->
+                  <div class="group relative" [class.opacity-50]="isVerifying()">
+                    <div class="grid grid-cols-6 gap-2.5" aria-hidden="true">
+                      @for (i of [0, 1, 2, 3, 4, 5]; track i) {
+                        <span
+                          class="flex h-[60px] items-center justify-center rounded-xl bg-white font-display text-2xl font-semibold text-twilight transition-colors"
+                          [class.border-2]="otp().length > i || otp().length === i"
+                          [class.border]="otp().length < i"
+                          [class.border-star]="otp().length > i"
+                          [class.border-line]="otp().length <= i"
+                          [class.group-focus-within:border-star]="otp().length === i"
+                        >{{ otp()[i] ?? '' }}</span>
+                      }
+                    </div>
+                    <input
+                      type="text"
+                      inputmode="numeric"
+                      autocomplete="one-time-code"
+                      [ngModel]="otp()"
+                      (ngModelChange)="onOtpInput($event)"
+                      name="otp"
+                      maxlength="6"
+                      [disabled]="isVerifying()"
+                      placeholder="000000"
+                      [attr.aria-label]="t().regOtpLabel"
+                      class="absolute inset-0 h-full w-full cursor-text rounded-xl bg-transparent text-transparent caret-transparent placeholder:text-transparent focus:outline-none"
+                    />
+                  </div>
                   <p role="status" aria-live="polite" class="mt-1.5 text-xs text-muted">
                     @if (otpSecondsLeft() > 0) {
                       {{ t().regOtpExpires }} {{ otpTimerDisplay }}

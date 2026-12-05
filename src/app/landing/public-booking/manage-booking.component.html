@@ -60,6 +60,29 @@
                 {{ text }}
               </div>
             }
+            @if (rescheduleExpired()) {
+              <div
+                class="mt-5 flex flex-col gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm"
+                role="status"
+                data-testid="manage-reschedule-expired"
+              >
+                <p class="font-semibold text-red-800">{{ copy.manage.rescheduleExpired }}</p>
+                <a
+                  routerLink="/demo"
+                  class="inline-flex min-h-11 items-center self-start rounded-full bg-twilight px-5 text-sm font-semibold text-white hover:bg-star"
+                >
+                  {{ copy.manage.bookNew }}
+                </a>
+              </div>
+            } @else if (needsReschedule()) {
+              <div
+                class="mt-5 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-900"
+                role="alert"
+                data-testid="manage-reschedule-needed"
+              >
+                {{ copy.manage.needsReschedule(rescheduleBy()) }}
+              </div>
+            }
 
             <div class="mt-6 overflow-hidden rounded-[22px] border border-line">
               <div class="flex items-center gap-3 bg-cream px-5 py-4">
@@ -69,7 +92,9 @@
                   >{{ initials() }}</span
                 >
                 <div class="min-w-0 flex-1">
-                  <p class="font-semibold">{{ copy.manage.with(booking.hostName) }}</p>
+                  @if (booking.hostName) {
+                    <p class="font-semibold">{{ copy.manage.with(booking.hostName) }}</p>
+                  }
                   <p class="text-sm text-muted">
                     {{ booking.title }} · {{ copy.minutes(booking.durationMinutes) }}
                   </p>
@@ -80,7 +105,13 @@
                 >
               </div>
               <div class="flex flex-col gap-3 border-t border-dashed border-line px-5 py-4">
-                <p class="font-display text-lg font-bold">{{ when() }}</p>
+                <p
+                  class="font-display text-lg font-bold"
+                  [class.line-through]="needsReschedule()"
+                  [class.text-muted]="needsReschedule()"
+                >
+                  {{ when() }}
+                </p>
                 @if (booking.status === 'Confirmed' && booking.meetingUrl) {
                   <a
                     class="inline-flex min-h-11 items-center self-start rounded-full bg-twilight px-5 text-sm font-semibold text-white hover:bg-star"
@@ -96,7 +127,7 @@
 
             @switch (mode()) {
               @case ('view') {
-                @if (booking.canChange) {
+                @if (booking.canChange && !rescheduleExpired()) {
                   <div class="mt-6 flex flex-wrap gap-3">
                     <button
                       type="button"
@@ -147,13 +178,23 @@
                     @if (newWhen()) {
                       <span class="text-sm text-muted">{{ newWhen() }}</span>
                     }
-                    <button
-                      type="button"
-                      class="min-h-11 text-sm font-semibold text-star underline-offset-2 hover:underline"
-                      (click)="backToView()"
-                    >
-                      {{ copy.back }}
-                    </button>
+                    @if (needsReschedule()) {
+                      <button
+                        type="button"
+                        class="min-h-11 text-sm font-semibold text-red-700 underline-offset-2 hover:underline"
+                        (click)="startCancel()"
+                      >
+                        {{ copy.manage.cancel }}
+                      </button>
+                    } @else {
+                      <button
+                        type="button"
+                        class="min-h-11 text-sm font-semibold text-star underline-offset-2 hover:underline"
+                        (click)="backToView()"
+                      >
+                        {{ copy.back }}
+                      </button>
+                    }
                   </div>
                 </section>
               }
@@ -186,7 +227,7 @@
                       class="min-h-11 rounded-full border border-twilight/20 bg-white px-5 text-sm font-semibold"
                       (click)="backToView()"
                     >
-                      {{ copy.manage.keep }}
+                      {{ needsReschedule() ? copy.back : copy.manage.keep }}
                     </button>
                   </div>
                 </section>

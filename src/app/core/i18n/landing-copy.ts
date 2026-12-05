@@ -408,7 +408,7 @@ const es = {
     heroLineB: 'al día.',
     watchVideo: 'Ver el video',
     video: {
-      title: 'Tu oficina en orden, en un solo video',
+      title: 'Tu oficina en un solo lugar',
       desc: 'Un recorrido corto por lo que verás al entrar: tus clientes, lo que vence y lo que falta por cobrar.',
       label: `Recorrido por ${PLATFORM_BRAND}`,
       play: 'Reproducir video',
@@ -581,7 +581,7 @@ const es = {
       invalid: 'Este enlace ya no es válido.',
       invalidHint: 'Usa el enlace del correo más reciente o agenda una demo nueva.',
       bookNew: 'Agendar una demo',
-      status: { Confirmed: 'Confirmada', Cancelled: 'Cancelada', Completed: 'Realizada', NoShow: 'No asistida' } as Record<string, string>,
+      status: { Confirmed: 'Confirmada', NeedsReschedule: 'Necesita otra hora', Cancelled: 'Cancelada', Completed: 'Realizada', NoShow: 'No asistida' } as Record<string, string>,
       with: (host: string) => `Con ${host}`,
       reschedule: 'Cambiar horario',
       cancel: 'Cancelar la demo',
@@ -592,6 +592,11 @@ const es = {
       cancelled: 'Tu demo quedó cancelada. Te enviamos un correo de confirmación.',
       rescheduled: 'Listo, cambiamos tu demo. Te enviamos un correo con el nuevo horario.',
       cannotChange: 'Esta demo ya no se puede cambiar desde aquí.',
+      needsReschedule: (when: string) =>
+        when
+          ? `Tu anfitrión ya no está disponible a esta hora. Elige otra hora antes del ${when}.`
+          : 'Tu anfitrión ya no está disponible a esta hora. Elige otra hora.',
+      rescheduleExpired: 'Venció el plazo para elegir otra hora, así que esta demo quedó cancelada.',
       pickNew: 'Elige el nuevo horario',
       confirmReschedule: 'Confirmar el cambio',
       saving: 'Guardando…',
@@ -1005,7 +1010,7 @@ const en: LandingCopy = {
     heroLineB: 'up to date.',
     watchVideo: 'Watch the video',
     video: {
-      title: 'Your office in order, in one video',
+      title: 'Your office in one place',
       desc: 'A short tour of what you will see when you sign in: your clients, what is due and what is left to collect.',
       label: `A tour of ${PLATFORM_BRAND}`,
       play: 'Play video',
@@ -1178,7 +1183,7 @@ const en: LandingCopy = {
       invalid: 'This link is no longer valid.',
       invalidHint: 'Use the link from your most recent email or book a new demo.',
       bookNew: 'Book a demo',
-      status: { Confirmed: 'Confirmed', Cancelled: 'Canceled', Completed: 'Completed', NoShow: 'Missed' } as Record<string, string>,
+      status: { Confirmed: 'Confirmed', NeedsReschedule: 'Needs a new time', Cancelled: 'Canceled', Completed: 'Completed', NoShow: 'Missed' } as Record<string, string>,
       with: (host: string) => `With ${host}`,
       reschedule: 'Reschedule',
       cancel: 'Cancel the demo',
@@ -1189,6 +1194,11 @@ const en: LandingCopy = {
       cancelled: 'Your demo was canceled. We sent you a confirmation email.',
       rescheduled: 'Done, we moved your demo. We sent you an email with the new time.',
       cannotChange: "This demo can't be changed from here anymore.",
+      needsReschedule: (when: string) =>
+        when
+          ? `Your host is no longer available at this time. Please pick a new time before ${when}.`
+          : 'Your host is no longer available at this time. Please pick a new time.',
+      rescheduleExpired: 'The deadline to pick a new time has passed, so this demo was canceled.',
       pickNew: 'Pick the new time',
       confirmReschedule: 'Confirm the change',
       saving: 'Saving…',

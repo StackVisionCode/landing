@@ -53,6 +53,9 @@ export interface AccountSeats {
 
 export type AddOnEligibility = 'Included' | 'Active' | 'Available' | 'Blocked';
 
+/** Por qué un add-on está `Blocked`; null o ausente con un backend anterior. */
+export type AddOnBlockedReason = 'MutexGroup' | 'MissingPrerequisite' | 'SubscriptionStatus';
+
 export interface AccountAddOn {
   code: string;
   /** Nombre del catálogo, en la base y solo en español. Para MOSTRAR se usa `modules` + `MODULE_LABELS`. */
@@ -74,6 +77,10 @@ export interface AccountAddOn {
   /** F9/F10 (aditivos): lo que concede por unidad y sus textos en/es. */
   grants?: AddOnGrant[] | null;
   labels?: CatalogLabels | null;
+  /** Solo con `eligibility === 'Blocked'`. */
+  blockedReason?: AddOnBlockedReason | null;
+  /** Con `MissingPrerequisite`: la clave que falta (`module.email`, `communication.recording_enabled`…). */
+  missingKey?: string | null;
 }
 
 /** `GET /addons/quote`: lo que cobraría hoy la compra (prorrateo y descuento del servidor). */

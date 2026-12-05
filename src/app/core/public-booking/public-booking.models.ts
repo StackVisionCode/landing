@@ -89,7 +89,7 @@ export interface PublicBookingConfirmation {
 }
 
 export interface PublicBookingManageView {
-  readonly status: 'Confirmed' | 'Cancelled' | 'Completed' | 'NoShow' | string;
+  readonly status: 'Confirmed' | 'NeedsReschedule' | 'Cancelled' | 'Completed' | 'NoShow' | string;
   readonly startUtc: string;
   readonly durationMinutes: number;
   readonly title: string;
@@ -98,6 +98,8 @@ export interface PublicBookingManageView {
   readonly timeZone: string;
   readonly pageSlug: string;
   readonly canChange: boolean;
+  /** Solo en `NeedsReschedule`: hasta cuándo puede elegir otra hora. */
+  readonly rescheduleByUtc?: string | null;
 }
 
 export interface PublicBookingRescheduled {
@@ -131,4 +133,6 @@ export const PUBLIC_BOOKING_ERRORS = {
   alreadyHappened: 'Calendar.PublicBooking.AlreadyHappened',
   notConfirmed: 'Calendar.PublicBooking.NotConfirmed',
   reasonTooLong: 'Calendar.PublicBooking.ReasonTooLong',
+  rescheduleWindowClosed: 'Calendar.PublicBooking.RescheduleWindowClosed',
+  notAwaitingReschedule: 'Calendar.PublicBooking.NotAwaitingReschedule',
 } as const;

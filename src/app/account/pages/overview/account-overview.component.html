@@ -113,6 +113,37 @@
 
       <!-- Dos columnas en escritorio: la lista larga a la izquierda, lo que se consulta de un vistazo a la derecha. -->
       <div class="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <div class="space-y-4">
+        <!-- Tu plan: lo mismo que la franja de arriba, en filas, con el acceso a gestionarlo. -->
+        <article class="overflow-hidden rounded-xl border border-line bg-white">
+          <div class="flex items-center justify-between gap-3 px-5 py-4">
+            <h2 class="text-sm font-semibold text-twilight">{{ t().accOvPlanEyebrow }}</h2>
+            <a routerLink="/account/plan"
+              class="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-twilight px-3.5 py-2 text-[13px] font-semibold text-white hover:bg-star">
+              {{ t().accOvManagePlan }}
+              <ion-icon name="arrow-forward-outline"></ion-icon>
+            </a>
+          </div>
+          <dl>
+            <div class="flex flex-wrap gap-x-4 border-t border-line px-5 py-3 text-[13px]">
+              <dt class="w-44 shrink-0 text-muted">{{ t().accOvPlanEyebrow }}</dt>
+              <dd class="font-semibold text-twilight">{{ data.plan.name }} · {{ priceLabel() }}</dd>
+            </div>
+            <div class="flex flex-wrap gap-x-4 border-t border-line px-5 py-3 text-[13px]">
+              <dt class="w-44 shrink-0 text-muted">{{ t().accOvStatusLabel }}</dt>
+              <dd class="font-semibold text-twilight">{{ statusLabel() }}</dd>
+            </div>
+            <div class="flex flex-wrap gap-x-4 border-t border-line px-5 py-3 text-[13px]">
+              <dt class="w-44 shrink-0 text-muted">{{ t().accOvNextChargeLabel }}</dt>
+              <dd class="font-semibold text-twilight">{{ nextDateLabel() }}</dd>
+            </div>
+            <div class="flex flex-wrap gap-x-4 border-t border-line px-5 py-3 text-[13px]">
+              <dt class="w-44 shrink-0 text-muted">{{ t().accOvSeatsTitle }}</dt>
+              <dd class="font-semibold text-twilight">{{ seatsBreakdown() }}</dd>
+            </div>
+          </dl>
+        </article>
+
         <!-- Productos y complementos -->
         <article class="overflow-hidden rounded-xl border border-line bg-white">
           <div class="flex items-center justify-between gap-3 px-5 py-4">
@@ -149,6 +180,7 @@
             </ul>
           }
         </article>
+        </div>
 
         <div class="space-y-4">
           <!-- Asientos -->
