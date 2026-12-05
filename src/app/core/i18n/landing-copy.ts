@@ -404,8 +404,8 @@ const es = {
 
   // Secciones del landing V4 (hero con video, video de producto, clientes, banner de la app).
   v4: {
-    heroLineA: 'Tu oficina,',
-    heroLineB: 'al día.',
+    heroLineA: 'Tu oficina',
+    heroLineB: 'en un solo lugar.',
     watchVideo: 'Ver el video',
     video: {
       title: 'Tu oficina en un solo lugar',
@@ -1006,8 +1006,8 @@ const en: LandingCopy = {
   },
 
   v4: {
-    heroLineA: 'Your office,',
-    heroLineB: 'up to date.',
+    heroLineA: 'Your office',
+    heroLineB: 'in one place.',
     watchVideo: 'Watch the video',
     video: {
       title: 'Your office in one place',
