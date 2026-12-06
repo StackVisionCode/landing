@@ -35,6 +35,9 @@
                     <span class="text-sm">{{ price.yearly ? t().addons.perYear : t().addons.perMonth }}</span>
                   </p>
                 }
+                @if (comingSoon(addOn); as coming) {
+                  <p class="text-xs font-medium text-amber-700" data-coming-soon>{{ coming }}</p>
+                }
                 @if (addOn.allowsQuantity) {
                   <p class="text-xs text-muted">{{ t().addons.byQuantity }}</p>
                 }

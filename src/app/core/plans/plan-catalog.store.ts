@@ -1,7 +1,7 @@
 import { Injectable, PLATFORM_ID, computed, inject, signal } from '@angular/core';
 import { isPlatformBrowser } from '@angular/common';
 import { PlansService } from './plans.service';
-import type { PlanResponse } from './plans.models';
+import type { CatalogLabels, PlanResponse } from './plans.models';
 import { byRank } from './plan-pricing';
 
 /**
@@ -48,6 +48,18 @@ export class PlanCatalogStore {
       // Sin red se queda lo que ya se pintó.
       error: () => undefined,
     });
+  }
+
+  /** Textos en/es de una capacidad o un `module.*` según el catálogo de los planes; null si no está. */
+  labelsOf(key: string): CatalogLabels | null {
+    const module = key.startsWith('module.') ? key.slice('module.'.length) : null;
+    for (const plan of this.plans()) {
+      const labels = module
+        ? plan.modules?.find((item) => item.code === module)?.labels
+        : plan.capabilities?.find((item) => item.key === key)?.labels;
+      if (labels) return labels;
+    }
+    return null;
   }
 
   /** Nombre visible de un plan a la venta; si ya no se vende, el código. */

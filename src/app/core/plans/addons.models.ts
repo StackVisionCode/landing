@@ -23,4 +23,6 @@ export interface PublicAddOn {
   grants: AddOnGrant[];
   purchasableOn: string[];
   includedIn: string[];
+  /** Lo que da y TaxOffix tiene en pausa: se muestra "Coming soon". */
+  comingSoonKeys?: string[] | null;
 }

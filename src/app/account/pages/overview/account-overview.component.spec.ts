@@ -314,4 +314,48 @@ describe('AccountOverviewComponent', () => {
     component.load();
     expect(api.get).toHaveBeenCalledTimes(2);
   });
+
+  describe('pausa de TaxOffix', () => {
+    it('un complemento en pausa se marca "Paused by TaxOffix" y sin precio', () => {
+      const paused: AccountSubscription['addOns'][number] = {
+        code: 'crm-mobile.addon',
+        name: 'CRM mobile',
+        modules: [],
+        description: '',
+        category: 'feature',
+        eligibility: 'Paused',
+        unitAmountCents: 900,
+        currency: 'USD',
+        tenantAddOnId: 'ta1',
+        currentPeriodEndUtc: '2026-12-20T00:00:00Z',
+        autoRenew: true,
+        activeQuantity: 0,
+        canStack: false,
+        pausedAtUtc: '2026-12-01T00:00:00Z',
+      };
+      const { component, page } = create(subscription({ addOns: [paused] }));
+
+      expect(component.addOnStatusLabel(paused)).toBe('Paused by TaxOffix');
+      expect(component.addOnDetail(paused)).toBe('');
+      expect(page.textContent).toContain('Paused by TaxOffix');
+    });
+
+    it('con algo del plan en pausa avisa qué es, que vuelve solo y que el precio no cambia', () => {
+      const { page } = create(
+        subscription({
+          pausedCapabilities: [{ key: 'access.crm_mobile', nameEn: 'CRM mobile app', nameEs: 'App móvil del CRM' }],
+        }),
+      );
+
+      const notice = page.querySelector('[data-paused-notice]')?.textContent ?? '';
+      expect(notice).toContain('Paused by TaxOffix: CRM mobile app');
+      expect(notice).toContain('price does not change');
+    });
+
+    it('sin nada en pausa no hay aviso', () => {
+      const { page } = create(subscription());
+
+      expect(page.querySelector('[data-paused-notice]')).toBeNull();
+    });
+  });
 });

@@ -34,6 +34,8 @@ const MAX_QUANTITY = 500;
 const FEATURE_LABELS: Record<string, { es: string; en: string }> = {
   'communication.recording_enabled': { es: 'Grabación de llamadas', en: 'Call recording' },
   'access.client_portal': { es: 'Portal del cliente', en: 'Client portal' },
+  'access.crm_mobile': { es: 'App móvil del CRM', en: 'CRM mobile app' },
+  'access.client_mobile': { es: 'App móvil del cliente', en: 'Client mobile app' },
 };
 
 @Component({
@@ -69,6 +71,7 @@ export class AccountAddOnsComponent {
 
   readonly included = computed(() => this.group('Included'));
   readonly active = computed(() => this.group('Active'));
+  readonly paused = computed(() => this.group('Paused'));
   readonly available = computed(() => this.group('Available'));
   readonly blocked = computed(() => this.group('Blocked'));
   readonly isEmpty = computed(() => (this.subscription()?.addOns.length ?? 0) === 0);
@@ -365,6 +368,23 @@ export class AccountAddOnsComponent {
       default:
         return t.accAddOnsBlockedHint;
     }
+  }
+
+  /** Lo que da y está en pausa por TaxOffix, por nombre; null si no hay nada (nunca la clave cruda). */
+  comingSoonLabel(addOn: AccountAddOn): string | null {
+    const keys = addOn.comingSoonKeys ?? [];
+    if (keys.length === 0) return null;
+    // Lo que no tiene nombre conocido no se nombra; sin ningún nombre, el texto general.
+    const names = keys.map(key => this.capabilityName(key)).filter((name): name is string => !!name);
+    const t = this.t();
+    return names.length ? t.accAddOnComingSoon.replace('{names}', names.join(', ')) : t.accAddOnComingSoonGeneric;
+  }
+
+  /** Nombre de una clave en pausa: el que manda la API o el del diccionario. */
+  private capabilityName(key: string): string | null {
+    const fromApi = this.subscription()?.pausedCapabilities?.find(item => item.key === key);
+    if (fromApi) return this.i18n.lang() === 'en' ? fromApi.nameEn : fromApi.nameEs;
+    return this.prerequisiteName(key);
   }
 
   /** Nombre legible de la clave que falta; null si no se conoce (nunca la clave cruda). */

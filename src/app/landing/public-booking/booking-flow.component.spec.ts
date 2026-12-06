@@ -92,7 +92,9 @@ describe('BookingFlowComponent', () => {
     expect(text).toContain('Free');
     expect(text).toContain('30 min');
     expect(text).toContain('Live video call');
-    expect(text).toContain('With María Pérez or Ben Cole');
+    expect(text).toContain('With the TaxOffix product team');
+    expect(context.querySelector('img')?.getAttribute('src')).toBe('img/logo-mark.png');
+    expect(text).not.toContain('María');
     expect(text).toContain('Your office in one place');
     expect(
       squash(el(fixture).querySelector('[data-testid="demo-summary"]')?.textContent),
@@ -272,7 +274,8 @@ describe('BookingFlowComponent', () => {
     expect(api.verifies.at(-1)).toEqual({ handle: 'handle-1', code: '482913' });
     const text = squash(root.textContent);
     expect(text).toContain("You're all set, Jane!");
-    expect(text).toContain('María Pérez');
+    expect(text).toContain('With the TaxOffix product team');
+    expect(text).not.toContain('María');
     expect(text).toContain('Add to calendar');
     expect(text).toContain('Get the most out of 30 minutes');
     const labels = [...root.querySelectorAll('a, button')].map((b) => b.textContent?.trim());

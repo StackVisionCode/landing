@@ -24,13 +24,9 @@
 
   <div class="overflow-hidden rounded-[22px] border border-line">
     <div class="flex items-center gap-3 bg-cream px-5 py-4">
-      <span
-        class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-azure text-sm font-bold text-twilight"
-        aria-hidden="true"
-        >{{ initials() }}</span
-      >
+      <app-team-avatar />
       <div>
-        <p class="font-semibold">{{ confirmation().hostName }}</p>
+        <p class="font-semibold">{{ team() }}</p>
         <p class="text-sm text-muted">
           {{ copy.confirmed.status }} · {{ copy.minutes(confirmation().durationMinutes) }}
         </p>

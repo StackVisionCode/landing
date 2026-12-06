@@ -26,16 +26,19 @@ import {
   zoneLabel,
 } from '@core/public-booking/slot-calendar';
 
+import { TeamAvatarComponent } from './team-avatar.component';
+
 const CONFETTI_COLORS = ['#B4DBF9', '#67BAF4', '#057BC1', '#12304A'];
 
 /**
- * La demo confirmada (DEMO-11): check animado, la tarjeta con el anfitrión y la hora, "Add to calendar" como
+ * La demo confirmada (DEMO-11): check animado, la tarjeta con el equipo y la hora, "Add to calendar" como
  * acción principal y cómo aprovechar los 30 minutos. El enlace de la reunión queda como secundario: hoy no es
  * la acción del día. El confeti respeta `prefers-reduced-motion`.
  */
 @Component({
   selector: 'app-booking-confirmation',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [TeamAvatarComponent],
   templateUrl: './booking-confirmation.component.html',
 })
 export class BookingConfirmationComponent {
@@ -66,14 +69,7 @@ export class BookingConfirmationComponent {
       gmtOffset(this.timeZone(), this.start()),
     ),
   );
-  protected readonly initials = computed(() =>
-    this.confirmation()
-      .hostName.split(/\s+/)
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((part) => part[0]?.toUpperCase() ?? '')
-      .join(''),
-  );
+  protected readonly team = computed(() => this.t().demoBooking.team(PLATFORM_BRAND));
   protected readonly event = computed<DemoEvent>(() => {
     const c = this.confirmation();
     return {
@@ -83,7 +79,7 @@ export class BookingConfirmationComponent {
       meetingUrl: c.meetingUrl,
       icsUid: c.icsUid,
       icsSequence: c.icsSequence,
-      organizerName: c.hostName,
+      organizerName: this.t().demoBooking.teamName(PLATFORM_BRAND),
     };
   });
   protected readonly google = computed(() => googleCalendarUrl(this.event()));

@@ -98,7 +98,12 @@
               <span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-sand text-star">
                 <ion-icon name="extension-puzzle-outline" class="text-base"></ion-icon>
               </span>
-              <p class="truncate text-sm font-semibold text-twilight">{{ displayName(addOn) }}</p>
+              <div class="min-w-0">
+                <p class="truncate text-sm font-semibold text-twilight">{{ displayName(addOn) }}</p>
+                @if (comingSoonLabel(addOn); as coming) {
+                  <p class="text-xs font-medium text-amber-700" data-coming-soon>{{ coming }}</p>
+                }
+              </div>
             </div>
             <span class="w-fit rounded-md bg-cream px-2.5 py-0.5 text-xs font-semibold text-muted">{{ t().accAddOnsIncludedGroup }}</span>
             <span class="text-sm text-muted">—</span>
@@ -121,6 +126,9 @@
                 </p>
                 @if (activeDetail(addOn); as detail) {
                   <p class="truncate text-xs text-muted">{{ detail }}</p>
+                }
+                @if (comingSoonLabel(addOn); as coming) {
+                  <p class="text-xs font-medium text-amber-700" data-coming-soon>{{ coming }}</p>
                 }
               </div>
             </div>
@@ -153,6 +161,30 @@
           </li>
         }
 
+        <!-- En pausa por TaxOffix: no se cobra, no se compra y la fecha se corre al volver. -->
+        @for (addOn of paused(); track addOn.code) {
+          <li class="grid items-center gap-x-4 gap-y-2 px-5 py-3.5 md:grid-cols-[minmax(0,1fr)_190px_150px_170px]">
+            <div class="flex min-w-0 items-center gap-3">
+              <span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-amber-50 text-amber-700">
+                <ion-icon name="pause-circle-outline" class="text-base"></ion-icon>
+              </span>
+              <div class="min-w-0">
+                <p class="truncate text-sm font-semibold text-twilight">{{ displayName(addOn) }}</p>
+                <p class="text-xs text-muted" data-paused-note>{{ t().accAddOnPausedNote }}</p>
+                @if (comingSoonLabel(addOn); as coming) {
+                  <p class="text-xs font-medium text-amber-700" data-coming-soon>{{ coming }}</p>
+                }
+              </div>
+            </div>
+            <span class="inline-flex w-fit items-center gap-1.5 rounded-md bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-900">
+              <ion-icon name="pause" class="text-[11px]" aria-hidden="true"></ion-icon>
+              {{ t().accAddOnPausedBadge }}
+            </span>
+            <span class="text-sm text-muted">—</span>
+            <span></span>
+          </li>
+        }
+
         @for (addOn of available(); track addOn.code) {
           <li class="grid items-center gap-x-4 gap-y-2 px-5 py-3.5 md:grid-cols-[minmax(0,1fr)_190px_150px_170px]">
             <div class="flex min-w-0 items-center gap-3">
@@ -163,6 +195,9 @@
                 <p class="truncate text-sm font-semibold text-twilight">{{ displayName(addOn) }}</p>
                 @if (description(addOn); as detail) {
                   <p class="text-xs text-muted">{{ detail }}</p>
+                }
+                @if (comingSoonLabel(addOn); as coming) {
+                  <p class="text-xs font-medium text-amber-700" data-coming-soon>{{ coming }}</p>
                 }
               </div>
             </div>

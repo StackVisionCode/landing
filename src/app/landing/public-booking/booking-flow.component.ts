@@ -14,6 +14,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { platformSupportEmail } from '@core/config/platform-runtime';
+import { PLATFORM_BRAND } from '@core/config/site-config';
 import { formatClock } from '@core/http/throttling';
 import { TranslationStore } from '@core/i18n/translation.store';
 import type { BookingEntrySource } from '@core/public-booking/public-booking.models';
@@ -28,6 +29,7 @@ import { BookingConfirmationComponent } from './booking-confirmation.component';
 import { BookingDetailsComponent } from './booking-details.component';
 import { BookingFlowStore } from './booking-flow.store';
 import { SlotPickerComponent } from './slot-picker.component';
+import { TeamAvatarComponent } from './team-avatar.component';
 import { VerifyCodeComponent } from './verify-code.component';
 
 /**
@@ -43,6 +45,7 @@ import { VerifyCodeComponent } from './verify-code.component';
     BookingDetailsComponent,
     VerifyCodeComponent,
     BookingConfirmationComponent,
+    TeamAvatarComponent,
   ],
   providers: [BookingFlowStore],
   templateUrl: './booking-flow.component.html',
@@ -79,21 +82,8 @@ export class BookingFlowComponent implements OnInit {
     const zone = this.store.picker.timeZone();
     return `${formatFullDate(date, zone, locale)} · ${formatTime(date, zone, locale)} (${this.t().demoBooking.zoneTime(zoneLabel(zone), gmtOffset(zone, date))})`;
   });
-  /** Primeros nombres de los anfitriones: "With María or Ben". */
-  protected readonly hostsLine = computed(() => {
-    const names = (this.store.page()?.hosts ?? []).map((host) => host.displayName);
-    return names.length > 0 ? this.t().demoBooking.hostsLine(names) : '';
-  });
-  protected readonly hostInitials = computed(() =>
-    (this.store.page()?.hosts ?? []).slice(0, 3).map((host) =>
-      host.displayName
-        .split(/\s+/)
-        .filter(Boolean)
-        .slice(0, 2)
-        .map((part) => part[0]?.toUpperCase() ?? '')
-        .join(''),
-    ),
-  );
+  /** El prospecto ve al equipo de producto, no los nombres de los anfitriones. */
+  protected readonly teamLine = computed(() => this.t().demoBooking.team(PLATFORM_BRAND));
   protected readonly summaryWhen = computed(() => {
     const slot = this.store.confirmation()?.startUtc ?? this.store.selectedSlot();
     if (!slot) {
@@ -115,9 +105,7 @@ export class BookingFlowComponent implements OnInit {
     const at = this.store.selectedSlot() ? new Date(this.store.selectedSlot()!) : new Date();
     return this.t().demoBooking.zoneTime(zoneLabel(zone), gmtOffset(zone, at));
   });
-  protected readonly summaryWith = computed(
-    () => this.store.confirmation()?.hostName ?? this.t().demoBooking.firstAvailable,
-  );
+  protected readonly summaryWith = computed(() => this.t().demoBooking.teamName(PLATFORM_BRAND));
   protected readonly noticeText = computed(() => {
     const errors = this.t().demoBooking.errors;
     switch (this.store.notice()) {

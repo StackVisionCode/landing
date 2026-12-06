@@ -20,6 +20,7 @@ import { ActionCooldown } from '@core/http/action-cooldown';
 import { formatClock, readThrottle, type ThrottleKind } from '@core/http/throttling';
 import type { PlanResponse } from '@core/plans/plans.models';
 import { annualSavings } from '@core/plans/plan-pricing';
+import { US_PHONE_MAX_LENGTH, isUsPhone, readUsPhone, usPhoneDisplay } from '@core/phone/us-phone';
 import type {
   BillingCycle,
   OnboardingPaymentOption,
@@ -131,7 +132,10 @@ export class RegisterComponent implements OnInit, OnDestroy {
   // tiene sentido pedirlos, ya con el challenge verificado.
   protected readonly firstName = signal('');
   protected readonly lastName = signal('');
+  /** E.164 (`+13055550199`) o vacío; el input muestra solo el número nacional con el +1 fijo. */
   protected readonly phone = signal('');
+  protected readonly phoneMaxLength = US_PHONE_MAX_LENGTH;
+  protected readonly phoneDisplay = usPhoneDisplay;
   protected readonly isSubmittingDetails = signal(false);
   protected readonly detailsError = signal('');
   protected readonly paymentOptions = signal<OnboardingPaymentOption[]>([]);
@@ -532,6 +536,13 @@ export class RegisterComponent implements OnInit, OnDestroy {
     this.otpError.set('');
   }
 
+  /** +1 fijo: el input queda solo con dígitos y formato; la señal guarda el E.164. */
+  protected typePhone(target: HTMLInputElement): void {
+    const entry = readUsPhone(target.value);
+    target.value = entry.display;
+    this.phone.set(entry.e164);
+  }
+
   /** Volver de la pantalla de error al paso de detalles, para reintentar sin
    *  perder el email ya verificado (no tiene sentido pedir un OTP nuevo). */
   backToDetails(): void {
@@ -545,6 +556,10 @@ export class RegisterComponent implements OnInit, OnDestroy {
 
     if (!this.firstName() || !this.lastName()) {
       this.detailsError.set(this.t().authErrorRequiredFields);
+      return;
+    }
+    if (this.phone() && !isUsPhone(this.phone())) {
+      this.detailsError.set(this.t().regPhoneInvalid);
       return;
     }
 

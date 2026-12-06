@@ -212,20 +212,29 @@
           <span class="font-normal text-muted">{{ copy.fields.optional }}</span>
         }
       </label>
-      <input
-        id="demo-phone"
-        type="tel"
-        name="phone"
-        autocomplete="tel"
-        inputmode="tel"
-        maxlength="30"
-        [class]="input"
-        [value]="f.phone"
-        [attr.aria-invalid]="!!errors().phone"
-        [attr.aria-describedby]="errors().phone ? 'demo-phone-error' : null"
-        (input)="set('phone', $any($event.target).value)"
-        (blur)="blur('phone')"
-      />
+      <div class="relative">
+        <span
+          class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-4 text-base font-semibold text-muted"
+          aria-hidden="true"
+          >+1</span
+        >
+        <input
+          id="demo-phone"
+          type="tel"
+          name="phone"
+          autocomplete="tel-national"
+          inputmode="numeric"
+          placeholder="(305) 555-0199"
+          [attr.maxlength]="phoneMaxLength"
+          [class]="input"
+          [style.padding-left.rem]="2.75"
+          [value]="phoneDisplay(f.phone)"
+          [attr.aria-invalid]="!!errors().phone"
+          [attr.aria-describedby]="errors().phone ? 'demo-phone-error' : null"
+          (input)="typePhone($any($event.target))"
+          (blur)="blur('phone')"
+        />
+      </div>
       @if (errorText('phone'); as message) {
         <span id="demo-phone-error" class="text-xs text-red-700">{{ message }}</span>
       }

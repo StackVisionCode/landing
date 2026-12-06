@@ -3,6 +3,7 @@ import { TranslationStore } from '@core/i18n/translation.store';
 import { AddOnCatalogStore } from '@core/plans/addon-catalog.store';
 import { BillingCycleStore } from '@core/plans/billing-cycle.store';
 import { PlanCatalogStore } from '@core/plans/plan-catalog.store';
+import { moduleLabel, MODULE_LABELS } from '@core/plans/module-labels';
 import { formatUsd } from '@core/plans/plan-pricing';
 import type { PublicAddOn } from '@core/plans/addons.models';
 
@@ -74,6 +75,23 @@ export class AddOnsComponent {
 
   availableOn(addOn: PublicAddOn): string | null {
     return addOn.purchasableOn?.length ? this.t().addons.availableOn(this.planNames(addOn.purchasableOn)) : null;
+  }
+
+  /** La parte en pausa por TaxOffix, por nombre ("Coming soon"); nunca la clave cruda. */
+  comingSoon(addOn: PublicAddOn): string | null {
+    const keys = addOn.comingSoonKeys ?? [];
+    if (keys.length === 0) return null;
+    // Lo que no tiene nombre conocido no se nombra; sin ningún nombre, el texto general.
+    const names = keys.map((key) => this.capabilityName(key)).filter((name): name is string => !!name);
+    return names.length ? this.t().addons.comingSoon(names.join(', ')) : this.t().addons.comingSoonGeneric;
+  }
+
+  private capabilityName(key: string): string | null {
+    const lang = this.translation.lang();
+    const labels = this.plans.labelsOf(key);
+    if (labels) return (lang === 'en' ? labels.en : labels.es).name;
+    const module = key.startsWith('module.') ? key.slice('module.'.length) : null;
+    return module && MODULE_LABELS[module] ? moduleLabel(module, lang) : null;
   }
 
   private planNames(codes: string[]): string {

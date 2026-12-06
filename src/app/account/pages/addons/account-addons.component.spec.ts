@@ -666,4 +666,36 @@ describe('AccountAddOnsComponent', () => {
       expect(api.get).toHaveBeenCalledTimes(2);
     });
   });
+
+  describe('pausa de TaxOffix', () => {
+    it('un complemento en pausa dice que lo pausó TaxOffix, que no se cobra y no ofrece comprar', () => {
+      const { page } = create([
+        addOn('crm-mobile.addon', 'Paused', { pausedAtUtc: '2026-12-01T00:00:00Z', comingSoonKeys: ['access.crm_mobile'] }),
+      ]);
+
+      expect(page.textContent).toContain('Paused by TaxOffix');
+      expect(page.querySelector('[data-paused-note]')?.textContent).toContain('No charge');
+      expect(page.querySelectorAll('button').length).toBe(0);
+    });
+
+    it('el paquete sigue a la venta y marca "Coming soon" la parte en pausa, con su nombre', () => {
+      const { page } = create([addOn('mobile-bundle.addon', 'Available', { comingSoonKeys: ['access.crm_mobile'] })]);
+
+      expect(page.querySelector('[data-coming-soon]')?.textContent).toContain('Coming soon: CRM mobile app');
+      expect(page.querySelector('button')?.textContent).toContain('Add to my plan');
+    });
+
+    it('un paquete incluido en el plan también marca "Coming soon" la parte en pausa', () => {
+      const { page } = create([addOn('mobile-bundle.addon', 'Included', { comingSoonKeys: ['access.crm_mobile'] })]);
+
+      expect(page.querySelector('[data-coming-soon]')?.textContent).toContain('Coming soon: CRM mobile app');
+    });
+
+    it('nunca muestra la clave cruda de una parte en pausa sin nombre conocido', () => {
+      const { page } = create([addOn('x.addon', 'Active', { comingSoonKeys: ['some.unknown_key'] })]);
+
+      expect(page.querySelector('[data-coming-soon]')?.textContent).toContain('Part of this add-on is coming soon');
+      expect(page.textContent).not.toContain('some.unknown_key');
+    });
+  });
 });

@@ -101,4 +101,42 @@ describe('AddOnsComponent', () => {
     fixture.detectChanges();
     expect(text()).toContain('a en');
   });
+
+  it('marks the paused part of a bundle as "Coming soon", by name and never by key', () => {
+    const plans = [
+      {
+        code: 'pro',
+        name: 'Pro',
+        rank: 1,
+        capabilities: [
+          {
+            key: 'access.crm_mobile',
+            kind: 'Boolean',
+            unit: null,
+            period: null,
+            value: { state: 'Enabled', limit: null, text: null },
+            labels: { en: { name: 'CRM mobile app', description: '' }, es: { name: 'App móvil del CRM', description: '' } },
+          },
+        ],
+      },
+    ] as unknown as PlanResponse[];
+    TestBed.configureTestingModule({
+      imports: [AddOnsComponent],
+      providers: [
+        {
+          provide: PlansService,
+          useValue: {
+            getPublicAddOns: () => of([addOn('addon.mobile_bundle', { comingSoonKeys: ['access.crm_mobile', 'some.unknown_key'] })]),
+            getPlans: () => of(plans),
+          },
+        },
+      ],
+    });
+    const fixture = TestBed.createComponent(AddOnsComponent);
+    fixture.detectChanges();
+    const page = fixture.nativeElement as HTMLElement;
+
+    expect(page.querySelector('[data-coming-soon]')?.textContent).toContain('Coming soon: CRM mobile app');
+    expect(page.textContent).not.toContain('some.unknown_key');
+  });
 });

@@ -5,6 +5,7 @@ import {
   applyPlatformSettings,
   domainFromHost,
   loadPlatformRuntime,
+  platformContact,
   platformRuntime,
   resetPlatformRuntimeForTests,
 } from './platform-runtime';
@@ -42,6 +43,31 @@ describe('platformRuntime', () => {
     applyPlatformSettings({ brandName: 'NewBrand', legalName: ' ' });
 
     expect(platformRuntime()).toEqual({ domain: 'newbrand.com', brandName: 'NewBrand', legalName: 'TaxOffix LLC' });
+  });
+
+  it('guarda el contacto publicado para el pie de página', () => {
+    applyPlatformSettings({
+      contactEmail: 'info@taxoffix.io',
+      phone: '+17282150020',
+      phoneDisplay: '(728) 215-0020',
+      address: { street: '7901 4th St N, Suite 300', city: 'St. Petersburg', state: 'FL', postalCode: '33702' },
+    });
+
+    expect(platformContact()).toEqual({
+      email: 'info@taxoffix.io',
+      phone: '+17282150020',
+      phoneDisplay: '(728) 215-0020',
+      street: '7901 4th St N, Suite 300',
+      cityLine: 'St. Petersburg, FL 33702',
+    });
+  });
+
+  it('sin contacto publicado, o con valores que no sirven, no hay nada que mostrar', () => {
+    expect(platformContact()).toEqual({ email: null, phone: null, phoneDisplay: null, street: null, cityLine: null });
+
+    applyPlatformSettings({ contactEmail: 'no-at', phone: 'call us', phoneDisplay: '(728) 215-0020', address: null });
+
+    expect(platformContact()).toEqual({ email: null, phone: null, phoneDisplay: null, street: null, cityLine: null });
   });
 
   it('lee /platform/settings/public de la API', async () => {
