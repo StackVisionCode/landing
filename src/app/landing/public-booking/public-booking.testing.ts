@@ -30,14 +30,12 @@ export const PAGE: PublicBookingPage = {
     'We use this information only to schedule your demo. See our [Privacy Policy](/privacy).',
   marketingConsent: 'Send me product news.',
   consentVersion: '2026-11-demo-v1',
-  hosts: [{ displayName: 'María Pérez' }, { displayName: 'Ben Cole' }],
 };
 
 export const CONFIRMED: PublicBookingConfirmation = {
   status: 'Confirmed',
   startUtc: SLOT_A,
   durationMinutes: 30,
-  hostName: 'María Pérez',
   meetingUrl: 'https://meet.google.com/abc-defg-hij',
   icsUid: 'public-booking-0f1e2d3c4b5a69788796a5b4c3d2e1f0',
   icsSequence: 0,

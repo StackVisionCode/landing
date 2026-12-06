@@ -51,7 +51,8 @@ export interface AccountSeats {
   total: number;
 }
 
-export type AddOnEligibility = 'Included' | 'Active' | 'Available' | 'Blocked';
+/** `Paused`: TaxOffix pausó lo que da; no se cobra y la fecha se corre al volver. */
+export type AddOnEligibility = 'Included' | 'Active' | 'Available' | 'Blocked' | 'Paused';
 
 /** Por qué un add-on está `Blocked`; null o ausente con un backend anterior. */
 export type AddOnBlockedReason = 'MutexGroup' | 'MissingPrerequisite' | 'SubscriptionStatus';
@@ -81,6 +82,17 @@ export interface AccountAddOn {
   blockedReason?: AddOnBlockedReason | null;
   /** Con `MissingPrerequisite`: la clave que falta (`module.email`, `communication.recording_enabled`…). */
   missingKey?: string | null;
+  /** Desde cuándo está en pausa por TaxOffix (solo con `Paused`). */
+  pausedAtUtc?: string | null;
+  /** Lo que da y está en pausa: se marca "Coming soon". */
+  comingSoonKeys?: string[] | null;
+}
+
+/** Algo del plan que TaxOffix pausó (p. ej. la app del CRM en Enterprise), con su nombre en/es. */
+export interface AccountPausedCapability {
+  key: string;
+  nameEn: string;
+  nameEs: string;
 }
 
 /** `GET /addons/quote`: lo que cobraría hoy la compra (prorrateo y descuento del servidor). */
@@ -161,6 +173,8 @@ export interface AccountSubscription {
   openSeatCheckout: AccountOpenSeatCheckout | null;
   /** Fail-closed si un backend viejo no lo manda: la pantalla ignora el campo y cae al sessionStorage. */
   openAddOnCheckouts: AccountOpenAddOnCheckout[] | null;
+  /** Lo que el plan da y TaxOffix tiene en pausa; ausente con un backend anterior. */
+  pausedCapabilities?: AccountPausedCapability[] | null;
 }
 
 /** Cuerpo de `POST /subscriptions/me/renew-checkout`: renovar a mano una suscripción vencida. */

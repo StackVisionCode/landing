@@ -104,6 +104,40 @@ describe('BookingDetailsComponent', () => {
   });
   afterEach(() => TestBed.resetTestingModule());
 
+  it('el teléfono lleva +1 fijo, no acepta letras y corta en 10 dígitos', async () => {
+    const { fixture } = await render();
+    const changes: unknown[] = [];
+    fixture.componentInstance.formChange.subscribe((change) => changes.push(change));
+    const field = fixture.nativeElement.querySelector('[data-field="phone"]') as HTMLElement;
+    const input = field.querySelector('input') as HTMLInputElement;
+
+    input.value = 'abc305x555 0199 999';
+    input.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    expect(field.textContent).toContain('+1');
+    expect(input.value).toBe('(305) 555-0199');
+    expect(input.getAttribute('maxlength')).toBe('14');
+    expect(changes.at(-1)).toEqual({ phone: '+13055550199' });
+  });
+
+  it('al teclear dígito por dígito el número no gana un 1 de más', async () => {
+    const { fixture } = await render();
+    const changes: { phone?: string }[] = [];
+    fixture.componentInstance.formChange.subscribe((change) => changes.push(change));
+    const input = fixture.nativeElement.querySelector('#demo-phone') as HTMLInputElement;
+
+    for (const digit of '3055550199') {
+      input.value += digit;
+      input.dispatchEvent(new Event('input'));
+      fixture.componentRef.setInput('form', { ...EMPTY_FORM, phone: changes.at(-1)?.phone ?? '' });
+      fixture.detectChanges();
+    }
+
+    expect(input.value).toBe('(305) 555-0199');
+    expect(changes.at(-1)).toEqual({ phone: '+13055550199' });
+  });
+
   it('mientras se comprueba la seguridad el botón dice "Sending…" y no se puede volver a tocar', async () => {
     const { fixture, emitted } = await render();
 

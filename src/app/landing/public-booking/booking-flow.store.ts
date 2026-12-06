@@ -14,6 +14,7 @@ import {
   type PublicBookingConfirmation,
   type PublicBookingPage,
 } from '@core/public-booking/public-booking.models';
+import { isUsPhone } from '@core/phone/us-phone';
 import { SlotBrowser } from './slot-browser';
 
 export type FlowStep = 'slot' | 'details' | 'verify' | 'confirmed';
@@ -292,7 +293,7 @@ export class BookingFlowStore implements OnDestroy {
     const phone = form.phone.trim();
     if (page?.phoneField === 'Required' && !phone) {
       errors.phone = 'required';
-    } else if (phone && page?.phoneField !== 'Hidden' && !isPhone(phone)) {
+    } else if (phone && page?.phoneField !== 'Hidden' && !isUsPhone(phone)) {
       errors.phone = 'phone';
     }
     const interest = form.interest.trim();
@@ -532,13 +533,6 @@ function requiredText(
   }
 }
 
-/** Mismo criterio que `ProspectPhone`: dígitos y separadores comunes, de 7 a 15 dígitos. */
-function isPhone(value: string): boolean {
-  const digits = value.replace(/\D/g, '').length;
-  return (
-    value.length <= LIMITS.phone && /^[\d\s+\-().]+$/.test(value) && digits >= 7 && digits <= 15
-  );
-}
 
 function fieldOf(code: string | null): { key: FieldKey; error: FieldError } | null {
   switch (code) {

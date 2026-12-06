@@ -43,8 +43,6 @@ export interface PublicBookingPage {
   readonly privacyNotice: string;
   readonly marketingConsent: string;
   readonly consentVersion: string;
-  /** Quién puede dar la demo (solo el nombre). */
-  readonly hosts: readonly { readonly displayName: string }[];
 }
 
 export interface PublicBookingSlotsResponse {
@@ -82,7 +80,6 @@ export interface PublicBookingConfirmation {
   readonly status: string;
   readonly startUtc: string;
   readonly durationMinutes: number;
-  readonly hostName: string;
   readonly meetingUrl: string;
   readonly icsUid: string;
   readonly icsSequence: number;
@@ -93,7 +90,6 @@ export interface PublicBookingManageView {
   readonly startUtc: string;
   readonly durationMinutes: number;
   readonly title: string;
-  readonly hostName: string;
   readonly meetingUrl: string;
   readonly timeZone: string;
   readonly pageSlug: string;

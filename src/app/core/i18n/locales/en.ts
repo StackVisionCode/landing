@@ -124,6 +124,7 @@ export const en: TranslationKeys = {
   authLastNameLabel: 'Last name',
   authLastNamePlaceholder: 'Doe',
   authPhoneLabel: 'Phone number (optional)',
+  regPhoneInvalid: 'Enter a 10-digit phone number, or leave it empty.',
   authConfirmPasswordLabel: 'Confirm password',
   authErrorRequiredFields: 'Please complete all required fields',
   authErrorInvalidEmail: 'Please enter a valid email address',
@@ -563,6 +564,12 @@ export const en: TranslationKeys = {
     'No payment methods are available right now. Please try again in a moment.',
   accAddOnsBlockedGroup: 'Not available right now',
   accAddOnsBlockedBadge: 'Blocked',
+  // Pausa de TaxOffix: no se cobra y la fecha se corre al volver.
+  accAddOnPausedBadge: 'Paused by TaxOffix',
+  accAddOnPausedNote: "No charge while paused. When it's back, your renewal date moves by the time it was paused.",
+  accAddOnComingSoon: 'Coming soon: {names}',
+  accAddOnComingSoonGeneric: 'Part of this add-on is coming soon',
+  accPausedNotice: "Paused by TaxOffix: {names}. It comes back automatically when it's available. Your price does not change.",
   accAddOnsBlockedHint:
     'You already have another add-on of the same type. Cancel it first to switch.',
   accAddOnsBlockedRequires: 'Requires {name}. Add {name} first.',

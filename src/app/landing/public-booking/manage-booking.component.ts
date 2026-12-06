@@ -28,6 +28,7 @@ import {
 } from '@core/public-booking/slot-calendar';
 import { SlotBrowser } from './slot-browser';
 import { SlotPickerComponent } from './slot-picker.component';
+import { TeamAvatarComponent } from './team-avatar.component';
 
 type ManageState = 'loading' | 'ready' | 'invalid' | 'error';
 type ManageMode = 'view' | 'reschedule' | 'cancel';
@@ -44,7 +45,7 @@ const MAX_REASON = 500;
 @Component({
   selector: 'app-manage-booking',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, SlotPickerComponent],
+  imports: [RouterLink, SlotPickerComponent, TeamAvatarComponent],
   templateUrl: './manage-booking.component.html',
 })
 export class ManageBookingComponent implements OnDestroy {
@@ -94,14 +95,7 @@ export class ManageBookingComponent implements OnDestroy {
     const zone = this.picker.timeZone();
     return `${formatFullDate(new Date(slot), zone, this.locale())} · ${formatTime(new Date(slot), zone, this.locale())}`;
   });
-  protected readonly initials = computed(() =>
-    (this.view()?.hostName ?? '')
-      .split(/\s+/)
-      .filter(Boolean)
-      .slice(0, 2)
-      .map((part) => part[0]?.toUpperCase() ?? '')
-      .join(''),
-  );
+  protected readonly team = computed(() => this.t().demoBooking.team(PLATFORM_BRAND));
   protected readonly statusLabel = computed(() => {
     const status = this.view()?.status ?? '';
     return this.t().demoBooking.manage.status[status] ?? status;

@@ -749,4 +749,12 @@ describe('AccountPlanComponent', () => {
       confirmSpy.mockRestore();
     });
   });
+
+  it('con algo del plan en pausa por TaxOffix lo avisa en la pantalla del plan', () => {
+    const paused = { ...subscription(), pausedCapabilities: [{ key: 'access.crm_mobile', nameEn: 'CRM mobile app', nameEs: 'App móvil del CRM' }] };
+
+    const { page } = create({ get: vi.fn(() => of(paused)) });
+
+    expect(page.querySelector('[data-paused-notice]')?.textContent).toContain('Paused by TaxOffix: CRM mobile app');
+  });
 });

@@ -45,7 +45,37 @@
           <a routerLink="/terms" class="hover:text-star">{{ t().footer.terms }}</a>
         </nav>
       </div>
-      <p class="mt-7 border-t border-line pt-5 text-[13px] text-muted">© {{ year }} {{ legalName }}. {{ t().footer.rights }}</p>
+      <div class="mt-7 flex flex-col-reverse items-center gap-3 border-t border-line pt-5 text-[13px] text-muted lg:flex-row lg:justify-between">
+        <p class="shrink-0 text-center">© {{ year }} {{ legalName }}. {{ t().footer.rights }}</p>
+        @if (hasContact) {
+          <ul
+            class="flex flex-col items-center gap-2 sm:flex-row sm:flex-wrap sm:justify-center sm:gap-x-6 lg:justify-end"
+            [attr.aria-label]="t().footer.contact"
+            data-testid="footer-contact"
+          >
+            @if (contact.email; as email) {
+              <li>
+                <a [href]="'mailto:' + email" class="inline-flex items-center gap-1.5 whitespace-nowrap transition-colors hover:text-star">
+                  <ion-icon name="mail-outline" class="text-sm" aria-hidden="true"></ion-icon>{{ email }}
+                </a>
+              </li>
+            }
+            @if (contact.phone; as phone) {
+              <li>
+                <a [href]="'tel:' + phone" class="inline-flex items-center gap-1.5 whitespace-nowrap transition-colors hover:text-star">
+                  <ion-icon name="call-outline" class="text-sm" aria-hidden="true"></ion-icon>{{ contact.phoneDisplay }}
+                </a>
+              </li>
+            }
+            @if (addressLine) {
+              <li class="inline-flex items-center gap-1.5 text-center sm:whitespace-nowrap">
+                <ion-icon name="location-outline" class="shrink-0 text-sm" aria-hidden="true"></ion-icon>
+                <address class="not-italic">{{ addressLine }}</address>
+              </li>
+            }
+          </ul>
+        }
+      </div>
     </footer>
   </div>
 </section>

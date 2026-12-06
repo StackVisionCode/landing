@@ -126,6 +126,7 @@ export interface TranslationKeys {
   authLastNameLabel: string;
   authLastNamePlaceholder: string;
   authPhoneLabel: string;
+  regPhoneInvalid: string;
   authConfirmPasswordLabel: string;
   authErrorRequiredFields: string;
   authErrorInvalidEmail: string;
@@ -549,6 +550,11 @@ export interface TranslationKeys {
   accPaymentPickerEmpty: string;
   accAddOnsBlockedGroup: string;
   accAddOnsBlockedBadge: string;
+  accAddOnPausedBadge: string;
+  accAddOnPausedNote: string;
+  accAddOnComingSoon: string;
+  accAddOnComingSoonGeneric: string;
+  accPausedNotice: string;
   accAddOnsBlockedHint: string;
   accAddOnsBlockedRequires: string;
   accAddOnNoPrice: string;

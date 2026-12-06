@@ -26,6 +26,12 @@
     <p role="status" class="mt-4 rounded-lg border border-line bg-sand px-4 py-3 text-[13px] text-muted">{{ t().accPlanCancelled }}</p>
   }
 
+  @if (subscription()?.pausedCapabilities?.length) {
+    <div class="mt-4">
+      <app-paused-notice [capabilities]="subscription()?.pausedCapabilities" />
+    </div>
+  }
+
   <!-- Acceso cortado: lo primero es poder pagar. Antes solo se decía que estaba bloqueado. -->
   @if (needsRenewal()) {
     <article class="mt-4 rounded-xl border border-twilight bg-white p-5">

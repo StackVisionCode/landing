@@ -90,7 +90,7 @@ describe('BookingFlowStore', () => {
       name: ' ',
       email: 'not-an-email',
       company: 'Acme',
-      phone: '12',
+      phone: '+1305555',
       heardAboutCode: '',
     });
 

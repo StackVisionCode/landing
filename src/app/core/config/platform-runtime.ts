@@ -24,6 +24,21 @@ let current: PlatformRuntime = { ...PLATFORM_FALLBACK, domain: domainFromHost(cu
 // Aparte de PlatformRuntime para no cambiar su forma: solo lo usa el aviso "Escríbenos" de la demo.
 let supportEmail: string | null = null;
 
+/** Contacto público para el pie de página. Lo que no está publicado queda en null y no se pinta. */
+export interface PlatformContact {
+  readonly email: string | null;
+  /** E.164, para `tel:`. */
+  readonly phone: string | null;
+  readonly phoneDisplay: string | null;
+  readonly street: string | null;
+  /** `St. Petersburg, FL 33702`. */
+  readonly cityLine: string | null;
+}
+
+const NO_CONTACT: PlatformContact = { email: null, phone: null, phoneDisplay: null, street: null, cityLine: null };
+
+let contact: PlatformContact = NO_CONTACT;
+
 export function platformRuntime(): PlatformRuntime {
   return current;
 }
@@ -31,6 +46,10 @@ export function platformRuntime(): PlatformRuntime {
 /** Email de soporte publicado; sin respuesta de la API, `support@{dominio}`. */
 export function platformSupportEmail(): string {
   return supportEmail ?? `support@${current.domain}`;
+}
+
+export function platformContact(): PlatformContact {
+  return contact;
 }
 
 /** Dominio de la plataforma a partir del host del landing; null-safe y con respaldo. */
@@ -43,8 +62,19 @@ export function domainFromHost(hostname: string | null): string {
   return labels[0] === 'www' ? labels.slice(1).join('.') : host;
 }
 
-/** Aplica marca y razón social publicadas. Ignora valores vacíos. */
-export function applyPlatformSettings(settings: { brandName?: unknown; legalName?: unknown; supportEmail?: unknown }): void {
+/** Lo que publica `/platform/settings/public` y usa el landing. */
+export interface PublicPlatformSettings {
+  readonly brandName?: unknown;
+  readonly legalName?: unknown;
+  readonly supportEmail?: unknown;
+  readonly contactEmail?: unknown;
+  readonly phone?: unknown;
+  readonly phoneDisplay?: unknown;
+  readonly address?: unknown;
+}
+
+/** Aplica marca, razón social y contacto publicados. Ignora valores vacíos o con forma inválida. */
+export function applyPlatformSettings(settings: PublicPlatformSettings): void {
   const brandName = typeof settings.brandName === 'string' ? settings.brandName.trim() : '';
   const legalName = typeof settings.legalName === 'string' ? settings.legalName.trim() : '';
   const email = typeof settings.supportEmail === 'string' ? settings.supportEmail.trim() : '';
@@ -56,6 +86,31 @@ export function applyPlatformSettings(settings: { brandName?: unknown; legalName
     brandName: brandName || current.brandName,
     legalName: legalName || current.legalName,
   };
+  contact = contactOf(settings);
+}
+
+function contactOf(settings: PublicPlatformSettings): PlatformContact {
+  const email = text(settings.contactEmail);
+  const phone = text(settings.phone);
+  const validPhone = phone && /^\+[1-9]\d{6,14}$/.test(phone) ? phone : null;
+  const address = (settings.address ?? null) as Record<string, unknown> | null;
+  const street = typeof address === 'object' && address ? text(address['street']) : null;
+  const city = typeof address === 'object' && address ? text(address['city']) : null;
+  const state = typeof address === 'object' && address ? text(address['state']) : null;
+  const zip = typeof address === 'object' && address ? text(address['postalCode']) : null;
+  const region = [state, zip].filter(Boolean).join(' ');
+  const cityLine = [city, region].filter(Boolean).join(', ');
+  return {
+    email: email && email.includes('@') ? email : null,
+    phone: validPhone,
+    phoneDisplay: validPhone ? (text(settings.phoneDisplay) ?? validPhone) : null,
+    street,
+    cityLine: cityLine || null,
+  };
+}
+
+function text(value: unknown): string | null {
+  return typeof value === 'string' && value.trim() ? value.trim() : null;
 }
 
 /**
@@ -89,6 +144,7 @@ export function apiBaseFor(hostname: string | null): string {
 export function resetPlatformRuntimeForTests(hostname: string | null = null): void {
   current = { ...PLATFORM_FALLBACK, domain: domainFromHost(hostname) };
   supportEmail = null;
+  contact = NO_CONTACT;
 }
 
 function currentHostname(): string | null {

@@ -14,7 +14,6 @@ const VIEW: PublicBookingManageView = {
   startUtc: '2026-11-18T15:00:00Z',
   durationMinutes: 30,
   title: 'Book a live demo',
-  hostName: 'María Pérez',
   meetingUrl: 'https://meet.google.com/abc-defg-hij',
   timeZone: 'America/New_York',
   pageSlug: 'demo',
@@ -124,7 +123,7 @@ describe('ManageBookingComponent', () => {
     expect(text(fixture)).toContain('Wednesday, November 18, 2026');
     expect(text(fixture)).toContain('10:00');
     expect(text(fixture)).toContain('New York');
-    expect(text(fixture)).toContain('With María Pérez');
+    expect(text(fixture)).toContain('With the TaxOffix product team');
   });
 
   it('cancelar manda el motivo y deja la demo cancelada', async () => {

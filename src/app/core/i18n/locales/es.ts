@@ -125,6 +125,7 @@ export const es: TranslationKeys = {
   authLastNameLabel: 'Apellido',
   authLastNamePlaceholder: 'Pérez',
   authPhoneLabel: 'Teléfono (opcional)',
+  regPhoneInvalid: 'Escribe un teléfono de 10 dígitos o déjalo vacío.',
   authConfirmPasswordLabel: 'Confirmar contraseña',
   authErrorRequiredFields: 'Por favor completa todos los campos requeridos',
   authErrorInvalidEmail: 'Por favor ingresa un correo electrónico válido',
@@ -571,6 +572,12 @@ export const es: TranslationKeys = {
     'No hay métodos de pago disponibles ahora. Inténtalo de nuevo en un momento.',
   accAddOnsBlockedGroup: 'No disponibles ahora',
   accAddOnsBlockedBadge: 'Bloqueado',
+  // Pausa de TaxOffix: no se cobra y la fecha se corre al volver.
+  accAddOnPausedBadge: 'En pausa por TaxOffix',
+  accAddOnPausedNote: 'No se cobra mientras está en pausa. Cuando vuelva, tu fecha de renovación se corre por el tiempo en pausa.',
+  accAddOnComingSoon: 'Próximamente: {names}',
+  accAddOnComingSoonGeneric: 'Una parte de este complemento llega pronto',
+  accPausedNotice: 'En pausa por TaxOffix: {names}. Volverá automáticamente cuando esté disponible. Tu precio no cambia.',
   accAddOnsBlockedHint:
     'Ya tienes otro complemento del mismo tipo. Cancélalo primero para cambiarlo.',
   accAddOnsBlockedRequires: 'Requiere {name}. Añade {name} primero.',

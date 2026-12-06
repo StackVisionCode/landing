@@ -13,6 +13,7 @@ import { apiErrorCode } from '@core/http/api-error';
 import { TranslationStore } from '@core/i18n/translation.store';
 import { moduleLabel } from '@core/plans/module-labels';
 import { PlanCatalogStore } from '@core/plans/plan-catalog.store';
+import { PausedNoticeComponent } from '@account/shared/paused-notice.component';
 
 /** Cuántos cobros recientes caben en el resumen; el historial completo vive en /account/billing. */
 const RECENT_PAYMENTS = 4;
@@ -22,7 +23,7 @@ type StatusTone = 'ok' | 'warn' | 'danger';
 
 @Component({
   selector: 'app-account-overview',
-  imports: [RouterLink],
+  imports: [RouterLink, PausedNoticeComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './account-overview.component.html',
 })
@@ -247,11 +248,13 @@ export class AccountOverviewComponent {
   addOnStatusLabel(addOn: AccountAddOn): string {
     const t = this.t();
     if (addOn.eligibility === 'Included') return t.accOvAddOnIncluded;
+    if (addOn.eligibility === 'Paused') return t.accAddOnPausedBadge;
     return addOn.eligibility === 'Active' ? t.accOvAddOnActive : t.accOvAddOnAvailable;
   }
 
   addOnDetail(addOn: AccountAddOn): string {
-    if (addOn.eligibility === 'Included') {
+    // En pausa no se cobra: sin precio ni fecha.
+    if (addOn.eligibility === 'Included' || addOn.eligibility === 'Paused') {
       return '';
     }
     if (addOn.eligibility === 'Active') {

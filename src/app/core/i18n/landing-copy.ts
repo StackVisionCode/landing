@@ -344,6 +344,8 @@ const es = {
     byQuantity: 'Compra las unidades que necesites',
     includedIn: (plans: string) => `Incluido en ${plans}`,
     availableOn: (plans: string) => `Disponible en ${plans}`,
+    comingSoon: (names: string) => `Próximamente: ${names}`,
+    comingSoonGeneric: 'Una parte de este complemento llega pronto',
     error: 'No pudimos cargar los complementos. Inténtalo de nuevo.',
     retry: 'Reintentar',
   },
@@ -458,10 +460,9 @@ const es = {
     keepBooking: 'Seguir agendando',
     leave: 'Salir',
     liveCall: 'Videollamada en vivo',
-    specialists: 'Especialistas de producto',
-    firstAvailable: 'El primer especialista disponible',
-    hostsLine: (names: readonly string[]) =>
-      names.length <= 1 ? `Con ${names[0] ?? ''}` : `Con ${names.slice(0, -1).join(', ')} o ${names[names.length - 1]}`,
+    // El prospecto ve al equipo, no a una persona.
+    team: (brand: string) => `Con el equipo de producto de ${brand}`,
+    teamName: (brand: string) => `Equipo de producto de ${brand}`,
     agenda: [
       { title: 'Tu oficina en un solo lugar', text: 'Clientes, documentos y firmas electrónicas, en vivo.' },
       { title: 'Un día de temporada', text: 'Del pedido del W-2 a la factura cobrada.' },
@@ -537,7 +538,7 @@ const es = {
       required: 'Este campo es obligatorio.',
       email: 'Escribe un email válido.',
       tooLong: 'Es demasiado largo.',
-      phone: 'Escribe un teléfono válido (7 a 15 dígitos).',
+      phone: 'Escribe un teléfono de 10 dígitos.',
       text: 'Quita los caracteres especiales.',
       slotTaken: 'Ese horario se acaba de reservar. Elige otro, por favor.',
       holdExpired: 'Tu horario apartado venció. Elige un horario de nuevo.',
@@ -585,7 +586,6 @@ const es = {
       invalidHint: 'Usa el enlace del correo más reciente o agenda una demo nueva.',
       bookNew: 'Agendar una demo',
       status: { Confirmed: 'Confirmada', NeedsReschedule: 'Necesita otra hora', Cancelled: 'Cancelada', Completed: 'Realizada', NoShow: 'No asistida' } as Record<string, string>,
-      with: (host: string) => `Con ${host}`,
       reschedule: 'Cambiar horario',
       cancel: 'Cancelar la demo',
       cancelTitle: '¿Cancelar la demo?',
@@ -608,6 +608,7 @@ const es = {
 
   footer: {
     tagline: 'Orden para tu oficina de impuestos.',
+    contact: 'Contacto',
     privacy: 'Privacidad',
     terms: 'Términos',
     rights: 'Todos los derechos reservados.',
@@ -951,6 +952,8 @@ const en: LandingCopy = {
     byQuantity: 'Buy as many as you need',
     includedIn: (plans: string) => `Included in ${plans}`,
     availableOn: (plans: string) => `Available on ${plans}`,
+    comingSoon: (names: string) => `Coming soon: ${names}`,
+    comingSoonGeneric: 'Part of this add-on is coming soon',
     error: 'We could not load the add-ons. Please try again.',
     retry: 'Retry',
   },
@@ -1063,10 +1066,8 @@ const en: LandingCopy = {
     keepBooking: 'Keep booking',
     leave: 'Leave',
     liveCall: 'Live video call',
-    specialists: 'Product specialists',
-    firstAvailable: 'First available specialist',
-    hostsLine: (names: readonly string[]) =>
-      names.length <= 1 ? `With ${names[0] ?? ''}` : `With ${names.slice(0, -1).join(', ')} or ${names[names.length - 1]}`,
+    team: (brand: string) => `With the ${brand} product team`,
+    teamName: (brand: string) => `${brand} product team`,
     agenda: [
       { title: 'Your office in one place', text: 'Clients, documents and e-signatures, live.' },
       { title: 'A day in tax season', text: 'From the W-2 request to the paid invoice.' },
@@ -1142,7 +1143,7 @@ const en: LandingCopy = {
       required: 'This field is required.',
       email: 'Enter a valid email.',
       tooLong: 'This is too long.',
-      phone: 'Enter a valid phone number (7 to 15 digits).',
+      phone: 'Enter a 10-digit phone number.',
       text: 'Remove the special characters.',
       slotTaken: 'That time was just booked. Please pick another one.',
       holdExpired: 'Your hold expired. Please pick a time again.',
@@ -1190,7 +1191,6 @@ const en: LandingCopy = {
       invalidHint: 'Use the link from your most recent email or book a new demo.',
       bookNew: 'Book a demo',
       status: { Confirmed: 'Confirmed', NeedsReschedule: 'Needs a new time', Cancelled: 'Canceled', Completed: 'Completed', NoShow: 'Missed' } as Record<string, string>,
-      with: (host: string) => `With ${host}`,
       reschedule: 'Reschedule',
       cancel: 'Cancel the demo',
       cancelTitle: 'Cancel the demo?',
@@ -1213,6 +1213,7 @@ const en: LandingCopy = {
 
   footer: {
     tagline: 'Order for your tax office.',
+    contact: 'Contact',
     privacy: 'Privacy',
     terms: 'Terms',
     rights: 'All rights reserved.',

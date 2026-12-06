@@ -22,6 +22,7 @@ import { formatClock } from '@core/http/throttling';
 import { throttleNotice } from '@account/shared/account-throttle';
 import { ConfirmDialogComponent } from '@account/shared/confirm-dialog.component';
 import { PaymentProviderPickerComponent } from '@account/shared/payment-provider-picker.component';
+import { PausedNoticeComponent } from '@account/shared/paused-notice.component';
 import { AccountPaymentOption } from '@core/account/account-payment-options.service';
 import {
   BILLING_PREFERENCE_CONSENT_VERSION,
@@ -40,7 +41,7 @@ type CheckoutOutcome = 'none' | 'paid' | 'cancelled';
 
 @Component({
   selector: 'app-account-plan',
-  imports: [StepUpDialogComponent, ConfirmDialogComponent, PaymentProviderPickerComponent],
+  imports: [StepUpDialogComponent, ConfirmDialogComponent, PaymentProviderPickerComponent, PausedNoticeComponent],
   templateUrl: './account-plan.component.html',
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
