@@ -56,6 +56,22 @@ export const routes: Routes = [
     title: `Privacy Policy - ${PLATFORM_BRAND}`,
   },
   {
+    // Ayuda y privacidad de la app del cliente: son las URL que piden App Store y Google Play.
+    path: 'support',
+    loadComponent: () => import('@landing/components/app-info/app-info-page.component').then(m => m.AppInfoPageComponent),
+    data: { page: 'support' },
+    title: `App support - ${PLATFORM_BRAND}`,
+  },
+  {
+    path: 'app-privacy',
+    loadComponent: () => import('@landing/components/app-info/app-info-page.component').then(m => m.AppInfoPageComponent),
+    data: { page: 'privacy' },
+    title: `App privacy - ${PLATFORM_BRAND}`,
+  },
+  // Las apps ya instaladas abren /faq
+  { path: 'faq', redirectTo: 'support' },
+  { path: 'contact', redirectTo: 'support' },
+  {
     // Siempre la última: sin ella una URL mal escrita dejaba la página en blanco.
     path: '**',
     loadComponent: () =>
