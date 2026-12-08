@@ -16,13 +16,13 @@ import { NgTemplateOutlet } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { platformSupportEmail } from '@core/config/platform-runtime';
 import { TranslationStore } from '@core/i18n/translation.store';
-import { US_PHONE_MAX_LENGTH, readUsPhone, usPhoneDisplay } from '@core/phone/us-phone';
 import {
   OFFICE_SIZES,
   type OfficeSize,
   type PublicBookingPage,
 } from '@core/public-booking/public-booking.models';
 import { TurnstileWidget } from '@core/public-booking/turnstile.loader';
+import { PhoneInputComponent } from '@shared/ui/phone-input/phone-input.component';
 import type { DetailsForm, FieldError, FieldKey } from './booking-flow.store';
 
 /** Fábrica del widget anti-bot: las pruebas la cambian por una que no carga Cloudflare. */
@@ -76,7 +76,7 @@ export function noticeParts(notice: string): NoticePart[] {
 @Component({
   selector: 'app-booking-details',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, NgTemplateOutlet],
+  imports: [RouterLink, NgTemplateOutlet, PhoneInputComponent],
   templateUrl: './booking-details.component.html',
 })
 export class BookingDetailsComponent implements OnDestroy {
@@ -153,16 +153,6 @@ export class BookingDetailsComponent implements OnDestroy {
           : error === 'tooLong'
             ? copy.tooLong
             : copy.invalidCode;
-  }
-
-  protected readonly phoneMaxLength = US_PHONE_MAX_LENGTH;
-  protected readonly phoneDisplay = usPhoneDisplay;
-
-  /** +1 fijo: el input queda solo con dígitos y formato; el formulario guarda el E.164. */
-  protected typePhone(target: HTMLInputElement): void {
-    const entry = readUsPhone(target.value);
-    target.value = entry.display;
-    this.set('phone', entry.e164);
   }
 
   protected set<K extends keyof DetailsForm>(key: K, value: DetailsForm[K]): void {

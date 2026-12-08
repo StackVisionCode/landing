@@ -486,22 +486,34 @@ describe('RegisterComponent', () => {
     expect(onboarding.createOnboarding).toHaveBeenCalledWith(expect.objectContaining({ language: 'es' }));
   });
 
-  it('the phone keeps a fixed +1, drops letters, stops at 10 digits and is sent as E.164', () => {
+  it('the phone starts at +1, drops letters and is sent as E.164', () => {
     const onboarding = onboardingMock();
     const component = create({ plan: 'plan-1' }, onboarding);
     reachDetails(component);
     component.__render();
     const input = page.querySelector('input[name="phone"]') as HTMLInputElement;
 
-    input.value = 'abc305x555 0199 999';
+    input.value = 'abc305x555 0199';
     input.dispatchEvent(new Event('input'));
     component.__render();
 
-    expect(input.closest('div')?.textContent).toContain('+1');
-    expect(input.value).toBe('(305) 555-0199');
-    expect(input.getAttribute('maxlength')).toBe('14');
+    expect(page.querySelector('.iti__selected-dial-code')?.textContent?.trim()).toBe('+1');
     component.submitDetails();
     expect(onboarding.createOnboarding).toHaveBeenCalledWith(expect.objectContaining({ phone: '+13055550199' }));
+  });
+
+  it('a phone from another country keeps its own code', () => {
+    const onboarding = onboardingMock();
+    const component = create({ plan: 'plan-1' }, onboarding);
+    reachDetails(component);
+    component.__render();
+    const input = page.querySelector('input[name="phone"]') as HTMLInputElement;
+
+    input.value = '+52 55 1234 5678';
+    input.dispatchEvent(new Event('input'));
+    component.submitDetails();
+
+    expect(onboarding.createOnboarding).toHaveBeenCalledWith(expect.objectContaining({ phone: '+525512345678' }));
   });
 
   it('typing the phone digit by digit does not gain an extra 1', () => {
@@ -516,7 +528,6 @@ describe('RegisterComponent', () => {
       component.__render();
     }
 
-    expect(input.value).toBe('(305) 555-0199');
     expect(component.phone()).toBe('+13055550199');
   });
 
@@ -533,7 +544,7 @@ describe('RegisterComponent', () => {
     component.submitDetails();
 
     expect(onboarding.createOnboarding).not.toHaveBeenCalled();
-    expect(component.detailsError()).toBe('Enter a 10-digit phone number, or leave it empty.');
+    expect(component.detailsError()).toBe('Enter a complete phone number for the country you chose, or leave it empty.');
   });
 
   it('reuses the created onboarding when the checkout is retried after a throttle', () => {

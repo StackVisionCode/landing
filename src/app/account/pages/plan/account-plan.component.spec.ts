@@ -329,6 +329,49 @@ describe('AccountPlanComponent', () => {
     );
   });
 
+  it('sin espacio para los archivos, lo dice en GB y no se puede confirmar', () => {
+    const { component, api, fixture } = create({
+      planChangePreview: vi.fn(() =>
+        of(
+          preview({
+            blocked: true,
+            blockedReason: 'Subscription.DowngradeExceedsCapacity',
+            consequences: [
+              {
+                type: 'over_capacity',
+                key: 'storage.max_bytes',
+                from: String(120 * 1024 ** 3),
+                to: String(50 * 1024 ** 3),
+                used: 60 * 1024 ** 3,
+                blocking: true,
+              },
+            ],
+          }),
+        ),
+      ),
+    });
+
+    component.choose(component.plans()[0]);
+    fixture.detectChanges();
+    component.confirm();
+
+    expect(api.changePlan).not.toHaveBeenCalled();
+    expect(fixture.nativeElement.textContent).toContain(
+      "You're using 60 GB of storage and the new plan gives you 50 GB. Free up space or add storage before changing plans.",
+    );
+  });
+
+  it('si no se pudo medir el almacenamiento, pide reintentar', () => {
+    const { component, fixture } = create({
+      planChangePreview: vi.fn(() => of(preview({ blocked: true, blockedReason: 'AddOn.StorageUsageUnavailable' }))),
+    });
+
+    component.choose(component.plans()[0]);
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain("We couldn't check your storage. Please try again in a moment.");
+  });
+
   it('si el backend rechaza al confirmar por capacidad, lo dice con sus datos', () => {
     const { component, fixture } = create({
       changePlan: vi.fn(() =>

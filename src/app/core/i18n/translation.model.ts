@@ -621,6 +621,8 @@ export interface TranslationKeys {
   accPlanBlockedSeats: string;
   accPlanBlockedCapacity: string;
   accPlanBlockedCapacityGeneric: string;
+  accPlanBlockedStorage: string;
+  accPlanStorageUnavailable: string;
   accPlanConsequencesTitle: string;
   accPlanConsequenceLost: string;
   accPlanConsequenceLimit: string;

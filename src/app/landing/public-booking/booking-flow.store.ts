@@ -14,7 +14,7 @@ import {
   type PublicBookingConfirmation,
   type PublicBookingPage,
 } from '@core/public-booking/public-booking.models';
-import { isUsPhone } from '@core/phone/us-phone';
+import { isValidPhone } from '@core/phone/phone-validation.util';
 import { SlotBrowser } from './slot-browser';
 
 export type FlowStep = 'slot' | 'details' | 'verify' | 'confirmed';
@@ -293,7 +293,7 @@ export class BookingFlowStore implements OnDestroy {
     const phone = form.phone.trim();
     if (page?.phoneField === 'Required' && !phone) {
       errors.phone = 'required';
-    } else if (phone && page?.phoneField !== 'Hidden' && !isUsPhone(phone)) {
+    } else if (phone && page?.phoneField !== 'Hidden' && !isValidPhone(phone)) {
       errors.phone = 'phone';
     }
     const interest = form.interest.trim();

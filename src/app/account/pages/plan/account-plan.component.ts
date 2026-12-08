@@ -15,7 +15,7 @@ import { TranslationStore } from '@core/i18n/translation.store';
 import { moduleLabel } from '@core/plans/module-labels';
 import { PlanResponse } from '@core/plans/plans.models';
 import { PlansService } from '@core/plans/plans.service';
-import { byRank } from '@core/plans/plan-pricing';
+import { byRank, storageLabel } from '@core/plans/plan-pricing';
 import { StepUpDialogComponent } from '../../shared/step-up-dialog.component';
 import { ActionCooldown } from '@core/http/action-cooldown';
 import { formatClock } from '@core/http/throttling';
@@ -38,6 +38,8 @@ type Stage = 'browsing' | 'previewing' | 'confirming' | 'done';
 
 /** Lo que pasó con el pago al volver del proveedor. */
 type CheckoutOutcome = 'none' | 'paid' | 'cancelled';
+
+const STORAGE_KEY = 'storage.max_bytes';
 
 @Component({
   selector: 'app-account-plan',
@@ -714,10 +716,11 @@ export class AccountPlanComponent {
     return name?.trim() || this.t().accPlanConsequenceUnknown;
   }
 
-  private valueText(value: string | number | null | undefined): string {
+  private valueText(value: string | number | null | undefined, key = ''): string {
     if (value === null || value === undefined) return '';
     if (String(value).toLowerCase() === 'unlimited') return this.t().accPlanUnlimited;
     const number = Number(value);
+    if (key.endsWith('_bytes') && Number.isFinite(number)) return storageLabel(number);
     return Number.isFinite(number) ? new Intl.NumberFormat(this.i18n.lang()).format(number) : String(value);
   }
 
@@ -729,15 +732,15 @@ export class AccountPlanComponent {
       case 'feature_removed':
         return t.accPlanConsequenceLost.replace('{name}', name);
       case 'over_capacity':
-        return t.accPlanConsequenceOverCapacity
-          .replace('{used}', this.valueText(item.used))
+        return (item.key === STORAGE_KEY ? t.accPlanBlockedStorage : t.accPlanConsequenceOverCapacity)
+          .replace('{used}', this.valueText(item.used, item.key))
           .replace('{name}', name)
-          .replace('{limit}', this.valueText(item.to));
+          .replace('{limit}', this.valueText(item.to, item.key));
       default:
         return t.accPlanConsequenceLimit
           .replace('{name}', name)
-          .replace('{from}', this.valueText(item.from))
-          .replace('{to}', this.valueText(item.to));
+          .replace('{from}', this.valueText(item.from, item.key))
+          .replace('{to}', this.valueText(item.to, item.key));
     }
   }
 
@@ -754,6 +757,7 @@ export class AccountPlanComponent {
       const blocking = preview.consequences?.find(item => item.blocking);
       return blocking ? this.consequenceText(blocking) : this.t().accPlanBlockedCapacityGeneric;
     }
+    if (preview.blockedReason === 'AddOn.StorageUsageUnavailable') return this.t().accPlanStorageUnavailable;
     return preview.blockedReason === 'Subscription.DowngradeExceedsSeats' || !preview.blockedMessage
       ? this.t().accPlanBlockedSeats
       : preview.blockedMessage;
@@ -798,6 +802,8 @@ export class AccountPlanComponent {
         return t.accPlanBlockedSeats;
       case 'Subscription.DowngradeExceedsCapacity':
         return this.capacityMessage(err);
+      case 'AddOn.StorageUsageUnavailable':
+        return t.accPlanStorageUnavailable;
       case 'PlanChangeRequest.PaymentInProgress':
         return t.accPlanInProgress;
       default:
@@ -810,10 +816,10 @@ export class AccountPlanComponent {
     const params = err instanceof HttpErrorResponse ? (err.error as { params?: Record<string, unknown> } | null)?.params : null;
     const key = typeof params?.['key'] === 'string' ? params['key'] : null;
     if (!key || params?.['used'] == null || params?.['limit'] == null) return this.t().accPlanBlockedCapacityGeneric;
-    return this.t()
-      .accPlanBlockedCapacity.replace('{used}', this.valueText(params['used'] as string | number))
+    return (key === STORAGE_KEY ? this.t().accPlanBlockedStorage : this.t().accPlanBlockedCapacity)
+      .replace('{used}', this.valueText(params['used'] as string | number, key))
       .replace('{name}', this.keyName(key))
-      .replace('{limit}', this.valueText(params['limit'] as string | number));
+      .replace('{limit}', this.valueText(params['limit'] as string | number, key));
   }
 
   /** Un rechazo de regla (4xx con Error del dominio) se explica con el motivo del backend. */
