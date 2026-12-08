@@ -53,7 +53,16 @@ export const serverRoutes: ServerRoute[] = [
     renderMode: RenderMode.Prerender
   },
   {
-    // Solo el home se pre-renderiza (index.html). Con '**' en Prerender el build volcaba el home en
+    // Textos estáticos que leen las tiendas de apps.
+    path: 'support',
+    renderMode: RenderMode.Prerender
+  },
+  {
+    path: 'app-privacy',
+    renderMode: RenderMode.Prerender
+  },
+  {
+    // El home se pre-renderiza (index.html), pero no '**'. Con '**' en Prerender el build volcaba el home en
     // index.html y nginx lo servía para cualquier ruta: al entrar al Account desde el CRM se veía el
     // home antes de redirigir. Las rutas desconocidas van al shell vacío y muestran la 404 del cliente.
     path: '',

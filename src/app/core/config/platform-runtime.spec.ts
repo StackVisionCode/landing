@@ -7,6 +7,7 @@ import {
   loadPlatformRuntime,
   platformContact,
   platformRuntime,
+  platformSalesEmail,
   resetPlatformRuntimeForTests,
 } from './platform-runtime';
 
@@ -68,6 +69,14 @@ describe('platformRuntime', () => {
     applyPlatformSettings({ contactEmail: 'no-at', phone: 'call us', phoneDisplay: '(728) 215-0020', address: null });
 
     expect(platformContact()).toEqual({ email: null, phone: null, phoneDisplay: null, street: null, cityLine: null });
+  });
+
+  it('el correo de ventas sale de billingEmail; sin publicar no hay', () => {
+    expect(platformSalesEmail()).toBeNull();
+
+    applyPlatformSettings({ billingEmail: 'sales@taxoffix.io' });
+
+    expect(platformSalesEmail()).toBe('sales@taxoffix.io');
   });
 
   it('lee /platform/settings/public de la API', async () => {
