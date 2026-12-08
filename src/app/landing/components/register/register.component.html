@@ -319,26 +319,14 @@
 
                 <div>
                   <label class="mb-1 block text-xs font-medium text-twilight">{{ t().authPhoneLabel }}</label>
-                  <div class="relative">
-                    <span
-                      class="pointer-events-none absolute left-3 top-1/2 flex -translate-y-1/2 items-center gap-1.5 text-sm font-semibold text-muted"
-                      aria-hidden="true"
-                    >
-                      <ion-icon name="call-outline" class="text-base"></ion-icon>+1
-                    </span>
-                    <input
-                      type="tel"
-                      name="phone"
-                      autocomplete="tel-national"
-                      inputmode="numeric"
-                      placeholder="(305) 555-0199"
-                      [attr.maxlength]="phoneMaxLength"
-                      [value]="phoneDisplay(phone())"
-                      (input)="typePhone($any($event.target))"
-                      [disabled]="isSubmittingDetails()"
-                      class="w-full rounded-xl border border-line bg-white py-2.5 pl-14 pr-3 text-sm focus:border-star focus:outline-none focus:ring-2 focus:ring-star/25 disabled:opacity-50"
-                    />
-                  </div>
+                  <app-phone-input
+                    name="phone"
+                    [value]="phone()"
+                    (valueChange)="phone.set($event)"
+                    [disabled]="isSubmittingDetails()"
+                    [ariaLabel]="t().authPhoneLabel"
+                    inputClass="w-full rounded-xl border border-line bg-white px-3 py-2.5 text-sm focus:border-star focus:outline-none focus:ring-2 focus:ring-star/25 disabled:opacity-50"
+                  />
                 </div>
 
                 <div>
