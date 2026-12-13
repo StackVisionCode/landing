@@ -133,13 +133,12 @@ export class OnboardingService {
     promoCode?: string,
     giftCode?: string
   ): Observable<PricingPreview> {
-    const params: Record<string, string> = { planId, billingCycle };
-    if (promoCode) params['promoCode'] = promoCode;
-    if (giftCode) params['giftCode'] = giftCode;
-    return this.http.get<PricingPreview>(`${this.base}/onboarding/pricing-preview`, {
-      ...this.credentialOptions,
-      params,
-    });
+    // D-63: los códigos van en el cuerpo, no en la URL (no quedan en logs ni en el historial).
+    return this.http.post<PricingPreview>(
+      `${this.base}/onboarding/pricing-preview`,
+      { planId, billingCycle, promoCode, giftCode },
+      this.credentialOptions,
+    );
   }
 
   checkSubdomain(request: CheckSubdomainRequest): Observable<CheckSubdomainResponse> {
@@ -154,8 +153,9 @@ export class OnboardingService {
     return this.http.post<CompleteRegistrationResponse>(`${this.base}/onboarding/register/complete`, request);
   }
 
+  /** SP-28: el token va en el cuerpo; en la URL quedaría en logs y en el Referer. */
   getStatus(token: string): Observable<OnboardingStatusResponse> {
-    return this.http.get<OnboardingStatusResponse>(`${this.base}/onboarding/status`, { params: { token } });
+    return this.http.post<OnboardingStatusResponse>(`${this.base}/onboarding/status`, { token });
   }
 
   /** Versión vigente de un documento legal. `kind` por defecto TermsOfService (el flujo de onboarding);

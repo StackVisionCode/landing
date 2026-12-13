@@ -43,6 +43,9 @@
           <a routerLink="/" fragment="faq" class="hover:text-star">{{ t().nav.faq }}</a>
           <a routerLink="/privacy" class="hover:text-star">{{ t().footer.privacy }}</a>
           <a routerLink="/terms" class="hover:text-star">{{ t().footer.terms }}</a>
+          @if (hasDmcaAgent) {
+            <a routerLink="/dmca" class="hover:text-star">{{ t().footer.dmca }}</a>
+          }
         </nav>
       </div>
       <div class="mt-7 flex flex-col-reverse items-center gap-3 border-t border-line pt-5 text-[13px] text-muted lg:flex-row lg:justify-between">

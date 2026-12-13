@@ -4,6 +4,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { AccountSessionStore } from '@core/auth/account-session.store';
 import { CentralLoginService } from '@core/auth/central-login.service';
+import { BotChallengeService } from '@core/auth/bot-challenge.service';
 import { DiscoverOutcome } from '@core/auth/central-login.models';
 import { AccountSignInComponent } from './account-sign-in.component';
 
@@ -35,6 +36,7 @@ describe('AccountSignInComponent', () => {
       providers: [
         { provide: CentralLoginService, useValue: central },
         { provide: AccountSessionStore, useValue: session },
+        { provide: BotChallengeService, useValue: { config: () => of({ enabled: true, siteKey: 'site-key', action: 'auth' }) } },
         { provide: Router, useValue: { navigateByUrl } },
         {
           provide: ActivatedRoute,
@@ -51,6 +53,25 @@ describe('AccountSignInComponent', () => {
   }
 
   afterEach(() => TestBed.resetTestingModule());
+
+  // SP-27 (D-97): tras 3 fallos el backend pide el reto; el siguiente intento lleva el token.
+  it('ante Auth.CaptchaRequired muestra el reto y reintenta con el token', () => {
+    const discover = vi
+      .fn()
+      .mockReturnValueOnce(
+        throwError(() => new HttpErrorResponse({ status: 400, error: { code: 'Auth.CaptchaRequired' } })),
+      )
+      .mockReturnValue(of({ kind: 'ticket', ticket: 'tk-1' } as DiscoverOutcome));
+    const { component } = create({ discover });
+
+    component.submitCredentials();
+    expect(component.challengeRequired()).toBe(true);
+    expect(component.error()).toBe(component.t().accSignInBotCheck);
+
+    component.turnstileToken.set('token-1');
+    component.submitCredentials();
+    expect(discover).toHaveBeenLastCalledWith('ada@acme.test', 'secret', 'token-1');
+  });
 
   it('con una sola oficina y sin segundo paso entra directo', () => {
     const { component, session, navigateByUrl } = create();

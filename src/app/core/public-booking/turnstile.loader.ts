@@ -91,6 +91,7 @@ export class TurnstileWidget {
     siteKey: string,
     timeoutMs?: number,
     language?: string,
+    action: string = TURNSTILE_ACTION,
   ): Promise<void> {
     this.failed = false;
     try {
@@ -99,12 +100,15 @@ export class TurnstileWidget {
       this.failed = true;
       throw error;
     }
+    const compact = container.clientWidth > 0 && container.clientWidth < 300;
+    // El formato compacto mide 150 px: el marco lo abraza y queda centrado.
+    if (compact) container.parentElement?.classList.add('w-fit', 'mx-auto');
     this.widgetId = this.api.render(container, {
       sitekey: siteKey,
-      action: TURNSTILE_ACTION,
+      action,
       appearance: 'always',
       // Ocupa el ancho del formulario; con menos de 300 px libres (mínimo de Cloudflare) va compacto.
-      size: container.clientWidth > 0 && container.clientWidth < 300 ? 'compact' : 'flexible',
+      size: compact ? 'compact' : 'flexible',
       theme: 'light',
       ...(language ? { language } : {}),
       callback: (token) => this.settle(token),

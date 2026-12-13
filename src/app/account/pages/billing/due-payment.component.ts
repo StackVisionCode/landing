@@ -46,12 +46,12 @@ export class DuePaymentComponent implements OnInit {
   readonly payLabel = computed(() => this.t().accDuePay.replace('{amount}', this.money(this.totalCents())));
   /** El total adeudado, para el botón final del picker ("Pay $X"). */
   readonly totalLabel = computed(() => this.money(this.totalCents()));
-  readonly removeLabel = computed(() =>
-    (this.confirmingRemove() ? this.t().accDueRemoveConfirm : this.t().accDueRemove).replace(
-      '{count}',
-      String(this.uncheckedSeats().length),
-    ),
-  );
+  readonly removeLabel = computed(() => {
+    const t = this.t();
+    const count = this.uncheckedSeats().length;
+    const confirm = count === 1 ? t.accDueRemoveConfirmOne : t.accDueRemoveConfirm;
+    return (this.confirmingRemove() ? confirm : t.accDueRemove).replace('{count}', String(count));
+  });
 
   ngOnInit(): void {
     this.load();
@@ -155,7 +155,8 @@ export class DuePaymentComponent implements OnInit {
     this.api.removeUnusedSeats(seats.map(seat => seat.id)).subscribe({
       next: result => {
         this.removing.set(false);
-        this.notice.set(this.t().accDueRemoved.replace('{count}', String(result.removed)));
+        const text = result.removed === 1 ? this.t().accDueRemovedOne : this.t().accDueRemoved;
+        this.notice.set(text.replace('{count}', String(result.removed)));
         this.load();
       },
       error: (err: unknown) => {

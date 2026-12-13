@@ -146,8 +146,8 @@ export class AccountOverviewComponent {
     }
     const used = this.limits()?.activeUsers;
     return used === undefined
-      ? this.t().accOvSeatsTotal.replace('{total}', String(seats.total))
-      : this.t().accOvSeatsUsed.replace('{used}', String(used)).replace('{total}', String(seats.total));
+      ? (seats.total === 1 ? this.t().accOvSeatsTotalOne : this.t().accOvSeatsTotal).replace('{total}', String(seats.total))
+      : (seats.total === 1 ? this.t().accOvSeatsUsedOne : this.t().accOvSeatsUsed).replace('{used}', String(used)).replace('{total}', String(seats.total));
   });
 
   /** Versión corta para la franja de métricas: "7 / 10", o solo el total sin el dato de Auth. */

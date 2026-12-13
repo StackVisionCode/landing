@@ -68,7 +68,7 @@ export class AccountAcceptTermsComponent {
   readonly formError = signal<string | null>(null);
 
   // Link al documento legal publicado en el sitio marketing; mismo patrón que el onboarding del landing.
-  readonly termsUrl = `${SITE_CONFIG.websiteUrl}/legal/terms`;
+  readonly termsUrl = `${SITE_CONFIG.websiteUrl}/terms`;
 
   readonly canAccept = computed(() => this.agreed() && !this.submitting());
 

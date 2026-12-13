@@ -51,7 +51,7 @@ describe('RegisterCompleteComponent', () => {
   });
 
   it('sends the browser time zone as an optional hint when completing the registration', () => {
-    const completeRegistration = vi.fn(() => of({ status: 'Provisioning', statusUrl: '/onboarding/status?token=tok' }));
+    const completeRegistration = vi.fn(() => of({ status: 'Provisioning', statusUrl: '/onboarding/status' }));
     const getStatus = vi.fn(() => of({ status: 'Provisioning', failureReason: null, redirectUrl: null }));
     vi.spyOn(Intl, 'DateTimeFormat').mockReturnValue({
       resolvedOptions: () => ({ timeZone: 'America/Chicago' }),
@@ -71,7 +71,7 @@ describe('RegisterCompleteComponent', () => {
   });
 
   it('asks for at least 15 characters, like the backend for an account without two-step verification', () => {
-    const completeRegistration = vi.fn(() => of({ status: 'Provisioning', statusUrl: '/onboarding/status?token=tok' }));
+    const completeRegistration = vi.fn(() => of({ status: 'Provisioning', statusUrl: '/onboarding/status' }));
     const component = create({ completeRegistration });
 
     component.officeName.set('Acme Tax');

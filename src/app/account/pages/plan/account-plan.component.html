@@ -53,7 +53,7 @@
         <p class="mt-1 text-[13px] text-twilight">{{ t().accBillingPrefAutomatic }}</p>
         @if (hasSavedCard()) {
           <p class="mt-1 text-xs text-muted">{{ savedCardLabel() }}</p>
-        } @else {
+        } @else if (canUpdateCard()) {
           <p class="mt-1 text-xs text-muted">{{ t().accBillingPrefNoCard }}</p>
         }
         @if (nextChargeLabel(); as label) {

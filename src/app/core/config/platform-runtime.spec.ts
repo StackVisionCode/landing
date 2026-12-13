@@ -6,6 +6,7 @@ import {
   domainFromHost,
   loadPlatformRuntime,
   platformContact,
+  platformDmcaAgent,
   platformRuntime,
   resetPlatformRuntimeForTests,
 } from './platform-runtime';
@@ -88,5 +89,23 @@ describe('platformRuntime', () => {
     await loadPlatformRuntime('https://api.taxoffix.io');
 
     expect(platformRuntime().brandName).toBe(PLATFORM_FALLBACK.brandName);
+  });
+
+  it('PC-10: el agente DMCA solo se publica con nombre, dirección y correo válidos', () => {
+    applyPlatformSettings({
+      dmcaAgent: { name: ' Jane Doe ', address: '100 Main St, Tampa, FL 33602', email: 'dmca@taxoffix.io', phone: '' },
+    });
+    expect(platformDmcaAgent()).toEqual({
+      name: 'Jane Doe',
+      address: '100 Main St, Tampa, FL 33602',
+      email: 'dmca@taxoffix.io',
+      phone: null,
+    });
+
+    applyPlatformSettings({ dmcaAgent: { name: 'Jane Doe', address: '', email: 'dmca@taxoffix.io' } });
+    expect(platformDmcaAgent()).toBeNull();
+
+    resetPlatformRuntimeForTests();
+    expect(platformDmcaAgent()).toBeNull();
   });
 });

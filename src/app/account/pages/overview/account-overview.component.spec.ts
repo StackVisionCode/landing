@@ -162,6 +162,13 @@ describe('AccountOverviewComponent', () => {
     expect(page.textContent).toContain('5 included in your plan · 5 purchased');
   });
 
+  it('con un solo asiento lo dice en singular', () => {
+    const one = subscription({ seats: { includedInPlan: 1, purchased: 0, total: 1 } });
+    expect(create(one, throwError(() => new Error('forbidden'))).component.seatsLabel()).toBe('1 seat');
+    TestBed.resetTestingModule();
+    expect(create(one, of({ ...limits, activeUsers: 1 })).component.seatsLabel()).toBe('1 of 1 seat used');
+  });
+
   // Los asientos usados son de Auth: si no responde, la pantalla sigue mostrando el resto.
   it('sin el dato de Auth muestra el total sin el "usados"', () => {
     const { component } = create(

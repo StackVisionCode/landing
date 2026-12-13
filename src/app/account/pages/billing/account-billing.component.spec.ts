@@ -202,6 +202,14 @@ describe('AccountBillingComponent', () => {
     expect(component.statusOf(component.rows()[0])).toBe('Partially refunded');
   });
 
+  it('una recarga del wallet se lee en palabras', () => {
+    const { component } = create({
+      payments: vi.fn(() => of({ items: [row({ type: 'WalletTopUp' })], totalCount: 1 })),
+    });
+
+    expect(component.descriptionOf(component.rows()[0])).toBe('Wallet top-up');
+  });
+
   // Un tipo de pago que el backend gane después no debe romper la pantalla.
   it('un tipo desconocido se muestra tal cual en vez de romper', () => {
     const { component } = create({

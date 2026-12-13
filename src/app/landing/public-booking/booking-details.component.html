@@ -298,7 +298,9 @@
   }
 
   <!-- Checkbox de Cloudflare: alto reservado para que el botón no salte al aparecer. -->
-  <div #bot class="min-h-[65px] w-full" data-testid="bot-check"></div>
+  <div class="overflow-hidden rounded-xl border border-transparent leading-[0] has-[input]:border-line">
+    <div #bot class="-m-px min-h-[65px]" data-testid="bot-check"></div>
+  </div>
 
   <div class="flex flex-col gap-3">
     <button

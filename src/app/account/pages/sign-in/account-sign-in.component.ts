@@ -6,7 +6,9 @@ import {
   computed,
   inject,
   signal,
+  viewChild,
 } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { SITE_CONFIG, PLATFORM_BRAND } from '@core/config/site-config';
@@ -18,6 +20,13 @@ import { safeAccountReturnUrl } from '@core/auth/account-return-url';
 import { AccountSessionStore, AccountSignInOutcome } from '@core/auth/account-session.store';
 import { CentralLoginService } from '@core/auth/central-login.service';
 import { DiscoverOffice } from '@core/auth/central-login.models';
+import {
+  BOT_CHALLENGE_REQUIRED,
+  BOT_CHALLENGE_UNAVAILABLE,
+  BotChallengeService,
+  type BotChallengeConfig,
+} from '@core/auth/bot-challenge.service';
+import { BotCheckComponent } from '@shared/ui/bot-check/bot-check.component';
 
 type Step = 'credentials' | 'office' | 'takeover';
 
@@ -29,7 +38,7 @@ type Step = 'credentials' | 'office' | 'takeover';
  */
 @Component({
   selector: 'app-account-sign-in',
-  imports: [FormsModule, RouterLink],
+  imports: [FormsModule, RouterLink, BotCheckComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './account-sign-in.component.html',
   styleUrl: './account-sign-in.component.css',
@@ -42,6 +51,9 @@ export class AccountSignInComponent implements OnDestroy {
   private readonly central = inject(CentralLoginService);
   private readonly session = inject(AccountSessionStore);
   private readonly router = inject(Router);
+  private readonly botChallenge = inject(BotChallengeService);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly botCheckWidget = viewChild(BotCheckComponent);
   /** A dónde iba cuando el guard lo mandó acá; si no venía de ningún lado, al resumen. */
   private readonly returnUrl = safeAccountReturnUrl(inject(ActivatedRoute).snapshot.queryParamMap.get('returnUrl'));
 
@@ -65,6 +77,11 @@ export class AccountSignInComponent implements OnDestroy {
   readonly mfaCode = signal('');
   /** "No volver a pedirme el código en este navegador". Solo aplica si el código es del autenticador. */
   readonly rememberDevice = signal(false);
+
+  /** SP-27 (D-97): tras 3 fallos Auth pide el reto; el siguiente intento lleva el token. */
+  readonly challengeRequired = signal(false);
+  readonly botCheck = signal<BotChallengeConfig | null>(null);
+  readonly turnstileToken = signal<string | null>(null);
 
   readonly offices = signal<DiscoverOffice[]>([]);
   readonly chosenTenantId = signal<string | null>(null);
@@ -101,7 +118,13 @@ export class AccountSignInComponent implements OnDestroy {
     if (!this.canSubmitCredentials()) return;
     this.begin();
 
-    this.central.discover(this.email().trim(), this.password()).subscribe({
+    const token = this.turnstileToken();
+    if (token) {
+      // El token sirve una vez: el widget pide otro para el próximo intento.
+      this.turnstileToken.set(null);
+      this.botCheckWidget()?.reset();
+    }
+    this.central.discover(this.email().trim(), this.password(), token ?? undefined).subscribe({
       next: outcome => {
         if (outcome.kind === 'ticket') {
           this.redeem(outcome.ticket);
@@ -196,6 +219,14 @@ export class AccountSignInComponent implements OnDestroy {
     this.step.set('takeover');
   }
 
+  private showChallenge(): void {
+    this.challengeRequired.set(true);
+    this.botChallenge
+      .config()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe(config => this.botCheck.set(config));
+  }
+
   private begin(): void {
     this.busy.set(true);
     this.error.set(null);
@@ -215,6 +246,11 @@ export class AccountSignInComponent implements OnDestroy {
     }
     const t = this.t();
     switch (apiErrorCode(err)) {
+      case BOT_CHALLENGE_REQUIRED:
+        this.showChallenge();
+        return t.accSignInBotCheck;
+      case BOT_CHALLENGE_UNAVAILABLE:
+        return t.accSignInBotCheckUnavailable;
       case 'Auth.AccountAdminOnly':
         return t.accSignInAdminOnly;
       case 'Auth.AccountMfaSetupRequired':

@@ -334,7 +334,8 @@ const es = {
   addons: {
     badge: 'Complementos',
     title: 'Agrega solo lo que necesitas',
-    subtitle: 'Amplía tu plan con complementos. Se suman a tu suscripción y puedes cancelarlos al final del período.',
+    subtitle:
+      'Amplía tu plan con complementos. Se suman a tu suscripción. Puedes cancelarlos cuando quieras: siguen activos hasta el final del período que ya pagaste, sin reembolso parcial.',
     groupModule: 'Módulos',
     groupFeature: 'Funciones',
     groupQuota: 'Más capacidad',
@@ -611,7 +612,48 @@ const es = {
     contact: 'Contacto',
     privacy: 'Privacidad',
     terms: 'Términos',
+    dmca: 'Derechos de autor (DMCA)',
     rights: 'Todos los derechos reservados.',
+  },
+
+  // PC-10 (D-77): página DMCA; los datos del agente salen de la consola.
+  dmcaPage: {
+    title: 'Derechos de autor (DMCA)',
+    intro:
+      'Respondemos a los avisos de infracción de derechos de autor según la Digital Millennium Copyright Act (17 U.S.C. §512). Los archivos que se suben a la plataforma pertenecen a las oficinas que la usan y a sus clientes.',
+    agentTitle: 'Agente designado',
+    agentIntro: 'Envíe los avisos y las contranotificaciones a nuestro agente designado:',
+    phoneLabel: 'Teléfono',
+    noticeTitle: 'Cómo enviar un aviso',
+    noticeIntro: 'El aviso debe ser por escrito e incluir:',
+    noticeItems: [
+      'su firma física o electrónica, o la de la persona autorizada a actuar por el titular;',
+      'la obra protegida que considera infringida;',
+      'el material que considera infractor y datos suficientes para ubicarlo (por ejemplo, el enlace o el nombre del archivo);',
+      'su nombre, dirección, teléfono y correo;',
+      'una declaración de que cree de buena fe que el uso no está autorizado por el titular, su agente o la ley;',
+      'una declaración de que la información es exacta y, bajo pena de perjurio, de que está autorizado a actuar por el titular.',
+    ],
+    noticeAfter:
+      'Al recibir un aviso válido podemos retirar o bloquear el acceso al material con rapidez y avisar a la oficina que lo subió, con una copia del aviso.',
+    counterTitle: 'Contranotificación',
+    counterIntro: 'Si cree que el material se retiró por error o por una identificación equivocada, puede enviar una contranotificación con:',
+    counterItems: [
+      'su firma física o electrónica;',
+      'el material retirado y dónde estaba antes de retirarse;',
+      'una declaración, bajo pena de perjurio, de que cree de buena fe que se retiró por error o por una identificación equivocada;',
+      'su nombre, dirección y teléfono, y una declaración de que acepta la jurisdicción del tribunal federal de distrito de su dirección (o, fuera de EE. UU., de cualquier distrito donde se nos pueda encontrar) y de que aceptará la notificación de quien envió el aviso.',
+    ],
+    counterAfter:
+      'Enviaremos una copia a quien envió el aviso y podremos restablecer el material entre 10 y 14 días hábiles después, salvo que nos informe que presentó una demanda.',
+    repeatTitle: 'Infractores reincidentes',
+    repeatText:
+      'En los casos que corresponda, suspendemos o cerramos las cuentas de quienes infringen derechos de autor de forma reiterada.',
+    misrepresentation:
+      'Quien afirme a sabiendas algo falso en un aviso o una contranotificación puede responder por los daños (17 U.S.C. §512(f)).',
+    unavailableTitle: 'Página no disponible',
+    unavailableText: 'Esta página todavía no está publicada. Para un aviso de derechos de autor, use el contacto de los Términos.',
+    backHome: 'Volver al inicio',
   },
 };
 
@@ -942,7 +984,8 @@ const en: LandingCopy = {
   addons: {
     badge: 'Add-ons',
     title: 'Add only what you need',
-    subtitle: 'Extend your plan with add-ons. They join your subscription and you can cancel them at the end of the period.',
+    subtitle:
+      'Extend your plan with add-ons. They join your subscription. You can cancel them anytime: they stay active until the end of the period you already paid for, with no partial refund.',
     groupModule: 'Modules',
     groupFeature: 'Features',
     groupQuota: 'More capacity',
@@ -1216,7 +1259,47 @@ const en: LandingCopy = {
     contact: 'Contact',
     privacy: 'Privacy',
     terms: 'Terms',
+    dmca: 'Copyright (DMCA)',
     rights: 'All rights reserved.',
+  },
+
+  dmcaPage: {
+    title: 'Copyright (DMCA)',
+    intro:
+      'We respond to notices of copyright infringement under the Digital Millennium Copyright Act (17 U.S.C. §512). Files uploaded to the platform belong to the offices that use it and to their clients.',
+    agentTitle: 'Designated agent',
+    agentIntro: 'Send notices and counter-notices to our designated agent:',
+    phoneLabel: 'Phone',
+    noticeTitle: 'How to send a notice',
+    noticeIntro: 'Your notice must be in writing and include:',
+    noticeItems: [
+      'your physical or electronic signature, or that of the person authorized to act for the owner;',
+      'the copyrighted work you claim is infringed;',
+      'the material you claim is infringing and enough information to locate it (for example, the link or the file name);',
+      'your name, address, phone number and email;',
+      'a statement that you believe in good faith that the use is not authorized by the owner, its agent or the law;',
+      'a statement that the information is accurate and, under penalty of perjury, that you are authorized to act for the owner.',
+    ],
+    noticeAfter:
+      'When we receive a valid notice, we may promptly remove or block access to the material and tell the office that uploaded it, with a copy of the notice.',
+    counterTitle: 'Counter-notice',
+    counterIntro:
+      'If you believe the material was removed by mistake or misidentification, you may send a counter-notice with:',
+    counterItems: [
+      'your physical or electronic signature;',
+      'the material that was removed and where it was before it was removed;',
+      'a statement, under penalty of perjury, that you believe in good faith it was removed by mistake or misidentification;',
+      'your name, address and phone number, and a statement that you consent to the jurisdiction of the federal district court for your address (or, outside the United States, any district where we may be found) and that you will accept service of process from the person who sent the notice.',
+    ],
+    counterAfter:
+      'We will send a copy to the person who sent the notice and may restore the material 10 to 14 business days later, unless they tell us they have filed a lawsuit.',
+    repeatTitle: 'Repeat infringers',
+    repeatText: 'In appropriate cases, we suspend or close the accounts of people who repeatedly infringe copyrights.',
+    misrepresentation:
+      'Anyone who knowingly misrepresents facts in a notice or counter-notice may be liable for damages (17 U.S.C. §512(f)).',
+    unavailableTitle: 'Page not available',
+    unavailableText: 'This page has not been published yet. For a copyright notice, use the contact in our Terms.',
+    backHome: 'Back to home',
   },
 };
 

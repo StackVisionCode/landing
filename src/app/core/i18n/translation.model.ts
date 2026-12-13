@@ -168,6 +168,8 @@ export interface TranslationKeys {
   regOtpExpires: string;
   regOtpExpired: string;
   regOtpErrorLength: string;
+  regBotCheckRequired: string;
+  regBotCheckUnavailable: string;
   regOtpMismatch: string;
   regOtpLocked: string;
   regResendLimitExceeded: string;
@@ -183,6 +185,7 @@ export interface TranslationKeys {
   regProcessingStartedAgo: string;
   regPaymentMethodLabel: string;
   regPaymentMethodUnavailable: string;
+  regTermsUnavailable: string;
   regNoPaymentTitle: string;
   regNoPaymentBody: string;
   regErrorGeneric: string;
@@ -222,6 +225,7 @@ export interface TranslationKeys {
   regReferralCodeInactive: string;
   regGiftCodeHint: string;
   regCodeApply: string;
+  regCodesLocked: string;
   regCodeInvalid: string;
   regCodeBenefitOnce: string;
   regCodeBenefitMonths: string;
@@ -254,6 +258,8 @@ export interface TranslationKeys {
   // Registro — preferencia de facturación
   signupBillingPrefTitle: string;
   signupBillingPrefAutomatic: string;
+  signupBillingPrefEveryMonth: string;
+  signupBillingPrefEveryYear: string;
   signupBillingPrefManual: string;
   signupBillingPrefRequired: string;
 
@@ -387,6 +393,8 @@ export interface TranslationKeys {
   accSignInTooMany: string;
   accSignInBusy: string;
   accSignInBadCredentials: string;
+  accSignInBotCheck: string;
+  accSignInBotCheckUnavailable: string;
   accSignInBadCode: string;
   accSignInExpired: string;
   accSignInAdminOnly: string;
@@ -437,7 +445,9 @@ export interface TranslationKeys {
   accOvOpenSeatCheckout: string;
   accOvFinishPayment: string;
   accOvSeatsUsed: string;
+  accOvSeatsUsedOne: string;
   accOvSeatsTotal: string;
+  accOvSeatsTotalOne: string;
   accOvSeatsBreakdown: string;
   accOvPendingUpgrade: string;
   accOvPendingUpgradeFailed: string;
@@ -608,6 +618,7 @@ export interface TranslationKeys {
   accPlanMonthly: string;
   accPlanYearly: string;
   accPlanSeats: string;
+  accPlanSeatsOne: string;
   /** Línea de los planes con Campaigns: canales gratuitos, sin cifras. */
   plansFreeChannels: string;
   accPlanChoose: string;
@@ -618,6 +629,7 @@ export interface TranslationKeys {
   accPlanUpgradeTotal: string;
   accPlanDowngradeFrom: string;
   accPlanSeatsAfter: string;
+  accPlanSeatsAfterOne: string;
   accPlanBlockedSeats: string;
   accPlanBlockedCapacity: string;
   accPlanBlockedCapacityGeneric: string;
@@ -721,7 +733,9 @@ export interface TranslationKeys {
   accDuePaying: string;
   accDueRemove: string;
   accDueRemoveConfirm: string;
+  accDueRemoveConfirmOne: string;
   accDueRemoved: string;
+  accDueRemovedOne: string;
   accDueCheckoutOpen: string;
   accDueError: string;
   accBillingTypeOnboardingInitial: string;
@@ -735,6 +749,7 @@ export interface TranslationKeys {
   accBillingTypePlanChangeCheckout: string;
   accBillingTypeRefund: string;
   accBillingTypeChargeBack: string;
+  accBillingTypeWalletTopUp: string;
   accBillingStatusSucceeded: string;
   accBillingStatusPending: string;
   accBillingStatusProcessing: string;
