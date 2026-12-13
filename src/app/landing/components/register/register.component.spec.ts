@@ -3,6 +3,7 @@ import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
 import { OnboardingService } from '@core/onboarding/onboarding.service';
+import { BotChallengeService } from '@core/auth/bot-challenge.service';
 import { PlansService } from '@core/plans/plans.service';
 import type { PlanResponse } from '@core/plans/plans.models';
 import type { StartCheckoutRequest } from '@core/onboarding/onboarding.models';
@@ -43,13 +44,25 @@ describe('RegisterComponent', () => {
   const originalLocation = window.location;
   let page: HTMLElement;
 
-  function create(params: Record<string, string>, onboarding: Record<string, unknown> = {}, plans: PlanResponse[] = [PLAN]) {
+  function create(
+    params: Record<string, string>,
+    onboarding: Record<string, unknown> = {},
+    plans: PlanResponse[] = [PLAN],
+    botEnabled = false,
+  ) {
     TestBed.configureTestingModule({
       imports: [RegisterComponent],
       providers: [
         provideRouter([{ path: 'register', children: [] }]),
         { provide: OnboardingService, useValue: onboarding },
         { provide: PlansService, useValue: { getPlans: () => of(plans) } },
+        {
+          provide: BotChallengeService,
+          useValue: {
+            config: () =>
+              of({ enabled: botEnabled, siteKey: botEnabled ? 'site-key' : null, action: botEnabled ? 'auth' : null }),
+          },
+        },
         { provide: ActivatedRoute, useValue: { snapshot: { queryParamMap: { get: (key: string) => params[key] ?? null } } } },
       ],
     });
@@ -70,6 +83,7 @@ describe('RegisterComponent', () => {
     component.firstName.set('Ada');
     component.lastName.set('Lovelace');
     component.billingPreferenceMode.set('Manual');
+    component.termsAccepted?.set(true);
   }
 
   function onboardingMock(overrides: Record<string, unknown> = {}) {
@@ -84,6 +98,7 @@ describe('RegisterComponent', () => {
       ),
       cancelOnboarding: vi.fn(() => of(void 0)),
       validateReferralCode: vi.fn(() => of({ isActive: true })),
+      getCurrentTerms: vi.fn(() => of({ termsVersionId: 'terms-1', kind: 'TermsOfService', version: '2026-12-08' })),
       ...overrides,
     };
   }
@@ -405,6 +420,18 @@ describe('RegisterComponent', () => {
     expect((component as unknown as { pricingPreview(): unknown }).pricingPreview()).toEqual(preview);
   });
 
+  // D-63 (PW-21): tras 10 códigos que no sirven la sesión espera 15 minutos.
+  it('tells the buyer to wait when too many codes did not work', () => {
+    const previewPricing = vi
+      .fn()
+      .mockReturnValue(throwError(() => new HttpErrorResponse({ status: 429, error: { code: 'Onboarding.CodeAttemptsLocked' } })));
+    const component = create({ plan: 'plan-1', gift: 'NOPE' }, onboardingMock({ previewPricing }));
+
+    (component as unknown as { previewCodes(): void }).previewCodes();
+
+    expect((component as unknown as { codesLocked(): boolean }).codesLocked()).toBe(true);
+  });
+
   it('does not ask for a quote when there are no codes', () => {
     const previewPricing = vi.fn();
     const component = create({ plan: 'plan-1' }, onboardingMock({ previewPricing }));
@@ -412,6 +439,21 @@ describe('RegisterComponent', () => {
     (component as unknown as { previewCodes(): void }).previewCodes();
 
     expect(previewPricing).not.toHaveBeenCalled();
+  });
+
+  // SP-27 (D-97): el alta pide siempre el reto cuando está encendido.
+  it('does not send the code without the security check and then sends its token', () => {
+    const onboarding = onboardingMock();
+    const component = create({ plan: 'plan-1' }, onboarding, [PLAN], true);
+    component.email.set('owner@example.com');
+
+    component.submitEmail();
+    expect(onboarding.createEmailChallenge).not.toHaveBeenCalled();
+    expect(component.emailError()).toBe(component.t().regBotCheckRequired);
+
+    component.turnstileToken.set('token-1');
+    component.submitEmail();
+    expect(onboarding.createEmailChallenge).toHaveBeenCalledWith({ email: 'owner@example.com', turnstileToken: 'token-1' });
   });
 
   it('ignores a malformed gift code in the link', () => {
@@ -484,6 +526,64 @@ describe('RegisterComponent', () => {
     component.submitDetails();
 
     expect(onboarding.createOnboarding).toHaveBeenCalledWith(expect.objectContaining({ language: 'es' }));
+  });
+
+  // D-65 (PW-23): el texto exacto de la casilla de cobro automático viaja con el alta.
+  it('sends the exact autopay text the buyer accepted, and none for manual payment', () => {
+    const onboarding = onboardingMock();
+    const component = create({ plan: 'plan-1' }, onboarding);
+    reachDetails(component);
+    component.billingPreferenceMode.set('Automatic');
+
+    component.submitDetails();
+
+    expect(onboarding.createOnboarding).toHaveBeenCalledWith(
+      expect.objectContaining({ autoRenew: true, autoRenewConsentText: component.automaticConsentText() }),
+    );
+    expect(component.automaticConsentText().length).toBeGreaterThan(0);
+  });
+
+  it('writes the billing cycle as a noun: every month / every year, in both languages', () => {
+    const component = create({ plan: 'plan-1' }, onboardingMock());
+    const textFor = (lang: 'en' | 'es', cycle: 'Monthly' | 'Yearly') => {
+      component.translation.setLang(lang);
+      component.cycle.set(cycle);
+      return component.automaticConsentText();
+    };
+
+    expect(textFor('en', 'Monthly')).toContain('every month until I cancel');
+    expect(textFor('en', 'Yearly')).toContain('every year until I cancel');
+    expect(textFor('es', 'Monthly')).toContain('cada mes hasta cancelar');
+    expect(textFor('es', 'Yearly')).toContain('cada año hasta cancelar');
+    component.translation.setLang('es');
+  });
+
+  // PW-24 (D-20): los Términos se aceptan en este paso, antes de pagar.
+  it('does not go to payment until the buyer accepts the Terms of Service', () => {
+    const onboarding = onboardingMock();
+    const component = create({ plan: 'plan-1' }, onboarding);
+    reachDetails(component);
+    component.termsAccepted.set(false);
+    component.__render();
+
+    expect(page.querySelector('[data-role="register-terms"]')?.textContent).toContain(component.t().compTermsLinkLabel);
+    component.submitDetails();
+
+    expect(onboarding.createOnboarding).not.toHaveBeenCalled();
+    expect(component.detailsError()).toBe(component.t().compErrorTermsRequired);
+  });
+
+  it('sends the accepted Terms version with the signup, before the checkout', () => {
+    const onboarding = onboardingMock();
+    const component = create({ plan: 'plan-1' }, onboarding);
+    reachDetails(component);
+
+    component.submitDetails();
+
+    expect(onboarding.getCurrentTerms).toHaveBeenCalledWith('en-US');
+    expect(onboarding.createOnboarding).toHaveBeenCalledWith(
+      expect.objectContaining({ termsAccepted: true, termsVersionId: 'terms-1' }),
+    );
   });
 
   it('the phone starts at +1, drops letters and is sent as E.164', () => {

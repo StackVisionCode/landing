@@ -133,6 +133,12 @@
                   </div>
                 </div>
 
+                @if (botCheck(); as bot) {
+                  @if (bot.enabled && bot.siteKey && bot.action) {
+                    <app-bot-check [siteKey]="bot.siteKey" [action]="bot.action" [lang]="translation.lang()" (tokenChange)="turnstileToken.set($event)" />
+                  }
+                }
+
                 <button
                   type="submit"
                   [disabled]="isSendingCode() || sendCodeCooldown.active()"
@@ -391,6 +397,9 @@
                       >
                         {{ t().regCodeApply }}
                       </button>
+                      @if (codesLocked()) {
+                        <p class="text-xs text-red-600" role="alert" data-testid="codes-locked">{{ t().regCodesLocked }}</p>
+                      }
 
                       <!-- Desglose: bruto → descuento → neto. Informativo; el cobro vuelve a validar los códigos. -->
                       @if (pricingPreview(); as pv) {
@@ -471,9 +480,25 @@
                   </label>
                 </fieldset>
 
+                <!-- PW-24: los Términos se aceptan antes de pagar. -->
+                <label class="flex cursor-pointer items-start gap-2 text-sm text-muted" data-role="register-terms">
+                  <input
+                    type="checkbox"
+                    name="termsAccepted"
+                    [checked]="termsAccepted()"
+                    (change)="termsAccepted.set($any($event.target).checked)"
+                    [disabled]="isSubmittingDetails()"
+                    class="mt-1 shrink-0 accent-star"
+                  />
+                  <span>
+                    {{ t().compTermsPrefix }}
+                    <a href="/terms" target="_blank" rel="noopener" class="font-semibold text-star underline">{{ t().compTermsLinkLabel }}</a>
+                  </span>
+                </label>
+
                 <button
                   type="submit"
-                  [disabled]="isSubmittingDetails() || submitCooldown.active() || !billingPreferenceMode()"
+                  [disabled]="isSubmittingDetails() || submitCooldown.active() || !billingPreferenceMode() || !termsAccepted()"
                   class="w-full rounded-xl bg-star py-3 text-sm font-semibold text-white transition hover:bg-twilight disabled:cursor-not-allowed disabled:opacity-60"
                 >
                   @if (submitCooldown.active()) {

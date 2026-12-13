@@ -29,6 +29,11 @@ export const serverRoutes: ServerRoute[] = [
     renderMode: RenderMode.Client
   },
   {
+    // El agente DMCA sale de la API en runtime.
+    path: 'dmca',
+    renderMode: RenderMode.Client
+  },
+  {
     // La demo pide horarios reales y la gestión lee el token del fragmento: nada que prerenderizar.
     path: 'demo',
     renderMode: RenderMode.Client

@@ -56,6 +56,12 @@ export const routes: Routes = [
     title: `Privacy Policy - ${PLATFORM_BRAND}`,
   },
   {
+    // PC-10 (D-77): proceso DMCA; sin agente cargado en la consola muestra "no disponible".
+    path: 'dmca',
+    loadComponent: () => import('@landing/components/dmca/dmca-page.component').then(m => m.DmcaPageComponent),
+    title: `Copyright (DMCA) - ${PLATFORM_BRAND}`,
+  },
+  {
     // Siempre la última: sin ella una URL mal escrita dejaba la página en blanco.
     path: '**',
     loadComponent: () =>

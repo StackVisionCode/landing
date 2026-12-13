@@ -105,6 +105,7 @@ describe('AccountPlanComponent', () => {
     overrides: object = {},
     queryParam: string | null = null,
     onSale: PlanResponse[] = [plan('pro', 49, 10, 2), plan('starter', 19, 3, 1)],
+    preference: object = { mode: 'Manual', hasActiveMandate: false },
   ) {
     const api = {
       get: vi.fn(() => of(subscription())),
@@ -128,12 +129,7 @@ describe('AccountPlanComponent', () => {
     };
     const plansApi = { getPlans: vi.fn(() => of(onSale)) };
     const billingPref = {
-      get: vi.fn(() =>
-        of({
-          mode: 'Manual',
-          hasActiveMandate: false,
-        }),
-      ),
+      get: vi.fn(() => of(preference)),
       set: vi.fn(),
     };
     TestBed.configureTestingModule({
@@ -153,10 +149,53 @@ describe('AccountPlanComponent', () => {
 
   afterEach(() => TestBed.resetTestingModule());
 
+  describe('cobro automático', () => {
+    // El permiso se firmó con el plan anterior ($39): tras subir de plan se cobra el precio vigente.
+    const automatic = {
+      mode: 'Automatic',
+      providerCode: 'stripe',
+      hasActiveMandate: true,
+      agreedAmountCents: 3900,
+      agreedCurrency: 'USD',
+      defaultPaymentMethod: { brand: 'visa', last4: '4242', expMonth: 12, expYear: 2034 },
+    };
+    const onPro = (cancelAtPeriodEnd = false) => {
+      const current = subscription();
+      current.plan.currentCyclePriceCents = 6900;
+      current.plan.currency = 'USD';
+      current.period.nextRenewalAtUtc = '2027-01-12T00:00:00Z';
+      current.period.cancelAtPeriodEnd = cancelAtPeriodEnd;
+      return { get: vi.fn(() => of(current)) };
+    };
+
+    it('anuncia el precio del plan vigente y la tarjeta guardada', () => {
+      const { page } = create(onPro(), null, undefined, automatic);
+
+      expect(page.textContent).toContain('$69');
+      expect(page.textContent).not.toContain('$39');
+      expect(page.textContent).toContain('4242');
+    });
+
+    it('con la cancelación programada no anuncia un próximo cobro', () => {
+      const { component } = create(onPro(true), null, undefined, automatic);
+
+      expect(component.nextChargeLabel()).toBe('');
+    });
+  });
+
   /**
    * Con el acceso cortado el Account solo decía que estaba bloqueado: quien se quedaba sin acceso tenía que
    * volver al espacio de trabajo a pagar. Ahora la salida está donde se mira.
    */
+  it('con un solo usuario lo dice en singular', () => {
+    const { component } = create({ planChangePreview: vi.fn(() => of(preview({ seatsAfterChange: 1 }))) });
+    const starter = plan('starter', 19, 1, 1);
+
+    expect(component.seatsLabel(starter)).toBe('Up to 1 user');
+    component.preview.set(preview({ seatsAfterChange: 1 }) as never);
+    expect(component.seatsAfterLabel()).toBe('The new plan gives you 1 seat and you are using 2.');
+  });
+
   it('con el acceso cortado ofrece renovar y sale al pago', () => {
     const blocked = subscription();
     blocked.plan.billingAccessBlocked = true;
@@ -474,6 +513,10 @@ describe('AccountPlanComponent', () => {
 
     expect(component.openUpgrade()).toBe('https://pay/resume');
     expect(page.textContent).toContain('Finish payment');
+
+    // Al volver de pagarlo ya no se ofrece pagar otra vez.
+    component.checkoutOutcome.set('paid');
+    expect(component.openUpgrade()).toBeNull();
   });
 
   it('al volver del proveedor tras pagar avisa que lo está aplicando', () => {

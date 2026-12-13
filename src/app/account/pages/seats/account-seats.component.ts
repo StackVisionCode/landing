@@ -144,8 +144,8 @@ export class AccountSeatsComponent {
     }
     const used = this.limits()?.activeUsers;
     return used === undefined
-      ? this.t().accOvSeatsTotal.replace('{total}', String(total))
-      : this.t().accOvSeatsUsed.replace('{used}', String(used)).replace('{total}', String(total));
+      ? (total === 1 ? this.t().accOvSeatsTotalOne : this.t().accOvSeatsTotal).replace('{total}', String(total))
+      : (total === 1 ? this.t().accOvSeatsUsedOne : this.t().accOvSeatsUsed).replace('{used}', String(used)).replace('{total}', String(total));
   });
 
   /** Presentational: stepper buttons, same effect as typing in the input. */

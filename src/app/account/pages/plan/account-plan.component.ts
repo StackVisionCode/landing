@@ -126,7 +126,10 @@ export class AccountPlanComponent {
   /** Destinos posibles: solo los planes a la venta que no son el actual. */
   readonly destinations = computed(() => this.plans().filter(plan => !this.isCurrent(plan)));
   /** Upgrade a medio pagar: mientras la sesión viva, se retoma en vez de abrir otro cobro. */
-  readonly openUpgrade = computed(() => this.subscription()?.pendingPlanChange?.checkoutUrl ?? null);
+  /** Recién pagado sigue abierto hasta confirmarse: no se ofrece pagarlo otra vez. */
+  readonly openUpgrade = computed(() =>
+    this.checkoutOutcome() === 'paid' ? null : (this.subscription()?.pendingPlanChange?.checkoutUrl ?? null),
+  );
   readonly cancelScheduled = computed(() => this.subscription()?.period.cancelAtPeriodEnd === true);
 
   /**
@@ -169,17 +172,12 @@ export class AccountPlanComponent {
     const year = String(pm.expYear).slice(-2);
     return `${pm.brand} •••• ${pm.last4} · ${this.t().accBillingPrefExpires} ${month}/${year}`;
   });
+  /** Se cobra el precio del plan vigente; el importe del permiso es el del día en que se firmó. */
   readonly nextChargeLabel = computed(() => {
-    const next = this.subscription()?.period.nextRenewalAtUtc;
-    const pref = this.billingPreference();
-    if (!next || !pref) return '';
     const plan = this.subscription()?.plan;
-    const amount =
-      pref.agreedAmountCents != null && pref.agreedCurrency
-        ? this.money(pref.agreedAmountCents, pref.agreedCurrency)
-        : plan
-          ? this.money(plan.currentCyclePriceCents, plan.currency)
-          : '';
+    const next = this.subscription()?.period.nextRenewalAtUtc;
+    if (!plan || !next || !this.billingPreference() || this.cancelScheduled()) return '';
+    const amount = this.money(plan.currentCyclePriceCents, plan.currency);
     return `${this.t().accBillingPrefNextCharge}: ${this.date(next)} · ${amount}`;
   });
 
@@ -626,7 +624,7 @@ export class AccountPlanComponent {
   }
 
   seatsLabel(plan: PlanResponse): string {
-    return this.t().accPlanSeats.replace('{count}', String(plan.maxUsers));
+    return (plan.maxUsers === 1 ? this.t().accPlanSeatsOne : this.t().accPlanSeats).replace('{count}', String(plan.maxUsers));
   }
 
   featuresOf(plan: PlanResponse): string[] {
@@ -786,8 +784,8 @@ export class AccountPlanComponent {
     const preview = this.preview();
     return preview?.occupiedSeats === null || preview === null
       ? ''
-      : this.t()
-          .accPlanSeatsAfter.replace('{seats}', String(preview.seatsAfterChange))
+      : (preview.seatsAfterChange === 1 ? this.t().accPlanSeatsAfterOne : this.t().accPlanSeatsAfter)
+          .replace('{seats}', String(preview.seatsAfterChange))
           .replace('{used}', String(preview.occupiedSeats));
   });
 

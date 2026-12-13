@@ -26,7 +26,7 @@ export class CentralLoginService {
    * Se manda el dispositivo de confianza ya desde acá: es lo que le dice al backend si esta oficina
    * todavía tiene que pedir el código, y la pantalla lo necesita para saber si mostrar el campo.
    */
-  discover(email: string, password: string): Observable<DiscoverOutcome> {
+  discover(email: string, password: string, turnstileToken?: string): Observable<DiscoverOutcome> {
     // surface=Account: el landing SOLO lista oficinas donde el usuario es TenantAdmin. Sin esto,
     // una persona que es Admin en Oficina A y Employee en Oficina B veía la B en el selector y
     // recibía "Only office administrators..." tres pasos después al materializar la sesión.
@@ -37,6 +37,8 @@ export class CentralLoginService {
         accountKind: STAFF_ACCOUNT_KIND,
         deviceToken: this.device.read(),
         surface: 'Account',
+        // SP-27: solo cuando Auth pidió el reto (tras 3 fallos).
+        ...(turnstileToken ? { turnstileToken } : {}),
       })
       .pipe(map(interpret));
   }
