@@ -610,6 +610,7 @@ const es = {
   footer: {
     tagline: 'Orden para tu oficina de impuestos.',
     contact: 'Contacto',
+    support: 'Ayuda con la app',
     privacy: 'Privacidad',
     terms: 'Términos',
     dmca: 'Derechos de autor (DMCA)',
@@ -1257,6 +1258,7 @@ const en: LandingCopy = {
   footer: {
     tagline: 'Order for your tax office.',
     contact: 'Contact',
+    support: 'App support',
     privacy: 'Privacy',
     terms: 'Terms',
     dmca: 'Copyright (DMCA)',

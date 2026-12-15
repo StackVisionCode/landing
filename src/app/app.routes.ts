@@ -56,6 +56,22 @@ export const routes: Routes = [
     title: `Privacy Policy - ${PLATFORM_BRAND}`,
   },
   {
+    // Ayuda y privacidad de la app del cliente: son las URL que piden App Store y Google Play.
+    path: 'support',
+    loadComponent: () => import('@landing/components/app-info/app-info-page.component').then(m => m.AppInfoPageComponent),
+    data: { page: 'support' },
+    title: `App support - ${PLATFORM_BRAND}`,
+  },
+  {
+    path: 'app-privacy',
+    loadComponent: () => import('@landing/components/app-info/app-info-page.component').then(m => m.AppInfoPageComponent),
+    data: { page: 'privacy' },
+    title: `App privacy - ${PLATFORM_BRAND}`,
+  },
+  // Las apps ya instaladas abren /faq
+  { path: 'faq', redirectTo: 'support' },
+  { path: 'contact', redirectTo: 'support' },
+  {
     // PC-10 (D-77): proceso DMCA; sin agente cargado en la consola muestra "no disponible".
     path: 'dmca',
     loadComponent: () => import('@landing/components/dmca/dmca-page.component').then(m => m.DmcaPageComponent),

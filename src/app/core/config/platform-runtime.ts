@@ -21,8 +21,9 @@ export const PLATFORM_FALLBACK: PlatformRuntime = {
 
 let current: PlatformRuntime = { ...PLATFORM_FALLBACK, domain: domainFromHost(currentHostname()) };
 
-// Aparte de PlatformRuntime para no cambiar su forma: solo lo usa el aviso "Escríbenos" de la demo.
+// Aparte de PlatformRuntime para no cambiar su forma: los usan el aviso "Escríbenos" de la demo y /support.
 let supportEmail: string | null = null;
+let salesEmail: string | null = null;
 
 /** Contacto público para el pie de página. Lo que no está publicado queda en null y no se pinta. */
 export interface PlatformContact {
@@ -46,6 +47,11 @@ export function platformRuntime(): PlatformRuntime {
 /** Email de soporte publicado; sin respuesta de la API, `support@{dominio}`. */
 export function platformSupportEmail(): string {
   return supportEmail ?? `support@${current.domain}`;
+}
+
+/** Email de ventas publicado (`billingEmail` en la API, por compatibilidad); null si no está. */
+export function platformSalesEmail(): string | null {
+  return salesEmail;
 }
 
 /** PC-10 (D-77): agente DMCA publicado en la consola; null si falta algún dato obligatorio. */
@@ -81,6 +87,7 @@ export interface PublicPlatformSettings {
   readonly brandName?: unknown;
   readonly legalName?: unknown;
   readonly supportEmail?: unknown;
+  readonly billingEmail?: unknown;
   readonly contactEmail?: unknown;
   readonly phone?: unknown;
   readonly phoneDisplay?: unknown;
@@ -101,6 +108,8 @@ export function applyPlatformSettings(settings: PublicPlatformSettings): void {
     brandName: brandName || current.brandName,
     legalName: legalName || current.legalName,
   };
+  const sales = text(settings.billingEmail);
+  salesEmail = sales?.includes('@') ? sales : null;
   contact = contactOf(settings);
   dmcaAgent = dmcaAgentOf(settings.dmcaAgent);
 }
@@ -171,6 +180,7 @@ export function apiBaseFor(hostname: string | null): string {
 export function resetPlatformRuntimeForTests(hostname: string | null = null): void {
   current = { ...PLATFORM_FALLBACK, domain: domainFromHost(hostname) };
   supportEmail = null;
+  salesEmail = null;
   contact = NO_CONTACT;
   dmcaAgent = null;
 }
