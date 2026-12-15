@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="360" viewBox="0 0 1200 360" role="img" aria-labelledby="title desc">
+  <title id="title">TaxOffix Landing</title>
+  <desc id="desc">The public site: product, pricing, sign-up, live demos and subscription self-service.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#03101A"/>
+      <stop offset="0.55" stop-color="#062838"/>
+      <stop offset="1" stop-color="#083645"/>
+    </linearGradient>
+    <radialGradient id="glowCyan">
+      <stop offset="0" stop-color="#4DD8FF" stop-opacity="0.45"/>
+      <stop offset="1" stop-color="#4DD8FF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowBlue">
+      <stop offset="0" stop-color="#057BC1" stop-opacity="0.6"/>
+      <stop offset="1" stop-color="#057BC1" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M32 0H0V32" fill="none" stroke="#4DD8FF" stroke-opacity="0.07"/>
+    </pattern>
+    <linearGradient id="titleFill" x1="0" x2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#A8ECFF"/>
+    </linearGradient>
+    <linearGradient id="beam" x1="0" x2="1">
+      <stop offset="0" stop-color="#4DD8FF" stop-opacity="0"/>
+      <stop offset="0.5" stop-color="#4DD8FF"/>
+      <stop offset="1" stop-color="#4DD8FF" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="frame"><rect width="1200" height="360" rx="24"/></clipPath>
+    <filter id="soft" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#000000" flood-opacity="0.35"/>
+    </filter>
+  </defs>
+  <style>
+    .orb { animation: drift 14s ease-in-out infinite alternate; }
+    .orb-b { animation: drift 19s ease-in-out infinite alternate-reverse; }
+    .spin { transform-origin: 1045px 180px; animation: spin 26s linear infinite; }
+    .spin-rev { transform-origin: 1045px 180px; animation: spin 40s linear infinite reverse; }
+    .beam { animation: sweep 7s linear infinite; }
+    .dot { animation: pulse 2.4s ease-in-out infinite; }
+    .mark path { stroke-dasharray: 420; animation: draw 2.4s ease-out both; }
+    .rise { animation: rise 0.9s ease-out both; }
+    .rise-2 { animation-delay: 0.15s; }
+    .rise-3 { animation-delay: 0.3s; }
+    .rise-4 { animation-delay: 0.45s; }
+    @keyframes drift { from { transform: translate(0, 0); } to { transform: translate(70px, -26px); } }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes sweep { from { transform: translateX(-420px); } to { transform: translateX(1220px); } }
+    @keyframes pulse { 0%, 100% { opacity: 0.35; } 50% { opacity: 1; } }
+    @keyframes draw { from { stroke-dashoffset: 420; } to { stroke-dashoffset: 0; } }
+    @keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+
+  <g clip-path="url(#frame)">
+    <rect width="1200" height="360" fill="url(#bg)"/>
+    <rect width="1200" height="360" fill="url(#grid)"/>
+    <circle class="orb" cx="180" cy="40" r="260" fill="url(#glowBlue)"/>
+    <circle class="orb-b" cx="1040" cy="320" r="300" fill="url(#glowCyan)"/>
+
+    <!-- Órbitas decorativas -->
+    <g fill="none" stroke="#4DD8FF">
+      <circle cx="1045" cy="180" r="92" stroke-opacity="0.16"/>
+      <circle cx="1045" cy="180" r="138" stroke-opacity="0.10" stroke-dasharray="4 8"/>
+      <circle cx="1045" cy="180" r="186" stroke-opacity="0.06"/>
+    </g>
+    <g class="spin"><circle cx="1137" cy="180" r="5" fill="#4DD8FF"/></g>
+    <g class="spin-rev"><circle cx="1045" cy="42" r="4" fill="#9FE9FF"/><circle cx="1045" cy="318" r="3" fill="#057BC1"/></g>
+
+    <!-- Marca -->
+    <g class="rise" filter="url(#soft)">
+      <rect x="80" y="105" width="150" height="150" rx="34" fill="#FFFFFF"/>
+    </g>
+    <g class="rise"><g class="mark" transform="translate(155 180) scale(0.34) translate(-200 -110)" fill="none" stroke-width="28" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M74 62c-34 20-34 76 0 96" stroke="#057BC1"/>
+      <path d="M326 62c34 20 34 76 0 96" stroke="#057BC1"/>
+      <path d="M74 62c36-20 96 4 126 48 30 44 90 68 126 48" stroke="#083645"/>
+      <path d="M74 158c36 20 96-4 126-48 30-44 90-68 126-48" stroke="#4DD8FF"/>
+    </g></g>
+
+    <!-- Texto -->
+    <g font-family="'Segoe UI', -apple-system, BlinkMacSystemFont, Inter, Helvetica, Arial, sans-serif">
+      <text class="rise rise-2" x="270" y="126" font-size="14" font-weight="700" letter-spacing="4" fill="#4DD8FF">PUBLIC SITE · SIGN-UP · LIVE DEMOS</text>
+      <text class="rise rise-2" x="268" y="184" font-size="52" font-weight="800" fill="url(#titleFill)">TaxOffix <tspan font-weight="300" fill="#D6F5FF">Landing</tspan></text>
+      <text class="rise rise-3" x="270" y="224" font-size="20" fill="#B9D7E6">Product, pricing, sign-up, live demos and subscription self-service.</text>
+
+      <g class="rise rise-4" font-size="14" font-weight="600">
+        <rect x="270" y="252" width="139" height="32" rx="16" fill="#4DD8FF" fill-opacity="0.12" stroke="#4DD8FF" stroke-opacity="0.45"/>
+        <circle class="dot" cx="290" cy="268" r="4" fill="#4DD8FF"/>
+        <text x="302" y="273" fill="#E6FAFF">Prerendered</text>
+
+        <rect x="421" y="252" width="206" height="32" rx="16" fill="#FFFFFF" fill-opacity="0.06" stroke="#FFFFFF" stroke-opacity="0.2"/>
+        <text x="439" y="273" fill="#E6FAFF">Bot-protected sign-up</text>
+
+        <rect x="639" y="252" width="117" height="32" rx="16" fill="#FFFFFF" fill-opacity="0.06" stroke="#FFFFFF" stroke-opacity="0.2"/>
+        <text x="657" y="273" fill="#E6FAFF">Live demos</text>
+
+        <rect x="768" y="252" width="174" height="32" rx="16" fill="#FFFFFF" fill-opacity="0.06" stroke="#FFFFFF" stroke-opacity="0.2"/>
+        <text x="786" y="273" fill="#E6FAFF">English · Español</text>
+      </g>
+    </g>
+
+    <rect class="beam" x="0" y="336" width="420" height="2" fill="url(#beam)"/>
+  </g>
+</svg>
