@@ -1,0 +1,63 @@
+<main class="mx-auto max-w-3xl px-6 py-16 text-twilight">
+  @if (agent; as agent) {
+    <h1 class="font-display text-3xl font-extrabold tracking-tight">{{ c().dmcaPage.title }}</h1>
+    <p class="mt-4 text-muted">{{ c().dmcaPage.intro }}</p>
+
+    <section class="mt-10">
+      <h2 class="font-display text-xl font-bold">{{ c().dmcaPage.agentTitle }}</h2>
+      <p class="mt-2 text-muted">{{ c().dmcaPage.agentIntro }}</p>
+      <address
+        data-testid="dmca-agent"
+        class="mt-3 rounded-xl border border-line p-4 not-italic leading-7"
+      >
+        <strong>{{ agent.name }}</strong
+        ><br />
+        {{ agent.address }}<br />
+        <a class="text-star underline underline-offset-2" [href]="'mailto:' + agent.email">{{
+          agent.email
+        }}</a>
+        @if (agent.phone) {
+          <br />{{ c().dmcaPage.phoneLabel }}: {{ agent.phone }}
+        }
+      </address>
+    </section>
+
+    <section class="mt-10">
+      <h2 class="font-display text-xl font-bold">{{ c().dmcaPage.noticeTitle }}</h2>
+      <p class="mt-2 text-muted">{{ c().dmcaPage.noticeIntro }}</p>
+      <ol class="mt-3 list-decimal space-y-1 pl-6 text-muted">
+        @for (item of c().dmcaPage.noticeItems; track $index) {
+          <li>{{ item }}</li>
+        }
+      </ol>
+      <p class="mt-3 text-muted">{{ c().dmcaPage.noticeAfter }}</p>
+    </section>
+
+    <section class="mt-10">
+      <h2 class="font-display text-xl font-bold">{{ c().dmcaPage.counterTitle }}</h2>
+      <p class="mt-2 text-muted">{{ c().dmcaPage.counterIntro }}</p>
+      <ol class="mt-3 list-decimal space-y-1 pl-6 text-muted">
+        @for (item of c().dmcaPage.counterItems; track $index) {
+          <li>{{ item }}</li>
+        }
+      </ol>
+      <p class="mt-3 text-muted">{{ c().dmcaPage.counterAfter }}</p>
+    </section>
+
+    <section class="mt-10">
+      <h2 class="font-display text-xl font-bold">{{ c().dmcaPage.repeatTitle }}</h2>
+      <p class="mt-2 text-muted">{{ c().dmcaPage.repeatText }}</p>
+      <p class="mt-6 text-sm text-muted">{{ c().dmcaPage.misrepresentation }}</p>
+    </section>
+  } @else {
+    <h1 class="font-display text-3xl font-extrabold tracking-tight">
+      {{ c().dmcaPage.unavailableTitle }}
+    </h1>
+    <p class="mt-4 text-muted">{{ c().dmcaPage.unavailableText }}</p>
+    <a
+      routerLink="/"
+      class="mt-8 inline-block font-medium text-star underline underline-offset-2"
+      >{{ c().dmcaPage.backHome }}</a
+    >
+  }
+</main>

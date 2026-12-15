@@ -18,6 +18,17 @@ describe('OnboardingService', () => {
 
   afterEach(() => http.verify());
 
+  // SP-28: el token del registro va en el cuerpo, nunca en la URL.
+  it('asks for the provisioning status with the token in the body', () => {
+    service.getStatus('secret-token').subscribe();
+
+    const request = http.expectOne(`${SITE_CONFIG.apiUrl}/onboarding/status`);
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual({ token: 'secret-token' });
+    expect(request.request.urlWithParams).not.toContain('secret-token');
+    request.flush({ status: 'Provisioning', failureReason: null, redirectUrl: null });
+  });
+
   it('uses the post-OTP onboarding cookie when requesting payment options', () => {
     service.verifyEmailChallenge('challenge-1', { code: '123456' }).subscribe();
 
@@ -126,5 +137,15 @@ describe('OnboardingService', () => {
       failureCode: null,
       failureMessage: null,
     });
+  });
+  // D-63 (PW-21): los códigos van en el cuerpo, nunca en la URL.
+  it('asks for the price preview by POST with the codes in the body', () => {
+    service.previewPricing('plan-1', 'Monthly', 'WELCOME20', 'GIFT25').subscribe();
+
+    const request = http.expectOne(`${SITE_CONFIG.apiUrl}/onboarding/pricing-preview`);
+    expect(request.request.method).toBe('POST');
+    expect(request.request.urlWithParams).not.toContain('WELCOME20');
+    expect(request.request.body).toEqual({ planId: 'plan-1', billingCycle: 'Monthly', promoCode: 'WELCOME20', giftCode: 'GIFT25' });
+    request.flush({});
   });
 });

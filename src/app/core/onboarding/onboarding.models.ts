@@ -7,6 +7,8 @@
 export interface CreateEmailChallengeRequest {
   email: string;
   firstNameHint?: string;
+  /** SP-27: token del reto anti-bots; Auth lo exige cuando tiene clave de Turnstile. */
+  turnstileToken?: string;
 }
 
 export interface CreateEmailChallengeResponse {
@@ -33,6 +35,11 @@ export interface CreateOnboardingRequest {
   emailVerificationChallengeId: string;
   billingCycle?: BillingCycle;
   autoRenew?: boolean;
+  /** D-65: texto exacto de la casilla de cobro automático que aceptó; solo con autoRenew. */
+  autoRenewConsentText?: string;
+  /** PW-24: Términos aceptados antes del pago (versión vigente en en-US). */
+  termsAccepted?: boolean;
+  termsVersionId?: string;
   /** Idioma con el que se registra (en | es); el recibo del alta sale en él. */
   language?: 'en' | 'es';
 }
@@ -111,7 +118,7 @@ export interface PricingPreviewLine {
   durationMonths?: number | null;
 }
 
-/** Bruto del plan → descuento de los códigos → neto a pagar (GET /onboarding/pricing-preview). */
+/** Bruto del plan → descuento de los códigos → neto a pagar (POST /onboarding/pricing-preview). */
 export interface PricingPreview {
   grossAmountCents: number;
   discountAmountCents: number;
@@ -167,7 +174,7 @@ export interface CompleteRegistrationRequest {
 export interface CompleteRegistrationResponse {
   /** Literal "Provisioning" en éxito. */
   status: string;
-  /** Path relativo: "/onboarding/status?token=...". */
+  /** Path relativo: "/onboarding/status" (POST con el token en el cuerpo). */
   statusUrl: string;
 }
 

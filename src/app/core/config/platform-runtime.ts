@@ -54,6 +54,20 @@ export function platformSalesEmail(): string | null {
   return salesEmail;
 }
 
+/** PC-10 (D-77): agente DMCA publicado en la consola; null si falta algún dato obligatorio. */
+export interface DmcaAgent {
+  readonly name: string;
+  readonly address: string;
+  readonly email: string;
+  readonly phone: string | null;
+}
+
+let dmcaAgent: DmcaAgent | null = null;
+
+export function platformDmcaAgent(): DmcaAgent | null {
+  return dmcaAgent;
+}
+
 export function platformContact(): PlatformContact {
   return contact;
 }
@@ -78,6 +92,7 @@ export interface PublicPlatformSettings {
   readonly phone?: unknown;
   readonly phoneDisplay?: unknown;
   readonly address?: unknown;
+  readonly dmcaAgent?: unknown;
 }
 
 /** Aplica marca, razón social y contacto publicados. Ignora valores vacíos o con forma inválida. */
@@ -96,6 +111,18 @@ export function applyPlatformSettings(settings: PublicPlatformSettings): void {
   const sales = text(settings.billingEmail);
   salesEmail = sales?.includes('@') ? sales : null;
   contact = contactOf(settings);
+  dmcaAgent = dmcaAgentOf(settings.dmcaAgent);
+}
+
+function dmcaAgentOf(value: unknown): DmcaAgent | null {
+  const agent = (typeof value === 'object' && value ? value : {}) as Record<string, unknown>;
+  const name = text(agent['name']);
+  const address = text(agent['address']);
+  const email = text(agent['email']);
+  if (!name || !address || !email || !email.includes('@')) {
+    return null;
+  }
+  return { name, address, email, phone: text(agent['phone']) };
 }
 
 function contactOf(settings: PublicPlatformSettings): PlatformContact {
@@ -155,6 +182,7 @@ export function resetPlatformRuntimeForTests(hostname: string | null = null): vo
   supportEmail = null;
   salesEmail = null;
   contact = NO_CONTACT;
+  dmcaAgent = null;
 }
 
 function currentHostname(): string | null {

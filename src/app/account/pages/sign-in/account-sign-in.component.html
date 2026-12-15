@@ -130,6 +130,12 @@
                 </button>
               </div>
             </div>
+
+            @if (challengeRequired() && botCheck(); as bot) {
+              @if (bot.enabled && bot.siteKey && bot.action) {
+                <app-bot-check [siteKey]="bot.siteKey" [action]="bot.action" [lang]="lang()" (tokenChange)="turnstileToken.set($event)" />
+              }
+            }
   
             <button
               type="submit"

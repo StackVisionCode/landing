@@ -523,6 +523,7 @@ describe('AccountAddOnsComponent', () => {
     function createWithSnapshot(
       openAddOnCheckouts: AccountSubscription['openAddOnCheckouts'],
       overrides: object = {},
+      returned: string | null = null,
     ) {
       const api = {
         get: vi.fn(() => of(subscription([addOn('sms.addon', 'Available')], openAddOnCheckouts))),
@@ -556,7 +557,7 @@ describe('AccountAddOnsComponent', () => {
           { provide: AccountSessionStore, useValue: { me: signal(me) } },
           {
             provide: ActivatedRoute,
-            useValue: { snapshot: { queryParamMap: { get: () => null } } },
+            useValue: { snapshot: { queryParamMap: { get: () => returned } } },
           },
         ],
       });
@@ -649,6 +650,24 @@ describe('AccountAddOnsComponent', () => {
       const titles = Array.from(page.querySelectorAll('h2')).map((h) => h.textContent ?? '');
       expect(titles.some((t) => t.includes('SMS'))).toBe(true);
       expect(titles.some((t) => t.includes('Email'))).toBe(true);
+    });
+
+    // Mientras se confirma el pago, ofrecer "Resume" o el otro método invitaba a pagar dos veces.
+    it('al volver de pagar no ofrece pagar otra vez esa compra, pero sí las demás abiertas', () => {
+      sessionStorage.setItem('tv-account-addon-intent', 'i-paid');
+
+      const { component, page } = createWithSnapshot(
+        [
+          openCheckout('i-paid', { addOnCode: 'sms.addon', addOnDisplayName: 'SMS' }),
+          openCheckout('i-email', { addOnCode: 'email.addon', addOnDisplayName: 'Email' }),
+        ],
+        {},
+        'success',
+      );
+
+      expect(component.outcome()).toBe('paid');
+      expect(component.openCheckouts().map(c => c.intentId)).toEqual(['i-email']);
+      expect(page.textContent).not.toContain('SMS —');
     });
 
     it('cancelar sobre un intent del snapshot llama al service y recarga', () => {

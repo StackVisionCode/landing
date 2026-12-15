@@ -65,6 +65,8 @@ export class AccountAddOnsComponent {
    * si el usuario abandonó la pasarela y vuelve con `?checkout=cancelled` o reintenta otra compra. Es el
    * fallback para cuando el snapshot del backend aún no trae el array (o lo trae vacío por un desalineo). */
   readonly pendingIntentId = signal<string | null>(null);
+  /** Compra recién pagada: sigue abierta en el backend hasta confirmarse y no se ofrece pagarla otra vez. */
+  private readonly paidIntentId = signal<string | null>(null);
   /** Qué intent está siendo cancelado: con varias tarjetas en pantalla no basta un booleano global. */
   readonly cancellingId = signal<string | null>(null);
   readonly cancelNotice = signal<{ kind: 'ok' | 'already' | 'error' } | null>(null);
@@ -84,7 +86,9 @@ export class AccountAddOnsComponent {
    * tras el error `AddOn.CheckoutInProgress` del flow de compra.
    */
   readonly openCheckouts = computed<AccountOpenAddOnCheckout[]>(() => {
-    const fromSnapshot = this.subscription()?.openAddOnCheckouts;
+    const fromSnapshot = this.subscription()?.openAddOnCheckouts?.filter(
+      checkout => checkout.intentId !== this.paidIntentId(),
+    );
     if (fromSnapshot && fromSnapshot.length > 0) {
       return fromSnapshot;
     }
@@ -114,6 +118,9 @@ export class AccountAddOnsComponent {
     // Al volver con checkout cancelado, el intent sigue Pending en el backend: ofrecer cerrarlo.
     if (returned === 'cancelled' && intentId) {
       this.pendingIntentId.set(intentId);
+    }
+    if (returned === 'success') {
+      this.paidIntentId.set(intentId);
     }
     this.load();
     if (returned === 'success') {

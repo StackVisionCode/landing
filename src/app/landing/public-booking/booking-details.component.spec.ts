@@ -202,8 +202,10 @@ describe('BookingDetailsComponent', () => {
     expect(check).toBeTruthy();
     // Reserva el alto del widget: el botón no salta cuando aparece.
     expect(check.className).toContain('min-h-[65px]');
-    expect(check.className).toContain('w-full');
-    const next = check.nextElementSibling?.querySelector('button[type="submit"]');
+    // Va dentro del marco redondeado, que ocupa todo el ancho del formulario.
+    const frame = check.parentElement!;
+    expect(frame.className).toContain('rounded-xl');
+    const next = frame.nextElementSibling?.querySelector('button[type="submit"]');
     expect(next).toBeTruthy();
     expect(bot.language).toBe(TestBed.inject(TranslationStore).lang());
   });

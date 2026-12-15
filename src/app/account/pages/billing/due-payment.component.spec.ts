@@ -119,9 +119,11 @@ describe('DuePaymentComponent', () => {
 
     component.removeUnchecked();
     expect(api.removeUnusedSeats).not.toHaveBeenCalled();
+    expect(component.removeLabel()).toBe('Confirm: remove 1 seat');
     component.removeUnchecked();
 
     expect(api.removeUnusedSeats).toHaveBeenCalledWith(['seat-2']);
+    expect(component.notice()).toBe('1 seat removed.');
   });
 
   it('sin nada vencido no muestra nada', () => {

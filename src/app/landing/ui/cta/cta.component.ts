@@ -1,7 +1,7 @@
 import { Component, CUSTOM_ELEMENTS_SCHEMA, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { TranslationStore } from '@core/i18n/translation.store';
-import { platformContact } from '@core/config/platform-runtime';
+import { platformContact, platformDmcaAgent } from '@core/config/platform-runtime';
 import { PLATFORM_BRAND, PLATFORM_LEGAL_NAME } from '@core/config/site-config';
 import { DemoBookingService } from '@landing/demo-booking.service';
 import { LANDING_MEDIA } from '@landing/landing-media';
@@ -21,6 +21,8 @@ export class CtaComponent {
   protected readonly contact = platformContact();
   protected readonly hasContact = Object.values(this.contact).some(Boolean);
   protected readonly addressLine = [this.contact.street, this.contact.cityLine].filter(Boolean).join(', ');
+  /** PC-10: el enlace DMCA solo aparece con el agente publicado. */
+  protected readonly hasDmcaAgent = platformDmcaAgent() !== null;
 
   protected readonly t = inject(TranslationStore).c;
   protected readonly booking = inject(DemoBookingService);

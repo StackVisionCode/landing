@@ -1,5 +1,6 @@
 import { InfinityLoaderComponent } from '@shared/infinity-loader/infinity-loader.component';
-import { Component, CUSTOM_ELEMENTS_SCHEMA, OnDestroy, OnInit, WritableSignal, computed, inject, signal } from '@angular/core';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, DestroyRef, OnDestroy, OnInit, WritableSignal, computed, inject, signal, viewChild } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { NgTemplateOutlet } from '@angular/common';
 import { RegisterShellComponent } from '../register-shell/register-shell.component';
@@ -8,6 +9,13 @@ import { SITE_CONFIG, PLATFORM_BRAND, PLATFORM_LEGAL_NAME } from '@core/config/s
 import { TranslationStore } from '@core/i18n/translation.store';
 import { payButtonLabel, paymentMethodName, type PayableOption } from '@core/account/payment-labels';
 import { OnboardingService } from '@core/onboarding/onboarding.service';
+import {
+  BOT_CHALLENGE_REQUIRED,
+  BOT_CHALLENGE_UNAVAILABLE,
+  BotChallengeService,
+  type BotChallengeConfig,
+} from '@core/auth/bot-challenge.service';
+import { BotCheckComponent } from '@shared/ui/bot-check/bot-check.component';
 import {
   visibleOnboardingPaymentOptions,
 } from '@core/onboarding/onboarding-payment-options.util';
@@ -90,7 +98,7 @@ const RESEND_COOLDOWN_SECONDS = 60; // cooldown real del reenvío en Auth
  */
 @Component({
   selector: 'app-register',
-  imports: [FormsModule, NgTemplateOutlet, RouterLink, RegisterShellComponent, InfinityLoaderComponent, PhoneInputComponent],
+  imports: [FormsModule, NgTemplateOutlet, RouterLink, RegisterShellComponent, InfinityLoaderComponent, PhoneInputComponent, BotCheckComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './register.component.html',
 })
@@ -119,6 +127,12 @@ export class RegisterComponent implements OnInit, OnDestroy {
   protected readonly email = signal('');
   protected readonly isSendingCode = signal(false);
   protected readonly emailError = signal('');
+  /** SP-27 (D-97): el alta pide siempre el reto cuando Auth tiene clave de Turnstile. */
+  protected readonly botCheck = signal<BotChallengeConfig | null>(null);
+  protected readonly turnstileToken = signal<string | null>(null);
+  private readonly botCheckWidget = viewChild(BotCheckComponent);
+  private readonly botChallenge = inject(BotChallengeService);
+  private readonly destroyRef = inject(DestroyRef);
 
   // Paso 2: OTP.
   protected readonly otp = signal('');
@@ -136,6 +150,9 @@ export class RegisterComponent implements OnInit, OnDestroy {
   /** E.164 (`+13055550199`) o vacío. */
   protected readonly phone = signal('');
   protected readonly isSubmittingDetails = signal(false);
+  // PW-24 (D-20): Términos aceptados en el paso de datos, antes de pagar.
+  protected readonly termsAccepted = signal(false);
+  private readonly termsVersionId = signal<string | null>(null);
   protected readonly detailsError = signal('');
   protected readonly paymentOptions = signal<OnboardingPaymentOption[]>([]);
   protected readonly selectedPaymentOption = signal<OnboardingPaymentOption | null>(null);
@@ -266,6 +283,10 @@ export class RegisterComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    this.botChallenge
+      .config()
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((config) => this.botCheck.set(config));
     if (typeof window !== 'undefined') {
       window.addEventListener('pageshow', this.onPageShow);
     }
@@ -416,8 +437,19 @@ export class RegisterComponent implements OnInit, OnDestroy {
       return;
     }
 
+    const token = this.turnstileToken();
+    if (this.botCheck()?.enabled && !token) {
+      this.emailError.set(this.t().regBotCheckRequired);
+      return;
+    }
+    if (token) {
+      // El token sirve una vez: el widget pide otro para el próximo envío.
+      this.turnstileToken.set(null);
+      this.botCheckWidget()?.reset();
+    }
+
     this.isSendingCode.set(true);
-    this.onboarding.createEmailChallenge({ email: this.email() }).subscribe({
+    this.onboarding.createEmailChallenge({ email: this.email(), ...(token ? { turnstileToken: token } : {}) }).subscribe({
       next: (res) => {
         this.isSendingCode.set(false);
         this.challengeId = res.challengeId;
@@ -494,6 +526,8 @@ export class RegisterComponent implements OnInit, OnDestroy {
   /** Desglose bruto → descuento → neto con los códigos escritos; null si no hay códigos o no se pudo calcular. */
   protected readonly pricingPreview = signal<PricingPreview | null>(null);
   protected readonly pricingPreviewBusy = signal(false);
+  /** D-63: 10 códigos que no sirvieron bloquean la prueba de códigos 15 minutos. */
+  protected readonly codesLocked = signal(false);
 
   /**
    * Cotiza (sin reservar) el precio con el promo y el gift escritos. Es informativo: si falla, no bloquea el pago;
@@ -511,10 +545,12 @@ export class RegisterComponent implements OnInit, OnDestroy {
     this.pricingPreviewBusy.set(true);
     this.onboarding.previewPricing(plan.id, this.cycle(), promo || undefined, gift || undefined).subscribe({
       next: (preview) => {
+        this.codesLocked.set(false);
         this.pricingPreview.set(preview);
         this.pricingPreviewBusy.set(false);
       },
-      error: () => {
+      error: (err: { status?: number }) => {
+        this.codesLocked.set(err?.status === 429);
         this.pricingPreview.set(null);
         this.pricingPreviewBusy.set(false);
       },
@@ -562,6 +598,15 @@ export class RegisterComponent implements OnInit, OnDestroy {
     }
     if (!this.selectedPaymentOption()) {
       this.detailsError.set(this.t().regPaymentMethodUnavailable);
+      return;
+    }
+    if (!this.termsAccepted()) {
+      this.detailsError.set(this.t().compErrorTermsRequired);
+      return;
+    }
+    if (!this.termsVersionId()) {
+      this.loadCurrentTerms();
+      this.detailsError.set(this.t().regTermsUnavailable);
       return;
     }
     if (!this.billingPreferenceMode()) {
@@ -616,7 +661,10 @@ export class RegisterComponent implements OnInit, OnDestroy {
         emailVerificationChallengeId: this.challengeId,
         billingCycle: this.cycle(),
         autoRenew: this.billingPreferenceMode() === 'Automatic',
+        autoRenewConsentText: this.billingPreferenceMode() === 'Automatic' ? this.automaticConsentText() : undefined,
         language: this.translation.lang(),
+        termsAccepted: true,
+        termsVersionId: this.termsVersionId() ?? undefined,
       })
       .subscribe({
         next: (created) => {
@@ -719,6 +767,15 @@ export class RegisterComponent implements OnInit, OnDestroy {
     this.step.set('error');
   }
 
+  /** Versión vigente de los Términos (se publican en en-US, igual que en register-complete). */
+  private loadCurrentTerms(): void {
+    if (this.termsVersionId()) return;
+    this.onboarding.getCurrentTerms('en-US').subscribe({
+      next: (terms) => this.termsVersionId.set(terms.termsVersionId),
+      error: () => this.termsVersionId.set(null),
+    });
+  }
+
   private loadPaymentOptionsAfterOtp(): void {
     const plan = this.plan();
     if (!plan) {
@@ -739,6 +796,7 @@ export class RegisterComponent implements OnInit, OnDestroy {
           return;
         }
         this.step.set('details');
+        this.loadCurrentTerms();
         // Un gift/promo que llegó por el enlace se valida y se muestra de una vez.
         this.previewCodes();
         this.validateReferral();
@@ -790,6 +848,10 @@ export class RegisterComponent implements OnInit, OnDestroy {
   private mapError(code: string | null): string | null {
     const t = this.t();
     switch (code) {
+      case BOT_CHALLENGE_REQUIRED:
+        return t.regBotCheckRequired;
+      case BOT_CHALLENGE_UNAVAILABLE:
+        return t.regBotCheckUnavailable;
       case 'Onboarding.CodeNotAllowedForEmail':
         return t.regCodeNotAllowedForEmail;
       case 'Onboarding.CodeAlreadyUsedByBuyer':
@@ -919,8 +981,8 @@ export class RegisterComponent implements OnInit, OnDestroy {
 
   private formattedCadence(): string {
     return this.cycle() === 'Yearly'
-      ? this.t().annualLabel.toLowerCase()
-      : this.t().monthlyLabel.toLowerCase();
+      ? this.t().signupBillingPrefEveryYear
+      : this.t().signupBillingPrefEveryMonth;
   }
 
   /** Guarda la elección + texto exacto que vio el usuario en sessionStorage: ni el register, ni el
