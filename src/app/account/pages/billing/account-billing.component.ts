@@ -228,11 +228,11 @@ export class AccountBillingComponent {
   /** Azure solo lo cobrado; sand con borde lo que falló; outline el resto, que todavía no es nada. */
   statusTone(row: SaaSPaymentRow): string {
     if (row.status === 'Succeeded') {
-      return 'bg-azure/20 text-twilight';
+      return 'acc-chip-ok';
     }
     return row.status === 'Failed' || row.status === 'ChargedBack'
-      ? 'bg-sand text-twilight border border-twilight/40'
-      : 'border border-line text-muted';
+      ? 'acc-chip-danger'
+      : 'acc-chip-neutral';
   }
 
   refundLabel(row: SaaSPaymentRow): string {

@@ -111,13 +111,20 @@ export class AccountOverviewComponent {
     }
   });
 
-  readonly priceLabel = computed(() => {
+  /** El precio y su ciclo van por separado: la cifra manda y "per month" la acompaña. */
+  readonly priceAmount = computed(() => {
     const plan = this.subscription()?.plan;
-    if (!plan) {
-      return '';
-    }
-    const cycle = plan.billingCycle === 'Yearly' ? this.t().accOvPerYear : this.t().accOvPerMonth;
-    return `${this.money(plan.currentCyclePriceCents, plan.currency)} ${cycle}`;
+    return plan ? this.money(plan.currentCyclePriceCents, plan.currency) : '';
+  });
+  readonly priceCycle = computed(() =>
+    this.subscription()?.plan.billingCycle === 'Yearly' ? this.t().accOvPerYear : this.t().accOvPerMonth
+  );
+  readonly priceLabel = computed(() => (this.subscription() ? `${this.priceAmount()} ${this.priceCycle()}` : ''));
+
+  /** Hay algo por pagar: esa es la acción principal de la pantalla. */
+  readonly paymentComesFirst = computed(() => {
+    const data = this.subscription();
+    return !!data && (data.plan.billingAccessBlocked || data.plan.status === 'PastDue' || !!data.openSeatCheckout);
   });
 
   /** Qué fecha importa ahora: primero la prueba, luego el corte si va a terminar, y si no la renovación. */
@@ -148,16 +155,6 @@ export class AccountOverviewComponent {
     return used === undefined
       ? (seats.total === 1 ? this.t().accOvSeatsTotalOne : this.t().accOvSeatsTotal).replace('{total}', String(seats.total))
       : (seats.total === 1 ? this.t().accOvSeatsUsedOne : this.t().accOvSeatsUsed).replace('{used}', String(used)).replace('{total}', String(seats.total));
-  });
-
-  /** Versión corta para la franja de métricas: "7 / 10", o solo el total sin el dato de Auth. */
-  readonly seatsCount = computed(() => {
-    const seats = this.subscription()?.seats;
-    if (!seats) {
-      return '';
-    }
-    const used = this.limits()?.activeUsers;
-    return used === undefined ? String(seats.total) : `${used} / ${seats.total}`;
   });
 
   readonly seatsBreakdown = computed(() => {
@@ -249,7 +246,14 @@ export class AccountOverviewComponent {
     const t = this.t();
     if (addOn.eligibility === 'Included') return t.accOvAddOnIncluded;
     if (addOn.eligibility === 'Paused') return t.accAddOnPausedBadge;
+    if (addOn.eligibility === 'Blocked') return t.accAddOnsBlockedBadge;
     return addOn.eligibility === 'Active' ? t.accOvAddOnActive : t.accOvAddOnAvailable;
+  }
+
+  addOnTone(addOn: AccountAddOn): string {
+    if (addOn.eligibility === 'Active') return 'acc-chip-ok';
+    if (addOn.eligibility === 'Paused') return 'acc-chip-warn';
+    return addOn.eligibility === 'Available' ? 'border border-line text-twilight' : 'acc-chip-neutral';
   }
 
   addOnDetail(addOn: AccountAddOn): string {
@@ -276,6 +280,10 @@ export class AccountOverviewComponent {
   paymentStatus(row: SaaSPaymentRow): string {
     const labels = this.t() as unknown as Record<string, string | undefined>;
     return labels[`accBillingStatus${row.status}`] ?? row.status;
+  }
+
+  paymentFailed(row: SaaSPaymentRow): boolean {
+    return row.status === 'Failed' || row.status === 'ChargedBack';
   }
 
   paymentAmount(row: SaaSPaymentRow): string {

@@ -617,10 +617,24 @@ export class AccountPlanComponent {
   }
 
   priceLabel(plan: PlanResponse): string {
-    const price = plan.pricesUsdByCycle[this.viewCycle()] ?? plan.monthlyPriceUsd;
     // "$490 per year": el texto del ciclo no trae el precio (antes solo se veía "per month").
-    const cycle = this.viewCycle() === 'Yearly' ? this.t().accOvPerYear : this.t().accOvPerMonth;
-    return `${this.usd(price)} ${cycle}`;
+    return `${this.priceAmount(plan)} ${this.priceCycle()}`;
+  }
+
+  priceAmount(plan: PlanResponse): string {
+    return this.usd(plan.pricesUsdByCycle[this.viewCycle()] ?? plan.monthlyPriceUsd);
+  }
+
+  priceCycle(): string {
+    return this.viewCycle() === 'Yearly' ? this.t().accOvPerYear : this.t().accOvPerMonth;
+  }
+
+  /** El siguiente plan hacia arriba es la única opción destacada; si hay algo por pagar, ninguna. */
+  isNextUp(plan: PlanResponse): boolean {
+    const current = this.subscription()?.plan;
+    if (!current || this.needsRenewal() || this.openUpgrade()) return false;
+    const above = this.columns().filter(option => option.rank > current.rank);
+    return above.length > 0 && plan.rank === Math.min(...above.map(option => option.rank));
   }
 
   seatsLabel(plan: PlanResponse): string {

@@ -2,6 +2,44 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Account: tres niveles de acción (principal, secundaria, discreta) más la destructiva, y los tonos de
+   estado. Una sola acción principal por pantalla; lo destructivo va discreto y solo es rojo al confirmar. */
+@layer components {
+  .acc-btn {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-lg px-4 py-2 text-[13px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60;
+  }
+  .acc-btn-sm {
+    @apply px-3 py-1.5;
+  }
+  .acc-btn-primary {
+    @apply bg-twilight text-white hover:bg-star;
+  }
+  .acc-btn-secondary {
+    @apply border border-line bg-white text-twilight hover:bg-cream;
+  }
+  .acc-btn-quiet {
+    @apply px-0 text-muted underline decoration-line underline-offset-4 hover:text-twilight hover:decoration-muted;
+  }
+  .acc-btn-danger {
+    @apply bg-red-700 text-white hover:bg-red-800 focus-visible:ring-red-700;
+  }
+  .acc-chip {
+    @apply inline-flex w-fit shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold;
+  }
+  .acc-chip-ok {
+    @apply bg-azure/20 text-twilight;
+  }
+  .acc-chip-warn {
+    @apply bg-amber-50 text-amber-900;
+  }
+  .acc-chip-danger {
+    @apply bg-red-50 text-red-700;
+  }
+  .acc-chip-neutral {
+    @apply bg-cream text-muted;
+  }
+}
+
 /* Fundido del router entre pantallas (withViewTransitions). Sin animación si se pide menos movimiento. */
 @media (prefers-reduced-motion: reduce) {
   ::view-transition-group(*),
