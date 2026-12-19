@@ -24,7 +24,7 @@ type BannerTone = 'info' | 'warning' | 'critical';
   template: `
     @if (visible()) {
       <div
-        class="mx-4 mt-3 flex flex-wrap items-center gap-3 rounded-lg border px-4 py-3 text-[13px] sm:mx-6"
+        class="mx-4 my-3 flex flex-wrap items-center gap-3 rounded-lg border px-4 py-3 text-[13px] sm:mx-6"
         [class.border-sky-200]="tone() === 'info'"
         [class.bg-sky-50]="tone() === 'info'"
         [class.text-sky-900]="tone() === 'info'"
@@ -71,7 +71,8 @@ export class AccountExpiryBannerComponent {
   private readonly api = inject(AccountSubscriptionService);
   private readonly session = inject(AccountSessionStore);
   private readonly router = inject(Router);
-  readonly t = inject(TranslationStore).t;
+  private readonly i18n = inject(TranslationStore);
+  readonly t = this.i18n.t;
 
   readonly working = signal(false);
 
@@ -106,13 +107,13 @@ export class AccountExpiryBannerComponent {
   });
 
   readonly title = computed(() => {
-    if (this.store.billingAccessBlocked()) return 'Your access is paused';
-    if (this.store.paymentFailed()) return 'Your last subscription payment failed';
+    if (this.store.billingAccessBlocked()) return this.t().accBannerPausedTitle;
+    if (this.store.paymentFailed()) return this.t().accBannerFailedTitle;
     const d = this.store.daysUntilRenewal();
-    if (d === null) return 'Subscription';
-    if (d <= 0) return 'Your billing period ends today';
-    if (d === 1) return 'Your billing period ends tomorrow';
-    return `Your billing period ends in ${d} days`;
+    if (d === null) return this.t().accBannerNeutralTitle;
+    if (d <= 0) return this.t().accBannerEndsToday;
+    if (d === 1) return this.t().accBannerEndsTomorrow;
+    return this.t().accBannerEndsInDays.replace('{days}', String(d));
   });
 
   /** Variante por preferencia; 'loading' mantiene el copy neutro mientras no responde. */
@@ -125,42 +126,45 @@ export class AccountExpiryBannerComponent {
 
   readonly message = computed(() => {
     if (this.store.billingAccessBlocked())
-      return 'The last payment did not go through. Pay now to restore access for your team.';
+      return this.t().accBannerPausedBody;
     if (this.store.paymentFailed())
-      return "The automatic charge didn't go through. Pay now to avoid any interruption to your team.";
+      return this.t().accBannerFailedBody;
     const d = this.store.daysUntilRenewal();
     const periodEnd = this.store.summary()?.period.currentPeriodEndUtc;
-    const when = periodEnd ? new Date(periodEnd).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' }) : null;
+    const when = periodEnd ? new Date(periodEnd).toLocaleDateString(this.i18n.lang(), { month: 'long', day: 'numeric', year: 'numeric' }) : null;
     const pref = this.store.preference();
     const pm = pref?.defaultPaymentMethod;
     switch (this.preferenceVariant()) {
       case 'auto-with-pm':
         return when && pm
-          ? `We'll charge your ${pm.brand} ending in ${pm.last4} on ${when}.`
-          : "Your subscription will renew automatically. We'll email you a receipt.";
+          ? this.t()
+              .accBannerAutoCard.replace('{brand}', pm.brand)
+              .replace('{last4}', pm.last4)
+              .replace('{date}', when)
+          : this.t().accBannerAutoCardNoDate;
       case 'auto-no-pm':
         return when
-          ? `Your subscription will try to charge automatically on ${when} but we don't have a saved card.`
-          : "Your subscription is set to renew automatically but we don't have a saved card yet.";
+          ? this.t().accBannerAutoNoCard.replace('{date}', when)
+          : this.t().accBannerAutoNoCardNoDate;
       case 'manual':
         return when
-          ? `Your subscription period ends on ${when}. Pay now to renew, or wait — we'll remind you again.`
-          : "Pay now to renew, or wait — we'll remind you again at the end.";
+          ? this.t().accBannerManual.replace('{date}', when)
+          : this.t().accBannerManualNoDate;
       case 'loading':
       default:
-        return "Pay now to settle the next charge early, or wait — we'll remind you again when the period closes.";
+        return this.t().accBannerNeutralBody;
     }
   });
 
   readonly buttonLabel = computed(() => {
-    if (this.store.billingAccessBlocked()) return 'Pay now';
+    if (this.store.billingAccessBlocked()) return this.t().accBannerPay;
     switch (this.preferenceVariant()) {
       case 'auto-with-pm':
-        return 'Manage billing';
+        return this.t().accBannerManage;
       case 'auto-no-pm':
-        return 'Add card';
+        return this.t().accBannerAddCard;
       default:
-        return 'Pay now';
+        return this.t().accBannerPay;
     }
   });
 

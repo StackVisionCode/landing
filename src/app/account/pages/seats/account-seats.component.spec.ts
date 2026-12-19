@@ -1,3 +1,4 @@
+import { TranslationStore } from '@core/i18n/translation.store';
 import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { HttpErrorResponse } from '@angular/common/http';
@@ -183,6 +184,41 @@ describe('AccountSeatsComponent', () => {
   }
 
   afterEach(() => TestBed.resetTestingModule());
+
+  it('muestra el estado del asiento en el idioma del usuario', () => {
+    const { component } = create(subscription());
+    const seat = (status: string) => ({ id: 's', type: 'Standard', status, nextRenewalAtUtc: null, autoRenew: true });
+
+    TestBed.inject(TranslationStore).setLang('es');
+    expect(component.seatStatusLabel(seat('Suspended'))).toBe('Suspendido');
+    TestBed.inject(TranslationStore).setLang('en');
+    expect(component.seatStatusLabel(seat('Suspended'))).toBe('Suspended');
+    expect(component.seatStatusLabel(seat('Nuevo'))).toBe('Nuevo');
+  });
+
+  it('agrupa los asientos iguales y deja uno a uno los que hay que pagar', () => {
+    const seat = (id: string, status: string) => ({
+      id,
+      type: 'Standard',
+      status,
+      nextRenewalAtUtc: '2026-10-01T00:00:00Z',
+      autoRenew: true,
+    });
+    const { component } = create(subscription(), null, {
+      seats: vi.fn(() =>
+        of({
+          items: [seat('a', 'Active'), seat('b', 'Suspended'), seat('c', 'Active'), seat('d', 'Suspended')],
+          totalCount: 4,
+        }),
+      ),
+    });
+
+    expect(component.seatGroups().map(group => [group.seat.id, group.count])).toEqual([
+      ['a', 2],
+      ['b', 1],
+      ['d', 1],
+    ]);
+  });
 
   it('muestra el uso de asientos y el desglose del plan', () => {
     const { component } = create(subscription());

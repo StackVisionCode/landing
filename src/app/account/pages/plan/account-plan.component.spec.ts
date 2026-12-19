@@ -149,6 +149,25 @@ describe('AccountPlanComponent', () => {
 
   afterEach(() => TestBed.resetTestingModule());
 
+  it('solo destaca el siguiente plan hacia arriba', () => {
+    const { component } = create({}, null, [
+      plan('starter', 19, 3, 1),
+      plan('pro', 49, 10, 2),
+      plan('firm', 99, 20, 3),
+      plan('enterprise', 199, 50, 4),
+    ]);
+
+    expect(component.columns().filter(option => component.isNextUp(option)).map(option => option.code)).toEqual(['firm']);
+  });
+
+  it('con el acceso cortado no destaca ningún plan: lo primero es renovar', () => {
+    const blocked = subscription();
+    blocked.plan.billingAccessBlocked = true;
+    const { component } = create({ get: vi.fn(() => of(blocked)) }, null, [plan('pro', 49, 10, 2), plan('firm', 99, 20, 3)]);
+
+    expect(component.columns().some(option => component.isNextUp(option))).toBe(false);
+  });
+
   describe('cobro automático', () => {
     // El permiso se firmó con el plan anterior ($39): tras subir de plan se cobra el precio vigente.
     const automatic = {

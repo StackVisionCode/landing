@@ -67,7 +67,7 @@ import { payButtonLabel, paymentMethodHint, paymentMethodIcon, paymentMethodName
               <div class="h-16 animate-pulse rounded-xl bg-sand"></div>
             </div>
           } @else if (options().length === 0) {
-            <p role="alert" class="mt-5 rounded-xl border border-twilight/30 bg-sand px-4 py-3 text-[13px] font-medium text-twilight">
+            <p role="alert" class="mt-5 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-[13px] font-medium text-red-800">
               {{ t().accPaymentPickerEmpty }}
             </p>
           } @else {
@@ -116,7 +116,7 @@ import { payButtonLabel, paymentMethodHint, paymentMethodIcon, paymentMethodName
             <button
               type="button"
               (click)="cancel()"
-              class="rounded-lg border border-line bg-white px-4 py-2.5 text-[13px] font-semibold text-twilight hover:bg-cream focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star focus-visible:ring-offset-2"
+              class="acc-btn acc-btn-secondary"
             >
               {{ t().accPaymentPickerCancel }}
             </button>
@@ -124,7 +124,7 @@ import { payButtonLabel, paymentMethodHint, paymentMethodIcon, paymentMethodName
               type="button"
               (click)="confirm()"
               [disabled]="!canConfirm()"
-              class="rounded-lg bg-twilight px-4 py-2.5 text-[13px] font-semibold text-white hover:bg-star disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-star focus-visible:ring-offset-2"
+              class="acc-btn acc-btn-primary"
             >
               {{ confirmLabel() }}
             </button>
