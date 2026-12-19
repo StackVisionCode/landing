@@ -14,7 +14,7 @@
   }
 
   @if (buyError(); as error) {
-    <p role="alert" class="mt-4 rounded-xl border border-twilight/40 bg-sand px-4 py-3 text-sm text-twilight">{{ error }}</p>
+    <p role="alert" class="mt-4 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-[13px] font-medium text-red-800">{{ error }}</p>
   }
   @if (waiting()) {
     <p role="status" class="mt-2 text-xs font-medium text-muted">{{ waitLabel() }}</p>
@@ -35,7 +35,7 @@
       <div class="mt-3 flex flex-wrap gap-2">
         @if (checkout.checkoutUrl) {
           <button type="button" (click)="resumeCheckout(checkout)" [disabled]="cancellingId() !== null"
-            class="rounded-lg bg-twilight px-4 py-2 text-[13px] font-semibold text-white hover:bg-star disabled:opacity-60">
+            class="acc-btn acc-btn-primary">
             {{
               providerNameOf(checkout)
                 ? t().accCheckoutResumeWith.replace('{provider}', providerNameOf(checkout))
@@ -46,12 +46,12 @@
         @if (otherOptionFor(checkout)) {
           <button type="button" (click)="payWithOtherProvider(checkout)"
             [disabled]="cancellingId() !== null || buyingCode() !== null"
-            class="rounded-lg border border-twilight/40 bg-white px-4 py-2 text-[13px] font-semibold text-twilight hover:bg-cream disabled:opacity-60">
+            class="acc-btn acc-btn-secondary">
             {{ t().accCheckoutPayWithOther.replace('{provider}', otherProviderNameFor(checkout)) }}
           </button>
         }
         <button type="button" (click)="openCancelConfirm(checkout.intentId)" [disabled]="cancellingId() !== null"
-          class="rounded-lg border border-line bg-white px-4 py-2 text-[13px] font-semibold text-twilight hover:bg-cream disabled:opacity-60">
+          class="acc-btn acc-btn-quiet">
           {{ cancellingId() === checkout.intentId ? t().accAddOnsCancelling : t().accAddOnsCancelPending }}
         </button>
       </div>
@@ -60,7 +60,7 @@
   @if (cancelNotice(); as notice) {
     <p role="status"
       [class]="notice.kind === 'error'
-        ? 'mt-2 rounded-lg border border-twilight/30 bg-sand px-3 py-2 text-[13px] font-medium text-twilight'
+        ? 'mt-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-[13px] font-medium text-red-800'
         : 'mt-2 rounded-lg border border-line bg-sand px-3 py-2 text-[13px] text-twilight'">
       @if (notice.kind === 'ok') { {{ t().accAddOnsCancelledToast }} }
       @else if (notice.kind === 'already') { {{ t().accAddOnsCancelAlready }} }
@@ -74,7 +74,7 @@
     <div class="mt-6 rounded-xl border border-line bg-white p-8 text-center">
       <p class="text-sm text-muted">{{ t().accLoadError }}</p>
       <button type="button" (click)="load()"
-        class="mt-4 rounded-lg bg-twilight px-4 py-2 text-[13px] font-semibold text-white hover:bg-star">
+        class="acc-btn acc-btn-primary mt-4">
         {{ t().accRetry }}
       </button>
     </div>
@@ -85,15 +85,15 @@
   } @else {
     <!-- Una sola tabla: complemento, estado, precio y acción. Orden: lo que ya tienes primero, luego lo que puedes añadir. -->
     <article class="mt-6 overflow-hidden rounded-xl border border-line bg-white">
-      <div class="hidden grid-cols-[minmax(0,1fr)_190px_150px_170px] gap-4 bg-cream px-5 py-2.5 text-[11px] font-bold uppercase tracking-wide text-muted md:grid">
+      <div class="hidden grid-cols-[minmax(0,1fr)_160px_140px_270px] gap-4 bg-cream px-5 py-2.5 text-xs font-semibold text-muted md:grid">
         <span>{{ t().accAddOnsTitle }}</span>
         <span>{{ t().accBillingStatus }}</span>
-        <span>{{ t().accBillingAmount }}</span>
+        <span class="text-right">{{ t().accBillingAmount }}</span>
         <span></span>
       </div>
       <ul class="divide-y divide-line md:border-t md:border-line">
         @for (addOn of included(); track addOn.code) {
-          <li class="grid items-center gap-x-4 gap-y-2 px-5 py-3.5 md:grid-cols-[minmax(0,1fr)_190px_150px_170px]">
+          <li class="grid items-center gap-x-4 gap-y-2 px-5 py-3.5 md:grid-cols-[minmax(0,1fr)_160px_140px_270px]">
             <div class="flex min-w-0 items-center gap-3">
               <span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-sand text-star">
                 <ion-icon name="extension-puzzle-outline" class="text-base"></ion-icon>
@@ -105,14 +105,14 @@
                 }
               </div>
             </div>
-            <span class="w-fit rounded-md bg-cream px-2.5 py-0.5 text-xs font-semibold text-muted">{{ t().accAddOnsIncludedGroup }}</span>
-            <span class="text-sm text-muted">—</span>
+            <span class="acc-chip acc-chip-neutral">{{ t().accAddOnsIncludedGroup }}</span>
+            <span class="hidden text-right text-sm text-muted md:block">—</span>
             <span></span>
           </li>
         }
 
         @for (addOn of active(); track addOn.code) {
-          <li class="grid items-center gap-x-4 gap-y-2 px-5 py-3.5 md:grid-cols-[minmax(0,1fr)_190px_150px_170px]">
+          <li class="grid items-center gap-x-4 gap-y-2 px-5 py-3.5 md:grid-cols-[minmax(0,1fr)_160px_140px_270px]">
             <div class="flex min-w-0 items-center gap-3">
               <span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-sand text-star">
                 <ion-icon name="extension-puzzle-outline" class="text-base"></ion-icon>
@@ -132,14 +132,14 @@
                 }
               </div>
             </div>
-            <span class="inline-flex w-fit items-center gap-1.5 rounded-md bg-sand px-2.5 py-0.5 text-xs font-semibold text-star">
+            <span class="acc-chip acc-chip-ok">
               <span class="h-1.5 w-1.5 rounded-full bg-star"></span>
               {{ t().accOvAddOnActive }}
             </span>
-            <span class="text-sm font-semibold text-twilight">{{ priceLabel(addOn) }}</span>
-            <span class="md:text-right">
+            <span class="text-sm font-semibold text-twilight tabular-nums md:text-right">{{ priceLabel(addOn) }}</span>
+            <span class="flex flex-wrap items-center gap-3 md:flex-nowrap md:justify-end">
               @if (addOn.canStack) {
-                <span class="mr-2 inline-flex items-center gap-1.5 align-middle">
+                <span class="inline-flex items-center gap-1.5">
                   <button type="button" (click)="setQuantity(addOn, quantityOf(addOn) - 1)" [disabled]="quantityOf(addOn) <= 1"
                     [attr.aria-label]="t().accAddOnDecrease"
                     class="grid h-8 w-8 place-items-center rounded-full border border-line text-twilight disabled:opacity-40">&minus;</button>
@@ -153,7 +153,7 @@
               }
               @if (addOn.canStack) {
                 <button type="button" (click)="buy(addOn)" [disabled]="buyingCode() !== null || waiting()"
-                  class="rounded-lg border border-line bg-white px-3.5 py-2 text-[13px] font-semibold text-twilight hover:bg-cream disabled:opacity-60">
+                  class="acc-btn acc-btn-secondary shrink-0 whitespace-nowrap">
                   {{ buyingCode() === addOn.code ? t().accAddOnBuying : t().accAddOnBuyAnother }}
                 </button>
               }
@@ -163,7 +163,7 @@
 
         <!-- En pausa por TaxOffix: no se cobra, no se compra y la fecha se corre al volver. -->
         @for (addOn of paused(); track addOn.code) {
-          <li class="grid items-center gap-x-4 gap-y-2 px-5 py-3.5 md:grid-cols-[minmax(0,1fr)_190px_150px_170px]">
+          <li class="grid items-center gap-x-4 gap-y-2 px-5 py-3.5 md:grid-cols-[minmax(0,1fr)_160px_140px_270px]">
             <div class="flex min-w-0 items-center gap-3">
               <span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-amber-50 text-amber-700">
                 <ion-icon name="pause-circle-outline" class="text-base"></ion-icon>
@@ -176,17 +176,17 @@
                 }
               </div>
             </div>
-            <span class="inline-flex w-fit items-center gap-1.5 rounded-md bg-amber-50 px-2.5 py-0.5 text-xs font-semibold text-amber-900">
+            <span class="acc-chip acc-chip-warn">
               <ion-icon name="pause" class="text-[11px]" aria-hidden="true"></ion-icon>
               {{ t().accAddOnPausedBadge }}
             </span>
-            <span class="text-sm text-muted">—</span>
+            <span class="hidden text-right text-sm text-muted md:block">—</span>
             <span></span>
           </li>
         }
 
         @for (addOn of available(); track addOn.code) {
-          <li class="grid items-center gap-x-4 gap-y-2 px-5 py-3.5 md:grid-cols-[minmax(0,1fr)_190px_150px_170px]">
+          <li class="grid items-center gap-x-4 gap-y-2 px-5 py-3.5 md:grid-cols-[minmax(0,1fr)_160px_140px_270px]">
             <div class="flex min-w-0 items-center gap-3">
               <span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-sand text-star">
                 <ion-icon name="extension-puzzle-outline" class="text-base"></ion-icon>
@@ -201,11 +201,11 @@
                 }
               </div>
             </div>
-            <span class="w-fit rounded-md border border-line px-2.5 py-0.5 text-xs font-semibold text-twilight">{{ t().accOvAddOnAvailable }}</span>
-            <span class="text-sm font-semibold text-twilight">{{ priceLabel(addOn) }}</span>
-            <span class="md:text-right">
+            <span class="acc-chip border border-line text-twilight">{{ t().accOvAddOnAvailable }}</span>
+            <span class="text-sm font-semibold text-twilight tabular-nums md:text-right">{{ priceLabel(addOn) }}</span>
+            <span class="flex flex-wrap items-center gap-3 md:flex-nowrap md:justify-end">
               @if (addOn.canStack) {
-                <span class="mr-2 inline-flex items-center gap-1.5 align-middle">
+                <span class="inline-flex items-center gap-1.5">
                   <button type="button" (click)="setQuantity(addOn, quantityOf(addOn) - 1)" [disabled]="quantityOf(addOn) <= 1"
                     [attr.aria-label]="t().accAddOnDecrease"
                     class="grid h-8 w-8 place-items-center rounded-full border border-line text-twilight disabled:opacity-40">&minus;</button>
@@ -218,7 +218,7 @@
                 </span>
               }
               <button type="button" (click)="buy(addOn)" [disabled]="buyingCode() !== null || waiting()"
-                class="w-full rounded-lg bg-twilight px-3.5 py-2 text-[13px] font-semibold text-white hover:bg-star disabled:opacity-60 md:w-auto">
+                class="acc-btn acc-btn-secondary shrink-0 whitespace-nowrap">
                 {{ buyingCode() === addOn.code ? t().accAddOnBuying : t().accAddOnBuy }}
               </button>
             </span>
@@ -226,7 +226,7 @@
         }
 
         @for (addOn of blocked(); track addOn.code) {
-          <li class="grid items-center gap-x-4 gap-y-2 bg-cream/60 px-5 py-3.5 md:grid-cols-[minmax(0,1fr)_190px_150px_170px]">
+          <li class="grid items-center gap-x-4 gap-y-2 bg-cream/60 px-5 py-3.5 md:grid-cols-[minmax(0,1fr)_160px_140px_270px]">
             <div class="flex min-w-0 items-center gap-3">
               <span class="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-cream text-muted">
                 <ion-icon name="lock-closed-outline" class="text-base"></ion-icon>
@@ -236,15 +236,12 @@
                 <p class="text-xs text-muted" data-blocked-reason>{{ blockedHint(addOn) }}</p>
               </div>
             </div>
-            <span class="w-fit rounded-md bg-cream px-2.5 py-0.5 text-xs font-semibold text-muted">{{ t().accAddOnsBlockedBadge }}</span>
-            <span class="text-sm text-muted">{{ priceLabel(addOn) }}</span>
+            <span class="acc-chip acc-chip-neutral">{{ t().accAddOnsBlockedBadge }}</span>
+            <span class="text-sm text-muted tabular-nums md:text-right">{{ priceLabel(addOn) }}</span>
             <span></span>
           </li>
         }
       </ul>
-      @if (included().length) {
-        <p class="border-t border-line px-5 py-3 text-xs text-muted">{{ t().accAddOnsIncludedHint }}</p>
-      }
     </article>
   }
 </section>

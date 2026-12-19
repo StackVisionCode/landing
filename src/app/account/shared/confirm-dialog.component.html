@@ -16,7 +16,7 @@
           type="button"
           (click)="dismiss()"
           [disabled]="submitting()"
-          class="rounded-lg border border-line bg-white px-4 py-2 text-[13px] font-semibold text-twilight hover:bg-cream disabled:opacity-60"
+          class="acc-btn acc-btn-secondary"
         >
           {{ cancelLabel() }}
         </button>
@@ -24,7 +24,7 @@
           type="button"
           (click)="confirm()"
           [disabled]="submitting()"
-          [class]="'rounded-lg px-4 py-2 text-[13px] font-semibold disabled:opacity-60 ' + confirmClasses()"
+          [class]="'acc-btn ' + confirmClasses()"
         >
           {{ confirmLabel() }}
         </button>
