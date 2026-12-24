@@ -21,16 +21,16 @@
       </div>
 
       @if (error(); as message) {
-        <p role="alert" class="rounded-lg border border-twilight/40 bg-sand px-4 py-3 text-sm text-twilight">{{ message }}</p>
+        <p role="alert" class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-[13px] font-medium text-red-800">{{ message }}</p>
       }
 
       <div class="flex justify-end gap-3 pt-1">
         <button type="button" (click)="dismiss()"
-          class="rounded-lg border border-line bg-white px-4 py-2 text-[13px] font-semibold text-twilight hover:bg-cream">
+          class="acc-btn acc-btn-secondary">
           {{ t().accStepUpCancel }}
         </button>
         <button type="submit" [disabled]="submitting() || !password()"
-          class="rounded-lg bg-twilight px-4 py-2 text-[13px] font-semibold text-white hover:bg-star disabled:opacity-60">
+          class="acc-btn acc-btn-primary">
           {{ submitting() ? t().accStepUpConfirming : t().accStepUpConfirm }}
         </button>
       </div>

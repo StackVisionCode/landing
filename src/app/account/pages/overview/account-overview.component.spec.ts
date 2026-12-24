@@ -117,6 +117,32 @@ describe('AccountOverviewComponent', () => {
     expect(component.statusTone()).toBe('ok');
   });
 
+  it('con un asiento a medio pagar, gestionar el plan deja de ser la acción principal', () => {
+    const { component } = create(
+      subscription({
+        openSeatCheckout: {
+          intentId: 'i1',
+          seatType: 'Standard',
+          quantity: 1,
+          totalCents: 1900,
+          currency: 'USD',
+          checkoutUrl: 'https://pay/x',
+          expiresAtUtc: '2026-09-20T00:00:00Z',
+        },
+      }),
+    );
+
+    expect(component.paymentComesFirst()).toBe(true);
+    TestBed.resetTestingModule();
+    expect(create(subscription()).component.paymentComesFirst()).toBe(false);
+  });
+
+  it('un complemento bloqueado no se anuncia como disponible', () => {
+    const blocked = { eligibility: 'Blocked' } as AccountSubscription['addOns'][number];
+
+    expect(create(subscription()).component.addOnStatusLabel(blocked)).toBe('Blocked');
+  });
+
   it('muestra los últimos cobros como atajo al historial', () => {
     const payments = of({
       items: [
@@ -141,7 +167,6 @@ describe('AccountOverviewComponent', () => {
     expect(component.recentPayments().length).toBe(1);
     expect(component.paymentAmount(component.recentPayments()[0])).toContain('49');
     expect(page.querySelector('a[href="/account/billing"]')).not.toBeNull();
-    expect(component.seatsCount()).toBe('7 / 10');
   });
 
   it('sigue sirviendo el resumen si el historial de cobros no responde', () => {

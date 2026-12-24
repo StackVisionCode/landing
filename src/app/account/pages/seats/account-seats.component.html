@@ -45,74 +45,85 @@
       <button
         type="button"
         (click)="load()"
-        class="mt-4 rounded-lg bg-twilight px-4 py-2 text-[13px] font-semibold text-white hover:bg-star"
+        class="acc-btn acc-btn-primary mt-4"
       >
         {{ t().accRetry }}
       </button>
     </div>
   } @else {
     <div class="mt-6 space-y-4">
-      <!-- Uso -->
-      <article
-        class="grid divide-line rounded-xl border border-line bg-white sm:grid-cols-3 sm:divide-x"
-      >
-        <div class="p-5">
-          <p class="text-sm font-semibold text-twilight">{{ usageLabel() }}</p>
-          <div class="mt-3 h-2 overflow-hidden rounded-full bg-sand">
-            <div class="h-2 rounded-full bg-star" [style.width.%]="usagePercent()"></div>
+      <!-- Compra a medias: bloquea comprar más, así que va lo primero. -->
+      @if (pendingCheckout(); as pending) {
+        <article class="rounded-xl border border-line bg-sand p-5">
+          <h2 class="text-sm font-semibold text-twilight">{{ t().accSeatsPendingTitle }}</h2>
+          <p class="mt-1 text-[13px] text-muted">
+            {{ pendingLabel() }}
+            @if (pendingProviderName()) {
+              {{ t().accCheckoutStartedWith.replace('{provider}', pendingProviderName()) }}
+            }
+          </p>
+          <div class="mt-4 flex flex-wrap gap-3">
+            <a
+              [href]="pending.checkoutUrl"
+              class="acc-btn acc-btn-primary"
+            >
+              {{
+                pendingProviderName()
+                  ? t().accCheckoutResumeWith.replace('{provider}', pendingProviderName())
+                  : t().accSeatsPendingResume
+              }}
+            </a>
+            @if (otherProviderOption()) {
+              <button
+                type="button"
+                (click)="payWithOtherProvider()"
+                [disabled]="buying() || cancelling()"
+                class="acc-btn acc-btn-secondary"
+              >
+                {{ t().accCheckoutPayWithOther.replace('{provider}', otherProviderName()) }}
+              </button>
+            }
+            <button
+              type="button"
+              (click)="openCancelConfirm()"
+              [disabled]="cancelling()"
+              class="acc-btn acc-btn-quiet"
+            >
+              {{ cancelling() ? t().accSeatsCancelling : t().accSeatsCancelPending }}
+            </button>
           </div>
-        </div>
-        <div class="p-5">
+        </article>
+      }
+      @if (cancelNotice(); as notice) {
+        <p
+          role="status"
+          [class]="
+            notice.kind === 'error'
+              ? 'mt-2 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-[13px] font-medium text-red-800'
+              : 'mt-2 rounded-lg border border-line bg-sand px-3 py-2 text-[13px] text-twilight'
+          "
+        >
+          @if (notice.kind === 'ok') {
+            {{ t().accSeatsCancelledToast }}
+          } @else if (notice.kind === 'already') {
+            {{ t().accSeatsCancelAlready }}
+          } @else {
+            {{ t().accSeatsCancelErrorToast }}
+          }
+        </p>
+      }
+      <!-- Uso, en una sola ficha. El estado solo se desglosa si hay algo vencido o suspendido. -->
+      <article class="rounded-xl border border-line bg-white p-5">
+        <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <p class="text-xl font-semibold text-twilight tabular-nums">{{ usageLabel() }}</p>
           <p class="text-[13px] text-muted">{{ breakdownLabel() }}</p>
         </div>
-        <div class="p-5">
-          <p class="text-xs text-muted">{{ t().accSeatsPurchasedTitle }}</p>
-          <p class="mt-1 text-xl font-semibold text-twilight">{{ purchasedCount() }}</p>
-        </div>
-      </article>
-
-      <!-- Breakdown de estado por seat Standard: visibilidad del cupo (B4.a). Only paints when there is
-           something to show; Portal/Signature no cuentan por política de producto. -->
-      <article class="rounded-xl border border-line bg-white p-5">
-        <p class="text-xs font-semibold text-muted">{{ t().accSeatsStatusBreakdownTitle }}</p>
-        <div class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-[13px] text-twilight">
-          <span class="flex items-center gap-1.5">
-            <span class="inline-block h-2 w-2 rounded-full bg-azure" aria-hidden="true"></span>
-            {{
-              t().accSeatsStatusActive.replace(
-                '{count}',
-                standardStatusBreakdown().active.toString()
-              )
-            }}
-          </span>
-          @if (standardStatusBreakdown().pastDue > 0) {
-            <span class="flex items-center gap-1.5">
-              <span
-                class="inline-block h-2 w-2 rounded-full bg-amber-500"
-                aria-hidden="true"
-              ></span>
-              {{
-                t().accSeatsStatusPastDue.replace(
-                  '{count}',
-                  standardStatusBreakdown().pastDue.toString()
-                )
-              }}
-            </span>
-          }
-          @if (standardStatusBreakdown().suspended > 0) {
-            <span class="flex items-center gap-1.5">
-              <span class="inline-block h-2 w-2 rounded-full bg-red-500" aria-hidden="true"></span>
-              {{
-                t().accSeatsStatusSuspended.replace(
-                  '{count}',
-                  standardStatusBreakdown().suspended.toString()
-                )
-              }}
-            </span>
-          }
+        <div class="mt-3 h-2 overflow-hidden rounded-full bg-sand">
+          <div class="h-2 rounded-full bg-star" [style.width.%]="usagePercent()"></div>
         </div>
         @if (hasStandardAttention()) {
-          <p class="mt-2 text-xs text-muted">
+          <p class="mt-3 flex items-start gap-2 text-[13px] font-medium text-red-700">
+            <ion-icon name="alert-circle-outline" class="mt-0.5 shrink-0 text-base" aria-hidden="true"></ion-icon>
             {{
               t()
                 .accSeatsStatusAttention.replace(
@@ -126,7 +137,7 @@
       </article>
 
       <!-- Comprados y compra van antes de la tabla del equipo: es lo que el diseño pone arriba. -->
-      <div class="grid gap-4 lg:grid-cols-2">
+      <div class="grid items-start gap-4 lg:grid-cols-2">
         <!-- Asientos comprados -->
         <article class="rounded-xl border border-line bg-white p-5">
           <h2 class="text-sm font-semibold text-twilight">{{ t().accSeatsPurchasedTitle }}</h2>
@@ -142,24 +153,30 @@
             </div>
           } @else {
             <ul class="mt-3 divide-y divide-line">
-              @for (seat of seats(); track seat.id) {
+              @for (group of seatGroups(); track group.seat.id) {
+                @let seat = group.seat;
                 <li class="flex flex-wrap items-center justify-between gap-2 py-3">
                   <div class="min-w-0">
-                    <p class="text-[13px] font-semibold text-twilight">{{ seat.type }}</p>
+                    <p class="text-[13px] font-semibold text-twilight">
+                      {{ seat.type }}
+                      @if (group.count > 1) {
+                        <span class="font-normal text-muted">× {{ group.count }}</span>
+                      }
+                    </p>
                     @if (seatRenewalLabel(seat); as renewal) {
                       <p class="text-xs text-muted">{{ renewal }}</p>
                     }
                   </div>
                   <div class="flex items-center gap-2">
-                    <span class="rounded-full bg-sand px-3 py-1 text-xs font-semibold text-muted">
-                      {{ seat.status }}
+                    <span [class]="'acc-chip ' + (canReactivate(seat) ? 'acc-chip-danger' : 'acc-chip-ok')">
+                      {{ seatStatusLabel(seat) }}
                     </span>
                     @if (canReactivate(seat)) {
                       <button
                         type="button"
                         (click)="startReactivation(seat)"
                         [disabled]="reactivatingSeatId() !== null || waiting()"
-                        class="rounded-lg bg-twilight px-3 py-1.5 text-xs font-semibold text-white hover:bg-star disabled:opacity-60"
+                        class="acc-btn acc-btn-sm acc-btn-secondary"
                       >
                         {{
                           reactivatingSeatId() === seat.id
@@ -176,7 +193,7 @@
           @if (reactivationError(); as error) {
             <p
               role="alert"
-              class="mt-3 rounded-lg border border-twilight/30 bg-sand px-3 py-2 text-[13px] font-medium text-twilight"
+              class="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-[13px] font-medium text-red-800"
             >
               {{ error }}
             </p>
@@ -187,8 +204,8 @@
         <article class="rounded-xl border border-line bg-white p-5">
           <h2 class="text-sm font-semibold text-twilight">{{ t().accSeatsBuyTitle }}</h2>
 
-          <div class="mt-4 flex flex-wrap items-end justify-between gap-3">
-            <label for="seat-quantity" class="text-xs text-muted">{{ t().accSeatsQuantity }}</label>
+          <label for="seat-quantity" class="mt-4 block text-[13px] text-muted">{{ t().accSeatsQuantity }}</label>
+          <div class="mt-1.5 flex flex-wrap items-center gap-3">
             <div class="flex items-center overflow-hidden rounded-lg border border-line bg-white">
               <button
                 type="button"
@@ -216,15 +233,15 @@
                 <ion-icon name="add-outline"></ion-icon>
               </button>
             </div>
+            <button
+              type="button"
+              (click)="getQuote()"
+              [disabled]="quoting() || quantity() < 1 || waiting()"
+              class="acc-btn acc-btn-secondary"
+            >
+              {{ quoting() ? t().accSeatsQuoteLoading : t().accSeatsGetQuote }}
+            </button>
           </div>
-          <button
-            type="button"
-            (click)="getQuote()"
-            [disabled]="quoting() || quantity() < 1 || waiting()"
-            class="mt-3 w-full rounded-lg border border-line bg-white px-4 py-2 text-[13px] font-semibold text-twilight hover:bg-cream disabled:opacity-60"
-          >
-            {{ quoting() ? t().accSeatsQuoteLoading : t().accSeatsGetQuote }}
-          </button>
 
           @if (quote(); as priced) {
             <div class="mt-4 border-t border-line pt-4">
@@ -241,7 +258,7 @@
                 type="button"
                 (click)="buy()"
                 [disabled]="buying() || waiting()"
-                class="mt-4 w-full rounded-lg bg-twilight px-4 py-2 text-[13px] font-semibold text-white hover:bg-star disabled:opacity-60"
+                class="acc-btn acc-btn-primary mt-4 w-full"
               >
                 {{ buying() ? t().accSeatsBuying : t().accSeatsBuy }}
               </button>
@@ -251,7 +268,7 @@
           @if (buyError(); as error) {
             <p
               role="alert"
-              class="mt-3 rounded-lg border border-twilight/30 bg-sand px-3 py-2 text-[13px] font-medium text-twilight"
+              class="mt-3 rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-[13px] font-medium text-red-800"
             >
               {{ error }}
             </p>
@@ -274,15 +291,15 @@
           @if (slotReport(); as report) {
             <div class="flex flex-wrap gap-x-5 gap-y-2 text-xs">
               <span
-                ><strong class="text-twilight">{{ report.effectiveCap }}</strong>
+                ><strong class="text-twilight tabular-nums">{{ report.effectiveCap }}</strong>&ngsp;
                 <span class="text-muted">{{ t().accSeatsEffectiveCap }}</span></span
               >
               <span
-                ><strong class="text-twilight">{{ report.slots.length }}</strong>
+                ><strong class="text-twilight tabular-nums">{{ report.slots.length }}</strong>&ngsp;
                 <span class="text-muted">{{ t().accSeatsActiveUsers }}</span></span
               >
               <span
-                ><strong class="text-twilight">{{ gatedUsers().length }}</strong>
+                ><strong class="text-twilight tabular-nums">{{ gatedUsers().length }}</strong>&ngsp;
                 <span class="text-muted">{{ t().accSeatsOverLimit }}</span></span
               >
             </div>
@@ -295,7 +312,7 @@
             <button
               type="button"
               (click)="refreshSlotReport()"
-              class="mt-3 rounded-lg border border-line bg-white px-3 py-2 text-xs font-semibold text-twilight hover:bg-cream"
+              class="acc-btn acc-btn-secondary acc-btn-sm mt-3"
             >
               {{ t().accRetry }}
             </button>
@@ -311,13 +328,13 @@
                   <p class="mt-0.5 text-xs text-muted">{{ t().accSeatsOverCapBody }}</p>
                 </div>
                 <span
-                  class="rounded-full px-3 py-1 text-xs font-semibold"
+                  class="acc-chip"
                   [class]="
                     isShadowMode()
-                      ? 'bg-amber-100 text-amber-800'
+                      ? 'acc-chip-warn'
                       : report.mode === 'Enforce'
-                        ? 'bg-red-100 text-red-700'
-                        : 'bg-slate-100 text-slate-700'
+                        ? 'acc-chip-danger'
+                        : 'acc-chip-neutral'
                   "
                 >
                   {{
@@ -351,48 +368,46 @@
           }
 
           <div class="overflow-x-auto">
-            <table class="w-full min-w-[680px] border-collapse text-left">
+            <!-- Nombre y correo van juntos: no se ordenan por separado y así la tabla cabe en el móvil. -->
+            <table class="w-full border-collapse text-left">
               <thead class="bg-cream text-xs font-semibold text-muted">
                 <tr>
-                  <th class="px-5 py-3">{{ t().accSeatsRosterName }}</th>
-                  <th class="px-4 py-3">{{ t().accSeatsRosterEmail }}</th>
-                  <th class="px-4 py-3">{{ t().accSeatsRosterStatus }}</th>
-                  <th class="px-4 py-3 text-center">{{ t().accSeatsRosterSlot }}</th>
-                  <th class="px-5 py-3 text-right">{{ t().accSeatsRosterActions }}</th>
+                  <th scope="col" class="w-px whitespace-nowrap py-3 pl-5 pr-2 text-right">{{ t().accSeatsRosterSlot }}</th>
+                  <th scope="col" class="px-3 py-3">{{ t().accSeatsRosterName }}</th>
+                  <th scope="col" class="hidden px-3 py-3 sm:table-cell">{{ t().accSeatsRosterStatus }}</th>
+                  <th scope="col" class="py-3 pl-3 pr-5 text-right">
+                    <span class="sr-only sm:not-sr-only">{{ t().accSeatsRosterActions }}</span>
+                  </th>
                 </tr>
               </thead>
               <tbody class="divide-y divide-line text-[13px]">
                 @for (slot of report.slots; track slot.userId) {
                   <tr>
-                    <td class="px-5 py-3 font-semibold text-twilight">
-                      <span>{{ slot.fullName }}</span>
-                      @if (slot.isOwner) {
-                        <span
-                          class="ml-2 rounded-full bg-sand px-2 py-0.5 text-[11px] font-semibold text-muted"
-                          >{{ t().accSeatsOwner }}</span
-                        >
+                    <td class="py-3 pl-5 pr-2 text-right text-muted tabular-nums">{{ slot.slotIndex }}</td>
+                    <td class="px-3 py-3">
+                      <p class="font-semibold text-twilight">
+                        {{ slot.fullName }}
+                        @if (slot.isOwner) {
+                          <span class="acc-chip acc-chip-neutral ml-1">{{ t().accSeatsOwner }}</span>
+                        }
+                      </p>
+                      <p class="text-xs text-muted [overflow-wrap:anywhere]">{{ slot.email }}</p>
+                      @if (slot.isGated) {
+                        <span class="acc-chip acc-chip-danger mt-1 sm:hidden">{{ t().accSeatsGatedAccess }}</span>
                       }
                     </td>
-                    <td class="px-4 py-3 text-muted">{{ slot.email }}</td>
-                    <td class="px-4 py-3">
-                      <span
-                        class="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold"
-                        [class]="
-                          slot.isGated ? 'bg-red-50 text-red-700' : 'bg-emerald-50 text-emerald-700'
-                        "
-                      >
-                        <span
-                          class="h-1.5 w-1.5 rounded-full"
-                          [class]="slot.isGated ? 'bg-red-500' : 'bg-emerald-500'"
-                          aria-hidden="true"
-                        ></span>
-                        {{ slot.isGated ? t().accSeatsGatedAccess : t().accSeatsActiveAccess }}
-                      </span>
+                    <td class="hidden px-3 py-3 sm:table-cell">
+                      <!-- Lo normal no llama la atención; solo se marca a quien se queda fuera. -->
+                      @if (slot.isGated) {
+                        <span class="acc-chip acc-chip-danger">
+                          <span class="h-1.5 w-1.5 rounded-full bg-red-500" aria-hidden="true"></span>
+                          {{ t().accSeatsGatedAccess }}
+                        </span>
+                      } @else {
+                        <span class="text-muted">{{ t().accSeatsActiveAccess }}</span>
+                      }
                     </td>
-                    <td class="px-4 py-3 text-center font-semibold text-twilight">
-                      {{ slot.slotIndex }}
-                    </td>
-                    <td class="px-5 py-3 text-right">
+                    <td class="py-3 pl-3 pr-5 text-right">
                       @if (!slot.isOwner && canOverrideSlots()) {
                         <button
                           type="button"
@@ -408,7 +423,7 @@
                   </tr>
                 } @empty {
                   <tr>
-                    <td colspan="5" class="px-5 py-8 text-center text-[13px] text-muted">
+                    <td colspan="4" class="px-5 py-8 text-center text-[13px] text-muted">
                       {{ t().accSeatsRosterEmpty }}
                     </td>
                   </tr>
@@ -419,66 +434,6 @@
         }
       </article>
 
-      <!-- Compra a medias -->
-      @if (pendingCheckout(); as pending) {
-        <article class="rounded-xl border border-line bg-sand p-5">
-          <h2 class="text-sm font-semibold text-twilight">{{ t().accSeatsPendingTitle }}</h2>
-          <p class="mt-1 text-[13px] text-muted">
-            {{ pendingLabel() }}
-            @if (pendingProviderName()) {
-              {{ t().accCheckoutStartedWith.replace('{provider}', pendingProviderName()) }}
-            }
-          </p>
-          <div class="mt-4 flex flex-wrap gap-3">
-            <a
-              [href]="pending.checkoutUrl"
-              class="inline-block rounded-lg bg-twilight px-4 py-2 text-[13px] font-semibold text-white hover:bg-star"
-            >
-              {{
-                pendingProviderName()
-                  ? t().accCheckoutResumeWith.replace('{provider}', pendingProviderName())
-                  : t().accSeatsPendingResume
-              }}
-            </a>
-            @if (otherProviderOption()) {
-              <button
-                type="button"
-                (click)="payWithOtherProvider()"
-                [disabled]="buying() || cancelling()"
-                class="rounded-lg border border-twilight/40 bg-white px-4 py-2 text-[13px] font-semibold text-twilight hover:bg-cream disabled:opacity-60"
-              >
-                {{ t().accCheckoutPayWithOther.replace('{provider}', otherProviderName()) }}
-              </button>
-            }
-            <button
-              type="button"
-              (click)="openCancelConfirm()"
-              [disabled]="cancelling()"
-              class="rounded-lg border border-line bg-white px-4 py-2 text-[13px] font-semibold text-twilight hover:bg-cream disabled:opacity-60"
-            >
-              {{ cancelling() ? t().accSeatsCancelling : t().accSeatsCancelPending }}
-            </button>
-          </div>
-        </article>
-      }
-      @if (cancelNotice(); as notice) {
-        <p
-          role="status"
-          [class]="
-            notice.kind === 'error'
-              ? 'mt-2 rounded-lg border border-twilight/30 bg-sand px-3 py-2 text-[13px] font-medium text-twilight'
-              : 'mt-2 rounded-lg border border-line bg-sand px-3 py-2 text-[13px] text-twilight'
-          "
-        >
-          @if (notice.kind === 'ok') {
-            {{ t().accSeatsCancelledToast }}
-          } @else if (notice.kind === 'already') {
-            {{ t().accSeatsCancelAlready }}
-          } @else {
-            {{ t().accSeatsCancelErrorToast }}
-          }
-        </p>
-      }
     </div>
   }
 </section>
@@ -590,7 +545,7 @@
           (click)="sendToEnd()"
           [disabled]="reorderSaving() || reorderReason().trim().length < 3"
           [title]="t().accSeatsReorderSendToEndHint"
-          class="rounded-lg border border-line bg-white px-4 py-2 text-[13px] font-semibold text-twilight hover:bg-cream disabled:opacity-50"
+          class="acc-btn acc-btn-secondary"
         >
           {{ t().accSeatsReorderSendToEnd }}
         </button>
@@ -599,7 +554,7 @@
             type="button"
             (click)="dismissReorder()"
             [disabled]="reorderSaving()"
-            class="rounded-lg border border-line bg-white px-4 py-2 text-[13px] font-semibold text-twilight hover:bg-cream disabled:opacity-50"
+            class="acc-btn acc-btn-secondary"
           >
             {{ t().accSeatsReorderCancel }}
           </button>
@@ -607,7 +562,7 @@
             type="button"
             (click)="saveReorder()"
             [disabled]="reorderSaving() || reorderReason().trim().length < 3"
-            class="rounded-lg bg-twilight px-4 py-2 text-[13px] font-semibold text-white hover:bg-star disabled:opacity-50"
+            class="acc-btn acc-btn-primary"
           >
             {{ reorderSaving() ? t().accSeatsReorderSaving : t().accSeatsReorderSave }}
           </button>

@@ -32,14 +32,14 @@ import { TranslationStore } from '@core/i18n/translation.store';
           <div class="mt-6 flex gap-3">
             <button
               type="button"
-              class="flex-1 rounded-xl border border-line px-4 py-2.5 text-sm font-semibold text-twilight"
+              class="acc-btn acc-btn-secondary flex-1"
               (click)="expiry.signOutNow()"
             >
               {{ t().accIdleSignOut }}
             </button>
             <button
               type="button"
-              class="flex-1 rounded-xl bg-twilight px-4 py-2.5 text-sm font-semibold text-white"
+              class="acc-btn acc-btn-primary flex-1"
               (click)="expiry.stay()"
             >
               {{ t().accIdleStay }}

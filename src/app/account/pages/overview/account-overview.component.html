@@ -4,18 +4,6 @@
       <h1 class="text-2xl font-semibold tracking-tight text-twilight">{{ t().accOverviewTitle }}</h1>
       <p class="mt-1 text-[13px] text-muted">{{ subtitle() }}</p>
     </div>
-    @if (subscription()) {
-      <div class="flex flex-wrap gap-2">
-        <a routerLink="/account/billing"
-          class="rounded-lg border border-line bg-white px-4 py-2 text-[13px] font-semibold text-twilight hover:bg-cream">
-          {{ t().accOvSeeBilling }}
-        </a>
-        <a routerLink="/account/plan"
-          class="rounded-lg bg-twilight px-4 py-2 text-[13px] font-semibold text-white hover:bg-star">
-          {{ t().accOvManagePlan }}
-        </a>
-      </div>
-    }
   </div>
 
   @if (loading()) {
@@ -31,20 +19,13 @@
       </div>
       <p class="mt-4 text-[13px] text-muted">{{ t().accLoadError }}</p>
       <button type="button" (click)="load()"
-        class="mt-4 rounded-lg bg-twilight px-4 py-2 text-[13px] font-semibold text-white hover:bg-star">
+        class="acc-btn acc-btn-primary mt-4">
         {{ t().accRetry }}
       </button>
     </div>
   } @else if (subscription(); as data) {
     <div class="mt-6 space-y-4">
       <!-- Lo que exige acción va arriba del todo: es lo que el usuario vino a resolver. -->
-      @if (data.plan.billingAccessBlocked) {
-        <div role="alert" class="flex items-start gap-3 rounded-xl bg-twilight px-5 py-4">
-          <ion-icon name="alert-circle" class="mt-0.5 shrink-0 text-lg text-azure"></ion-icon>
-          <p class="text-[13px] font-medium text-white">{{ t().accOvBlocked }}</p>
-        </div>
-      }
-
       <app-paused-notice [capabilities]="data.pausedCapabilities" />
 
       @if (pendingLabel(); as pending) {
@@ -55,7 +36,7 @@
           </div>
           @if (canUndoPending()) {
             <button type="button" (click)="undoPendingChange()" [disabled]="undoing()"
-              class="shrink-0 rounded-lg border border-line bg-white px-3 py-1.5 text-[13px] font-semibold text-twilight hover:bg-cream disabled:opacity-60">
+              class="acc-btn acc-btn-secondary acc-btn-sm shrink-0">
               {{ undoing() ? t().accOvPendingUndoing : t().accOvPendingUndo }}
             </button>
           }
@@ -63,7 +44,7 @@
       }
 
       @if (undoError(); as message) {
-        <p role="alert" class="rounded-xl border border-twilight bg-white px-4 py-3 text-[13px] text-twilight">{{ message }}</p>
+        <p role="alert" class="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-[13px] font-medium text-red-800">{{ message }}</p>
       }
 
       @if (data.openSeatCheckout; as pendingSeats) {
@@ -74,78 +55,52 @@
           </div>
           <div class="flex shrink-0 flex-wrap gap-2">
             <a [href]="pendingSeats.checkoutUrl"
-              class="rounded-lg bg-twilight px-3 py-1.5 text-[13px] font-semibold text-white hover:bg-star">
+              class="acc-btn acc-btn-primary acc-btn-sm">
               {{ t().accOvFinishPayment }}
             </a>
             <a routerLink="/account/seats"
-              class="rounded-lg border border-line bg-white px-3 py-1.5 text-[13px] font-semibold text-twilight hover:bg-cream">
+              class="acc-btn acc-btn-sm acc-btn-quiet">
               {{ t().accSeatsCancelPending }}
             </a>
           </div>
         </div>
       }
 
-      <!-- Métricas -->
-      <article class="grid grid-cols-2 divide-line rounded-xl border border-line bg-white lg:grid-cols-4 lg:divide-x">
-        <div class="min-w-0 px-5 py-4">
-          <p class="text-[11px] font-semibold uppercase tracking-wide text-muted">{{ t().accOvPlanEyebrow }}</p>
-          <p class="mt-1 truncate text-lg font-semibold text-twilight">{{ data.plan.name }}</p>
-          <p class="text-[13px] text-muted">{{ priceLabel() }}</p>
+      <!-- El plan, una sola vez: precio primero, luego cuándo se cobra. -->
+      <article class="rounded-xl border border-line bg-white p-5" [attr.aria-label]="t().accOvPlanEyebrow">
+        <div class="flex flex-wrap items-start justify-between gap-4">
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <h2 class="text-base font-semibold text-twilight">{{ data.plan.name }}</h2>
+              <span [class]="'acc-chip acc-chip-' + statusTone()">{{ statusLabel() }}</span>
+            </div>
+            <p class="mt-2 flex flex-wrap items-baseline gap-x-1.5">
+              <span class="text-3xl font-semibold tracking-tight text-twilight tabular-nums">{{ priceAmount() }}</span>
+              <span class="text-sm text-muted">{{ priceCycle() }}</span>
+            </p>
+            <p class="mt-2 text-[13px] text-twilight">
+              {{ nextDateLabel() }}
+              @if (renewsInLabel(); as countdown) {
+                <span class="text-muted">· {{ countdown }}</span>
+              }
+            </p>
+          </div>
+          <!-- Con un pago pendiente la acción principal es pagar: gestionar el plan baja a secundaria. -->
+          <a routerLink="/account/plan" [class]="'acc-btn ' + (paymentComesFirst() ? 'acc-btn-secondary' : 'acc-btn-primary')">
+            {{ t().accOvManagePlan }}
+          </a>
         </div>
-        <div class="min-w-0 px-5 py-4">
-          <p class="text-[11px] font-semibold uppercase tracking-wide text-muted">{{ t().accOvStatusLabel }}</p>
-          <p class="mt-1 flex items-center gap-2 text-lg font-semibold text-twilight">
-            <span class="h-2 w-2 shrink-0 rounded-full" [class]="statusTone() === 'ok' ? 'bg-star' : 'bg-twilight'"></span>
-            {{ statusLabel() }}
+        @if (data.plan.billingAccessBlocked) {
+          <p role="alert" class="mt-4 flex items-start gap-2 rounded-lg bg-red-50 px-3 py-2 text-[13px] font-medium text-red-800">
+            <ion-icon name="alert-circle-outline" class="mt-0.5 shrink-0 text-base" aria-hidden="true"></ion-icon>
+            {{ t().accOvBlocked }}
           </p>
-        </div>
-        <div class="min-w-0 border-t border-line px-5 py-4 lg:border-t-0">
-          <p class="text-[11px] font-semibold uppercase tracking-wide text-muted">{{ t().accOvNextChargeLabel }}</p>
-          <p class="mt-1 text-sm font-semibold text-twilight">{{ nextDateLabel() }}</p>
-          @if (renewsInLabel(); as countdown) {
-            <p class="text-[13px] text-muted">{{ countdown }}</p>
-          }
-        </div>
-        <div class="min-w-0 border-t border-line px-5 py-4 lg:border-t-0">
-          <p class="text-[11px] font-semibold uppercase tracking-wide text-muted">{{ t().accOvSeatsTitle }}</p>
-          <p class="mt-1 text-lg font-semibold text-twilight tabular-nums">{{ seatsCount() }}</p>
-          <p class="truncate text-[13px] text-muted">{{ seatsBreakdown() }}</p>
-        </div>
+        }
       </article>
 
       <!-- Dos columnas en escritorio: la lista larga a la izquierda, lo que se consulta de un vistazo a la derecha. -->
       <div class="grid items-start gap-4 lg:grid-cols-[minmax(0,1fr)_340px]">
         <div class="space-y-4">
-        <!-- Tu plan: lo mismo que la franja de arriba, en filas, con el acceso a gestionarlo. -->
-        <article class="overflow-hidden rounded-xl border border-line bg-white">
-          <div class="flex items-center justify-between gap-3 px-5 py-4">
-            <h2 class="text-sm font-semibold text-twilight">{{ t().accOvPlanEyebrow }}</h2>
-            <a routerLink="/account/plan"
-              class="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-twilight px-3.5 py-2 text-[13px] font-semibold text-white hover:bg-star">
-              {{ t().accOvManagePlan }}
-              <ion-icon name="arrow-forward-outline"></ion-icon>
-            </a>
-          </div>
-          <dl>
-            <div class="flex flex-wrap gap-x-4 border-t border-line px-5 py-3 text-[13px]">
-              <dt class="w-44 shrink-0 text-muted">{{ t().accOvPlanEyebrow }}</dt>
-              <dd class="font-semibold text-twilight">{{ data.plan.name }} · {{ priceLabel() }}</dd>
-            </div>
-            <div class="flex flex-wrap gap-x-4 border-t border-line px-5 py-3 text-[13px]">
-              <dt class="w-44 shrink-0 text-muted">{{ t().accOvStatusLabel }}</dt>
-              <dd class="font-semibold text-twilight">{{ statusLabel() }}</dd>
-            </div>
-            <div class="flex flex-wrap gap-x-4 border-t border-line px-5 py-3 text-[13px]">
-              <dt class="w-44 shrink-0 text-muted">{{ t().accOvNextChargeLabel }}</dt>
-              <dd class="font-semibold text-twilight">{{ nextDateLabel() }}</dd>
-            </div>
-            <div class="flex flex-wrap gap-x-4 border-t border-line px-5 py-3 text-[13px]">
-              <dt class="w-44 shrink-0 text-muted">{{ t().accOvSeatsTitle }}</dt>
-              <dd class="font-semibold text-twilight">{{ seatsBreakdown() }}</dd>
-            </div>
-          </dl>
-        </article>
-
         <!-- Productos y complementos -->
         <article class="overflow-hidden rounded-xl border border-line bg-white">
           <div class="flex items-center justify-between gap-3 px-5 py-4">
@@ -168,14 +123,7 @@
                       <p class="text-xs text-muted">{{ detail }}</p>
                     }
                   </div>
-                  <span class="inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-xs font-semibold"
-                    [class]="addOn.eligibility === 'Active' ? 'bg-azure/20 text-twilight'
-                      : addOn.eligibility === 'Included' ? 'bg-sand text-twilight'
-                      : addOn.eligibility === 'Paused' ? 'bg-amber-50 text-amber-900'
-                      : 'border border-line text-muted'">
-                    @if (addOn.eligibility === 'Active') {
-                      <span class="h-1.5 w-1.5 rounded-full bg-star"></span>
-                    }
+                  <span [class]="'acc-chip ' + addOnTone(addOn)">
                     {{ addOnStatusLabel(addOn) }}
                   </span>
                 </li>
@@ -195,7 +143,7 @@
               </a>
             </div>
 
-            <p class="mt-3 text-2xl font-semibold text-twilight tabular-nums">{{ seatsLabel() }}</p>
+            <p class="mt-3 text-xl font-semibold text-twilight tabular-nums">{{ seatsLabel() }}</p>
 
             @if (seatsPercent(); as percent) {
               <div class="mt-3 h-2 w-full overflow-hidden rounded-full bg-sand">
@@ -211,8 +159,9 @@
             <article class="overflow-hidden rounded-xl border border-line bg-white">
               <div class="flex items-center justify-between gap-3 px-5 py-4">
                 <h2 class="text-sm font-semibold text-twilight">{{ t().accBillingTitle }}</h2>
-                <a routerLink="/account/billing" class="shrink-0 text-[13px] font-semibold text-star hover:underline">
-                  {{ t().accOvSeeBilling }}
+                <a routerLink="/account/billing" [attr.aria-label]="t().accOvSeeBilling"
+                  class="shrink-0 text-[13px] font-semibold text-star hover:underline">
+                  {{ t().accOvViewAll }}
                 </a>
               </div>
               <ul>
@@ -220,7 +169,8 @@
                   <li class="flex items-center justify-between gap-3 border-t border-line px-5 py-3">
                     <div class="min-w-0">
                       <p class="truncate text-sm font-medium text-twilight">{{ paymentDescription(payment) }}</p>
-                      <p class="text-xs text-muted">{{ paymentDate(payment) }} · {{ paymentStatus(payment) }}</p>
+                      <p class="text-xs text-muted">{{ paymentDate(payment) }} ·
+                        <span [class]="paymentFailed(payment) ? 'font-semibold text-red-700' : ''">{{ paymentStatus(payment) }}</span></p>
                     </div>
                     <p class="shrink-0 text-sm font-semibold text-twilight tabular-nums">{{ paymentAmount(payment) }}</p>
                   </li>

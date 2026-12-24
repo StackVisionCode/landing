@@ -157,7 +157,6 @@ export class AccountSeatsComponent {
   /** Presentational numbers for the metrics card. */
   readonly usedCount = computed(() => this.limits()?.activeUsers ?? 0);
   readonly totalCount = computed(() => this.subscription()?.seats.total ?? 0);
-  readonly purchasedCount = computed(() => this.subscription()?.seats.purchased ?? 0);
   readonly usagePercent = computed(() =>
     this.totalCount() > 0
       ? Math.min(100, Math.round((this.usedCount() / this.totalCount()) * 100))
@@ -185,6 +184,20 @@ export class AccountSeatsComponent {
       else if (seat.status === 'Suspended') breakdown.suspended++;
     }
     return breakdown;
+  });
+
+  /** Asientos iguales (tipo, estado y fecha) en una sola fila con su cantidad; los que hay que pagar, uno a uno. */
+  readonly seatGroups = computed(() => {
+    const groups = new Map<string, { seat: Seat; count: number }>();
+    for (const seat of this.seats()) {
+      const key = this.canReactivate(seat)
+        ? seat.id
+        : [seat.type, seat.status, this.seatRenewalLabel(seat)].join('|');
+      const group = groups.get(key);
+      if (group) group.count++;
+      else groups.set(key, { seat, count: 1 });
+    }
+    return [...groups.values()];
   });
 
   readonly hasStandardAttention = computed(() => {
@@ -551,6 +564,12 @@ export class AccountSeatsComponent {
           .replace('{unit}', this.money(priced.unitAmountCents, priced.currency))
       : '';
   });
+
+  /** El estado del backend en el idioma del usuario; uno desconocido se muestra tal cual. */
+  seatStatusLabel(seat: Seat): string {
+    const labels = this.t() as unknown as Record<string, string | undefined>;
+    return labels[`accSeatStatus${seat.status}`] ?? seat.status;
+  }
 
   seatRenewalLabel(seat: Seat): string {
     if (!seat.nextRenewalAtUtc) {

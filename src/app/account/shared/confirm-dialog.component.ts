@@ -22,8 +22,8 @@ export class ConfirmDialogComponent {
 
   protected readonly confirmClasses = computed(() =>
     this.tone() === 'danger'
-      ? 'bg-twilight hover:bg-star text-white'
-      : 'bg-twilight hover:bg-star text-white'
+      ? 'acc-btn-danger'
+      : 'acc-btn-primary'
   );
 
   confirm(): void {
