@@ -143,6 +143,10 @@ export const en: TranslationKeys = {
   compProvisioningSlowBody:
     'Your office is still being set up. Check again in a minute — nothing you entered is lost.',
   compProvisioningCheckAgain: 'Check again',
+  purchaseContactTitle: 'Contact us to buy your plan',
+  purchaseContactBody: 'For now, purchases are handled directly by our team. Call or email us.',
+  purchaseContactCall: 'Call us',
+  purchaseContactEmail: 'Email us',
   regChoosePlanTitle: 'Choose your plan',
   regChoosePlanBody: 'Pick the plan for your office to continue.',
   regInvalidPlanTitle: "We couldn't find that plan",

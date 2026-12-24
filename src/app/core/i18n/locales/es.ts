@@ -144,6 +144,10 @@ export const es: TranslationKeys = {
   compProvisioningSlowBody:
     'Tu oficina se sigue configurando. Vuelve a verificar en un minuto; no se perdió nada de lo que ingresaste.',
   compProvisioningCheckAgain: 'Verificar de nuevo',
+  purchaseContactTitle: 'Contáctanos para comprar tu plan',
+  purchaseContactBody: 'Por el momento, las compras se hacen directamente con nuestro equipo. Llámanos o escríbenos.',
+  purchaseContactCall: 'Llámanos',
+  purchaseContactEmail: 'Escríbenos',
   regChoosePlanTitle: 'Elige tu plan',
   regChoosePlanBody: 'Elige el plan de tu oficina para continuar.',
   regInvalidPlanTitle: 'No encontramos ese plan',
