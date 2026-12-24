@@ -737,6 +737,7 @@ export interface TranslationKeys {
   accDueRemoved: string;
   accDueRemovedOne: string;
   accDueCheckoutOpen: string;
+  accDuePriceChanged: string;
   accDueError: string;
   accBillingTypeOnboardingInitial: string;
   accBillingTypeSubscriptionRenewal: string;

@@ -198,6 +198,8 @@ export interface DuePaymentItem {
   amountCents: number;
   discountCents: number;
   periodEndUtc: string;
+  /** Solo en el plan y solo si su precio cambió: lo que costaba antes, sin descuento. */
+  previousGrossCents?: number | null;
 }
 
 /** Lo vencido de la oficina. `planRequired`: el plan está vencido y va siempre. */

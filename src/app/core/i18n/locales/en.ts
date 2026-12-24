@@ -759,6 +759,7 @@ export const en: TranslationKeys = {
   accDueRemoved: '{count} seats removed.',
   accDueRemovedOne: '{count} seat removed.',
   accDueCheckoutOpen: 'A payment is already open. Finish it or cancel it to change what you pay.',
+  accDuePriceChanged: 'The price changed. Before: {before}. Now: {now}. Any payment opened at the old price was closed.',
   accDueError: "We couldn't complete that. Try again.",
   accBillingTypeOnboardingInitial: 'First payment',
   accBillingTypeSubscriptionRenewal: 'Subscription renewal',

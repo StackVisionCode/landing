@@ -768,6 +768,7 @@ export const es: TranslationKeys = {
   accDueRemoved: '{count} asientos quitados.',
   accDueRemovedOne: '{count} asiento quitado.',
   accDueCheckoutOpen: 'Ya hay un pago abierto. Term\u00ednalo o canc\u00e9lalo para cambiar lo que pagas.',
+  accDuePriceChanged: 'El precio cambi\u00f3. Antes: {before}. Ahora: {now}. Si ten\u00edas un pago abierto con el precio anterior, se cerr\u00f3.',
   accDueError: 'No pudimos completarlo. Int\u00e9ntalo de nuevo.',
   accBillingTypeOnboardingInitial: 'Primer pago',
   accBillingTypeSubscriptionRenewal: 'Renovaci\u00f3n de la suscripci\u00f3n',
