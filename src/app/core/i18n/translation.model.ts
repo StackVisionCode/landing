@@ -146,6 +146,10 @@ export interface TranslationKeys {
   compProvisioningCheckAgain: string;
 
   // Registro / onboarding (pago primero) — página /register
+  purchaseContactTitle: string;
+  purchaseContactBody: string;
+  purchaseContactCall: string;
+  purchaseContactEmail: string;
   regChoosePlanTitle: string;
   regChoosePlanBody: string;
   regInvalidPlanTitle: string;
