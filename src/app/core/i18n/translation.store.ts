@@ -1,4 +1,4 @@
-import { Injectable, computed, signal } from '@angular/core';
+import { DOCUMENT, Injectable, computed, inject, signal } from '@angular/core';
 import type { Lang } from './translation.model';
 import { es } from './locales/es';
 import { en } from './locales/en';
@@ -10,6 +10,7 @@ const STORAGE_KEY = 'tpo.lang.v1';
 /** Idioma actual del landing (EN por defecto) + textos derivados, persistido en localStorage. */
 @Injectable({ providedIn: 'root' })
 export class TranslationStore {
+  private readonly document = inject(DOCUMENT);
   private readonly _lang = signal<Lang>(this.loadInitialLang());
 
   readonly lang = this._lang.asReadonly();
@@ -17,8 +18,13 @@ export class TranslationStore {
   /** Copy del landing público (propuesta C), separado del resto del i18n. */
   readonly c = computed(() => LANDING_COPY[this._lang()]);
 
+  constructor() {
+    this.document.documentElement.lang = this._lang();
+  }
+
   setLang(lang: Lang): void {
     this._lang.set(lang);
+    this.document.documentElement.lang = lang;
     try {
       localStorage.setItem(STORAGE_KEY, lang);
     } catch {

@@ -74,6 +74,10 @@ export class LegalPageComponent implements OnInit, OnDestroy {
     if (this.searchTimer) clearTimeout(this.searchTimer);
   }
 
+  protected longDate(iso: string): string {
+    return new Date(iso).toLocaleDateString(this.translation.lang(), { year: 'numeric', month: 'long', day: 'numeric' });
+  }
+
   protected retry(): void {
     this.load();
   }
