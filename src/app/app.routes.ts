@@ -6,9 +6,18 @@ import { RegisterCompleteComponent } from '@landing/components/register-complete
 import { LegalPageComponent } from '@landing/components/legal/legal-page.component';
 import { PLATFORM_BRAND } from '@core/config/site-config';
 import { demoLeaveGuard } from '@landing/demo-booking.service';
+import { purchaseByContactGuard } from '@landing/components/purchase-contact/purchase-contact.guard';
 
 export const routes: Routes = [
   { path: '', component: LandingPageComponent, title: PLATFORM_BRAND },
+  {
+    // TEMPORAL (PURCHASE_BY_CONTACT en site-config): mientras esté activo, comprar es por teléfono o correo.
+    path: 'register',
+    canMatch: [purchaseByContactGuard],
+    loadComponent: () =>
+      import('@landing/components/purchase-contact/purchase-contact.component').then(m => m.PurchaseContactComponent),
+    title: `Contact us - ${PLATFORM_BRAND}`,
+  },
   { path: 'register', component: RegisterComponent, title: `Crear cuenta - ${PLATFORM_BRAND}` },
   {
     path: 'register/payment-received',

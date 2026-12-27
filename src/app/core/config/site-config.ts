@@ -17,6 +17,12 @@ export const PLATFORM_DOMAIN = platformRuntime().domain;
 export const PLATFORM_BRAND = platformRuntime().brandName;
 export const PLATFORM_LEGAL_NAME = platformRuntime().legalName;
 
+/**
+ * TEMPORAL: con `true`, quien va a comprar (/register) ve el teléfono y el correo en vez del pago en línea.
+ * Para reactivar la compra en línea, poner `false`.
+ */
+export const PURCHASE_BY_CONTACT: boolean = true;
+
 export const SITE_CONFIG = {
   apiUrl: apiBaseFor(typeof window === 'undefined' ? null : window.location.hostname),
   websiteUrl: `https://${PLATFORM_DOMAIN}`,
