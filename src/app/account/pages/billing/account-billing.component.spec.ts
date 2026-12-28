@@ -69,6 +69,28 @@ function dueWith(seatId: string) {
 }
 
 describe('AccountBillingComponent', () => {
+  // Los asientos pagados con el saldo salen en la lista y dicen con qué se pagaron.
+  it('says when the wallet paid and still offers the receipt', () => {
+    const { fixture } = create({
+      payments: vi.fn(() =>
+        of({
+          items: [
+            row({ type: 'SeatsPurchaseCharge', providerCode: 'Wallet', hasReceipt: true }),
+            row({ type: 'SeatsPurchaseCharge', providerCode: 'Stripe', hasReceipt: true }),
+          ],
+          totalCount: 2,
+        }),
+      ),
+    });
+    fixture.detectChanges();
+
+    const rows = [...fixture.nativeElement.querySelectorAll('tbody tr')] as HTMLElement[];
+    expect(rows[0].textContent).toContain('Extra seats');
+    expect(rows[0].textContent).toContain('Paid with your Wallet balance');
+    expect(rows[0].textContent).toContain('Download');
+    expect(rows[1].textContent).not.toContain('Wallet');
+  });
+
   function create(overrides: object = {}) {
     const api = {
       payments: vi.fn(() => of({ items: [row()], totalCount: 1 })),

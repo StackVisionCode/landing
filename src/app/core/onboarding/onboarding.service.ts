@@ -158,11 +158,10 @@ export class OnboardingService {
     return this.http.post<OnboardingStatusResponse>(`${this.base}/onboarding/status`, { token });
   }
 
-  /** Versión vigente de un documento legal. `kind` por defecto TermsOfService (el flujo de onboarding);
-   *  las páginas legales del footer pasan también 'PrivacyPolicy'. */
-  getCurrentTerms(locale: string, kind: 'TermsOfService' | 'PrivacyPolicy' = 'TermsOfService'): Observable<TermsVersionResponse> {
+  /** Versión vigente de los Términos, para completar el registro. */
+  getCurrentTerms(locale: string): Observable<TermsVersionResponse> {
     return this.http.get<TermsVersionResponse>(`${this.base}/auth/onboarding/terms/current`, {
-      params: { kind, locale },
+      params: { kind: 'TermsOfService', locale },
     });
   }
 

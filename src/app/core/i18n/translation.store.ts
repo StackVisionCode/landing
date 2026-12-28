@@ -36,7 +36,10 @@ export class TranslationStore {
     this.setLang(this._lang() === 'es' ? 'en' : 'es');
   }
 
+  /** El idioma con que llega un enlace nuestro (`?lang=es`) manda en esta visita, sin cambiar el guardado. */
   private loadInitialLang(): Lang {
+    const linked = new URLSearchParams(this.document.location?.search ?? '').get('lang');
+    if (linked === 'es' || linked === 'en') return linked;
     try {
       return localStorage.getItem(STORAGE_KEY) === 'es' ? 'es' : 'en';
     } catch {

@@ -15,6 +15,42 @@
       <p class="mt-2 text-sm text-muted">{{ updated }}</p>
     }
 
+    @if (isData) {
+      <form
+        class="mt-8 rounded-2xl bg-white p-5 ring-1 ring-line sm:p-8"
+        data-testid="office-form"
+        novalidate
+        (submit)="$event.preventDefault(); openOffice()"
+      >
+        <h2 class="text-lg font-semibold">{{ c().office.title }}</h2>
+        <label for="office-address" class="mt-4 block text-sm font-semibold">{{ c().office.label }}</label>
+        <div class="mt-1.5 flex flex-col gap-3 sm:flex-row">
+          <div class="flex min-w-0 flex-1 items-center rounded-xl ring-1 ring-line focus-within:ring-2 focus-within:ring-star">
+            <input
+              id="office-address"
+              type="text"
+              autocomplete="off"
+              autocapitalize="none"
+              spellcheck="false"
+              class="min-h-12 w-full min-w-0 rounded-xl bg-transparent px-4 text-base outline-none"
+              [placeholder]="c().office.placeholder"
+              [value]="office()"
+              (input)="office.set($any($event.target).value)"
+              [attr.aria-invalid]="officeInvalid()"
+              aria-describedby="office-address-help"
+            />
+            <span class="shrink-0 pr-4 text-sm text-muted">{{ officeSuffix }}</span>
+          </div>
+          <button type="submit" class="min-h-12 rounded-xl bg-star px-6 font-semibold text-white hover:bg-twilight">
+            {{ c().office.action }}
+          </button>
+        </div>
+        <p id="office-address-help" class="mt-2 text-sm" [class.text-muted]="!officeInvalid()" [class.text-red-700]="officeInvalid()" [attr.role]="officeInvalid() ? 'alert' : null">
+          {{ officeInvalid() ? c().office.invalid + officeSuffix + '.' : c().office.hint }}
+        </p>
+      </form>
+    }
+
     @if (isSupport) {
       <div class="mt-8 divide-y divide-line rounded-2xl bg-white px-5 ring-1 ring-line sm:px-7">
         @for (item of page().items; track $index) {
@@ -24,6 +60,11 @@
               <ion-icon name="chevron-down-outline" class="shrink-0 text-lg text-star transition-transform group-open:rotate-180" aria-hidden="true"></ion-icon>
             </summary>
             <p class="pb-5 text-[15px] leading-relaxed text-muted">{{ item.text }}</p>
+            @if (item.link; as link) {
+              <a [routerLink]="link.path" class="-mt-3 mb-3 inline-flex min-h-11 items-center gap-1 font-semibold text-star hover:text-twilight">
+                {{ link.label }}<ion-icon name="chevron-forward-outline" aria-hidden="true"></ion-icon>
+              </a>
+            }
           </details>
         }
       </div>
@@ -33,6 +74,11 @@
           <section>
             <h2 class="text-lg font-semibold">{{ item.title }}</h2>
             <p class="mt-1.5 whitespace-pre-line text-[15px] leading-relaxed text-muted">{{ item.text }}</p>
+            @if (item.link; as link) {
+              <a [routerLink]="link.path" class="inline-flex min-h-11 items-center gap-1 font-semibold text-star hover:text-twilight">
+                {{ link.label }}<ion-icon name="chevron-forward-outline" aria-hidden="true"></ion-icon>
+              </a>
+            }
           </section>
         }
       </div>
@@ -53,6 +99,12 @@
             <dd><a [href]="'tel:' + phone" class="inline-flex min-h-11 items-center font-semibold text-lime hover:text-white">{{ contact.phoneDisplay }}</a></dd>
           </div>
         }
+        @if (contact.faxDisplay; as fax) {
+          <div data-testid="app-info-fax">
+            <dt class="text-sm text-white/75">{{ c().fax }}</dt>
+            <dd class="flex min-h-11 items-center font-semibold">{{ fax }}</dd>
+          </div>
+        }
         @if (addressLine) {
           <div class="sm:col-span-2">
             <dt class="text-sm text-white/75">{{ c().address }}</dt>
@@ -70,7 +122,9 @@
     <div class="mx-auto flex max-w-3xl flex-col items-center justify-between gap-3 px-4 py-6 text-xs text-muted sm:flex-row sm:px-6">
       <p>© {{ year }} {{ legalName }}</p>
       <nav class="flex flex-wrap justify-center gap-x-6 gap-y-2 font-semibold text-star">
-        <a [routerLink]="isSupport ? '/app-privacy' : '/support'">{{ isSupport ? c().privacyLink : c().supportLink }}</a>
+        @for (link of links(); track link.path) {
+          <a [routerLink]="link.path">{{ link.label }}</a>
+        }
         <a routerLink="/privacy">{{ c().policyLink }}</a>
       </nav>
     </div>

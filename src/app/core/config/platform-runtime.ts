@@ -31,14 +31,38 @@ export interface PlatformContact {
   /** E.164, para `tel:`. */
   readonly phone: string | null;
   readonly phoneDisplay: string | null;
+  readonly faxDisplay: string | null;
   readonly street: string | null;
   /** `St. Petersburg, FL 33702`. */
   readonly cityLine: string | null;
 }
 
-const NO_CONTACT: PlatformContact = { email: null, phone: null, phoneDisplay: null, street: null, cityLine: null };
+const NO_CONTACT: PlatformContact = {
+  email: null,
+  phone: null,
+  phoneDisplay: null,
+  faxDisplay: null,
+  street: null,
+  cityLine: null,
+};
 
 let contact: PlatformContact = NO_CONTACT;
+
+/** Redes que puede enlazar el pie, en el orden en que se muestran. */
+const SOCIAL_NETWORKS = ['facebook', 'instagram', 'youTube', 'linkedIn', 'x'] as const;
+export type SocialNetwork = (typeof SOCIAL_NETWORKS)[number];
+
+export interface SocialLink {
+  readonly network: SocialNetwork;
+  readonly url: string;
+}
+
+let socialLinks: readonly SocialLink[] = [];
+
+/** Solo las redes con enlace publicado; una vacía no aparece. */
+export function platformSocialLinks(): readonly SocialLink[] {
+  return socialLinks;
+}
 
 export function platformRuntime(): PlatformRuntime {
   return current;
@@ -91,6 +115,9 @@ export interface PublicPlatformSettings {
   readonly contactEmail?: unknown;
   readonly phone?: unknown;
   readonly phoneDisplay?: unknown;
+  readonly fax?: unknown;
+  readonly faxDisplay?: unknown;
+  readonly socialLinks?: unknown;
   readonly address?: unknown;
   readonly dmcaAgent?: unknown;
 }
@@ -112,6 +139,15 @@ export function applyPlatformSettings(settings: PublicPlatformSettings): void {
   salesEmail = sales?.includes('@') ? sales : null;
   contact = contactOf(settings);
   dmcaAgent = dmcaAgentOf(settings.dmcaAgent);
+  socialLinks = socialLinksOf(settings.socialLinks);
+}
+
+function socialLinksOf(value: unknown): readonly SocialLink[] {
+  const links = (typeof value === 'object' && value ? value : {}) as Record<string, unknown>;
+  return SOCIAL_NETWORKS.flatMap((network) => {
+    const url = text(links[network]);
+    return url?.startsWith('https://') ? [{ network, url }] : [];
+  });
 }
 
 function dmcaAgentOf(value: unknown): DmcaAgent | null {
@@ -127,8 +163,8 @@ function dmcaAgentOf(value: unknown): DmcaAgent | null {
 
 function contactOf(settings: PublicPlatformSettings): PlatformContact {
   const email = text(settings.contactEmail);
-  const phone = text(settings.phone);
-  const validPhone = phone && /^\+[1-9]\d{6,14}$/.test(phone) ? phone : null;
+  const validPhone = e164(settings.phone);
+  const validFax = e164(settings.fax);
   const address = (settings.address ?? null) as Record<string, unknown> | null;
   const street = typeof address === 'object' && address ? text(address['street']) : null;
   const city = typeof address === 'object' && address ? text(address['city']) : null;
@@ -140,9 +176,15 @@ function contactOf(settings: PublicPlatformSettings): PlatformContact {
     email: email && email.includes('@') ? email : null,
     phone: validPhone,
     phoneDisplay: validPhone ? (text(settings.phoneDisplay) ?? validPhone) : null,
+    faxDisplay: validFax ? (text(settings.faxDisplay) ?? validFax) : null,
     street,
     cityLine: cityLine || null,
   };
+}
+
+function e164(value: unknown): string | null {
+  const number = text(value);
+  return number && /^\+[1-9]\d{6,14}$/.test(number) ? number : null;
 }
 
 function text(value: unknown): string | null {
@@ -183,6 +225,7 @@ export function resetPlatformRuntimeForTests(hostname: string | null = null): vo
   salesEmail = null;
   contact = NO_CONTACT;
   dmcaAgent = null;
+  socialLinks = [];
 }
 
 function currentHostname(): string | null {

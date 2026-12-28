@@ -17,13 +17,13 @@
   <!-- Oscurece arriba (navbar) y abajo (frase y botones); el centro deja ver el video. -->
   <div class="absolute inset-0 bg-gradient-to-b from-twilight/80 via-twilight/35 to-twilight/90" aria-hidden="true"></div>
 
-  <div class="relative mx-auto flex w-full max-w-[1440px] flex-col gap-8 px-4 pb-12 sm:px-8 sm:pb-16 lg:flex-row lg:items-end lg:justify-between lg:px-[120px] lg:pb-[72px]">
-    <h1 class="font-display text-[3.4rem] font-semibold leading-none tracking-[-0.04em] text-white sm:text-7xl lg:text-[104px]">
+  <div class="relative mx-auto flex w-full max-w-[1440px] flex-col gap-8 px-4 pb-12 sm:px-8 sm:pb-16 lg:px-[120px] lg:pb-[72px] xl:flex-row xl:items-end xl:justify-between">
+    <h1 class="font-display text-[clamp(2.4rem,12vw,3.4rem)] font-semibold leading-none tracking-[-0.04em] text-white sm:text-7xl lg:text-[84px] min-[1440px]:text-[104px]">
       <span class="hero-rise block" style="--d: 0.1s">{{ t().v4.heroLineA }}</span>
       <span class="hero-rise block text-lime" style="--d: 0.25s">{{ t().v4.heroLineB }}</span>
     </h1>
 
-    <div class="hero-rise flex flex-col gap-3 sm:flex-row lg:pb-3" style="--d: 0.45s">
+    <div class="hero-rise flex shrink-0 flex-col gap-3 sm:flex-row xl:pb-3" style="--d: 0.45s">
       <button
         type="button"
         (click)="booking.open('hero')"

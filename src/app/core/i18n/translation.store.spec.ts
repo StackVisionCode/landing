@@ -18,6 +18,16 @@ describe('TranslationStore', () => {
     expect(document.documentElement.lang).toBe('en');
   });
 
+  it('el idioma del enlace manda en la visita y no cambia el guardado', () => {
+    history.replaceState(null, '', '/legal/terms?lang=es');
+    try {
+      expect(TestBed.inject(TranslationStore).lang()).toBe('es');
+      expect(localStorage.getItem('tpo.lang.v1')).toBeNull();
+    } finally {
+      history.replaceState(null, '', '/');
+    }
+  });
+
   it('en español el menú no deja palabras en inglés', () => {
     const store = TestBed.inject(TranslationStore);
     store.setLang('es');

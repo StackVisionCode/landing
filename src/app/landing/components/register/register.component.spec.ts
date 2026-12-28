@@ -2,6 +2,8 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { ActivatedRoute, provideRouter } from '@angular/router';
 import { of, throwError } from 'rxjs';
+import { LegalService } from '@core/legal/legal.service';
+import { legalDocument } from '@core/legal/legal.testing';
 import { OnboardingService } from '@core/onboarding/onboarding.service';
 import { BotChallengeService } from '@core/auth/bot-challenge.service';
 import { PlansService } from '@core/plans/plans.service';
@@ -55,6 +57,17 @@ describe('RegisterComponent', () => {
       providers: [
         provideRouter([{ path: 'register', children: [] }]),
         { provide: OnboardingService, useValue: onboarding },
+        {
+          provide: LegalService,
+          useValue: {
+            documents: () =>
+              of([
+                legalDocument('terms'),
+                legalDocument('billing', { acceptance: 'IncludedInOffice' }),
+                legalDocument('privacy', { acceptance: 'NoticeOnly' }),
+              ]),
+          },
+        },
         { provide: PlansService, useValue: { getPlans: () => of(plans) } },
         {
           provide: BotChallengeService,
@@ -98,7 +111,6 @@ describe('RegisterComponent', () => {
       ),
       cancelOnboarding: vi.fn(() => of(void 0)),
       validateReferralCode: vi.fn(() => of({ isActive: true })),
-      getCurrentTerms: vi.fn(() => of({ termsVersionId: 'terms-1', kind: 'TermsOfService', version: '2026-12-08' })),
       ...overrides,
     };
   }
@@ -566,24 +578,44 @@ describe('RegisterComponent', () => {
     component.termsAccepted.set(false);
     component.__render();
 
-    expect(page.querySelector('[data-role="register-terms"]')?.textContent).toContain(component.t().compTermsLinkLabel);
+    const links = Array.from(page.querySelectorAll('[data-role="register-terms"] a'), (link) => link.getAttribute('href'));
+    expect(links).toEqual(['/legal/terms', '/legal/billing']);
     component.submitDetails();
 
     expect(onboarding.createOnboarding).not.toHaveBeenCalled();
     expect(component.detailsError()).toBe(component.t().compErrorTermsRequired);
   });
 
-  it('sends the accepted Terms version with the signup, before the checkout', () => {
+  it('sends every accepted document version with the signup, before the checkout', () => {
     const onboarding = onboardingMock();
     const component = create({ plan: 'plan-1' }, onboarding);
     reachDetails(component);
 
     component.submitDetails();
 
-    expect(onboarding.getCurrentTerms).toHaveBeenCalledWith('en-US');
     expect(onboarding.createOnboarding).toHaveBeenCalledWith(
-      expect.objectContaining({ termsAccepted: true, termsVersionId: 'terms-1' }),
+      expect.objectContaining({
+        termsAccepted: true,
+        termsVersionId: 'terms-1',
+        includedTermsVersionIds: ['billing-1'],
+      }),
     );
+  });
+
+  it('asks again when a new version took effect while filling in the form', () => {
+    const onboarding = onboardingMock({
+      createOnboarding: vi.fn(() =>
+        throwError(() => new HttpErrorResponse({ status: 409, error: { code: 'Onboarding.TermsVersionNotCurrent' } })),
+      ),
+    });
+    const component = create({ plan: 'plan-1' }, onboarding);
+    reachDetails(component);
+
+    component.submitDetails();
+
+    expect(component.termsAccepted()).toBe(false);
+    expect(component.detailsError()).toBe(component.t().regTermsChanged);
+    expect(onboarding.startCheckout).not.toHaveBeenCalled();
   });
 
   it('the phone starts at +1, drops letters and is sent as E.164', () => {

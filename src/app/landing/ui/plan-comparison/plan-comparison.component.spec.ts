@@ -70,6 +70,14 @@ describe('PlanComparisonComponent', () => {
     expect(text()).toContain('Not included');
   });
 
+  it('something the plan gives but TaxOffix paused is coming soon, never included', () => {
+    const drive = { ...DRIVE({ state: 'Enabled', limit: null, text: null }), paused: true };
+    const { text } = create([plan('enterprise', 3, [drive])]);
+
+    expect(text()).toContain('Coming soon');
+    expect(text()).not.toContain('Included');
+  });
+
   it('shows the names in Spanish when the language changes', () => {
     const { text } = create([plan('enterprise', 3, [SIGNATURES({ state: 'Limited', limit: 50, text: null })])]);
 
