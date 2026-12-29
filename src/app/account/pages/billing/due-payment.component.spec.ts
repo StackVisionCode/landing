@@ -32,6 +32,19 @@ function due(items: DuePaymentItem[], planRequired = false): DuePayment {
 }
 
 describe('DuePaymentComponent', () => {
+  it('dice el precio de antes y el de ahora solo si cambió', () => {
+    const changed = item({ kind: 'Plan', id: 'plan', grossCents: 30000, amountCents: 30000, previousGrossCents: 9900 });
+    const text = (items: DuePaymentItem[]) => {
+      TestBed.resetTestingModule();
+      const { fixture } = create({ due: vi.fn(() => of(due(items, true))) });
+      return fixture.nativeElement.querySelector('[data-role="price-changed"]')?.textContent ?? null;
+    };
+
+    expect(text([changed])).toContain('$99.00');
+    expect(text([changed])).toContain('$300.00');
+    expect(text([item({ kind: 'Plan', id: 'plan' })])).toBeNull();
+  });
+
   function create(overrides: object = {}) {
     const api = {
       due: vi.fn(() =>

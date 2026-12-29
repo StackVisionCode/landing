@@ -9,6 +9,7 @@ import {
   platformDmcaAgent,
   platformRuntime,
   platformSalesEmail,
+  platformSocialLinks,
   resetPlatformRuntimeForTests,
 } from './platform-runtime';
 
@@ -52,6 +53,8 @@ describe('platformRuntime', () => {
       contactEmail: 'info@taxoffix.io',
       phone: '+17282150020',
       phoneDisplay: '(728) 215-0020',
+      fax: '+13053284365',
+      faxDisplay: '(305) 328-4365',
       address: { street: '7901 4th St N, Suite 300', city: 'St. Petersburg', state: 'FL', postalCode: '33702' },
     });
 
@@ -59,17 +62,52 @@ describe('platformRuntime', () => {
       email: 'info@taxoffix.io',
       phone: '+17282150020',
       phoneDisplay: '(728) 215-0020',
+      faxDisplay: '(305) 328-4365',
       street: '7901 4th St N, Suite 300',
       cityLine: 'St. Petersburg, FL 33702',
     });
   });
 
   it('sin contacto publicado, o con valores que no sirven, no hay nada que mostrar', () => {
-    expect(platformContact()).toEqual({ email: null, phone: null, phoneDisplay: null, street: null, cityLine: null });
+    const nothing = { email: null, phone: null, phoneDisplay: null, faxDisplay: null, street: null, cityLine: null };
+    expect(platformContact()).toEqual(nothing);
 
-    applyPlatformSettings({ contactEmail: 'no-at', phone: 'call us', phoneDisplay: '(728) 215-0020', address: null });
+    applyPlatformSettings({
+      contactEmail: 'no-at',
+      phone: 'call us',
+      phoneDisplay: '(728) 215-0020',
+      fax: 'soon',
+      faxDisplay: 'soon',
+      address: null,
+    });
 
-    expect(platformContact()).toEqual({ email: null, phone: null, phoneDisplay: null, street: null, cityLine: null });
+    expect(platformContact()).toEqual(nothing);
+  });
+
+  it('las redes salen en orden fijo y la que está vacía no sale', () => {
+    expect(platformSocialLinks()).toEqual([]);
+
+    applyPlatformSettings({
+      socialLinks: {
+        x: '',
+        youTube: 'https://www.youtube.com/@TaxOffix',
+        linkedIn: null,
+        instagram: 'https://www.instagram.com/taxoffixapp/',
+        facebook: 'https://www.facebook.com/taxoffix',
+      },
+    });
+
+    expect(platformSocialLinks()).toEqual([
+      { network: 'facebook', url: 'https://www.facebook.com/taxoffix' },
+      { network: 'instagram', url: 'https://www.instagram.com/taxoffixapp/' },
+      { network: 'youTube', url: 'https://www.youtube.com/@TaxOffix' },
+    ]);
+
+    applyPlatformSettings({ socialLinks: { facebook: 'javascript:alert(1)', x: 'http://x.com/taxoffix' } });
+    expect(platformSocialLinks()).toEqual([]);
+
+    applyPlatformSettings({ socialLinks: null });
+    expect(platformSocialLinks()).toEqual([]);
   });
 
   it('el correo de ventas sale de billingEmail; sin publicar no hay', () => {

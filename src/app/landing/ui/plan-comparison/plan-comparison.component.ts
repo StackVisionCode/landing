@@ -58,6 +58,7 @@ export class PlanComparisonComponent {
     const copy = this.t().comparison;
     if (!capability) return copy.notIncluded;
     const value = capability.value;
+    if (capability.paused && value.state !== 'Disabled') return copy.comingSoon;
     switch (value.state) {
       case 'Unlimited':
         return copy.unlimited;

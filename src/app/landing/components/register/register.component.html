@@ -490,10 +490,14 @@
                     [disabled]="isSubmittingDetails()"
                     class="mt-1 shrink-0 accent-star"
                   />
-                  <span>
-                    {{ t().compTermsPrefix }}
-                    <a href="/terms" target="_blank" rel="noopener" class="font-semibold text-star underline">{{ t().compTermsLinkLabel }}</a>
-                  </span>
+                  @if (agreements().length) {
+                    <app-legal-agreement [prefix]="t().compTermsPrefix" [documents]="agreements()" />
+                  } @else {
+                    <span>
+                      {{ t().compTermsPrefix }}
+                      <a href="/terms" target="_blank" rel="noopener" class="font-semibold text-star underline">{{ t().compTermsLinkLabel }}</a>
+                    </span>
+                  }
                 </label>
 
                 <button

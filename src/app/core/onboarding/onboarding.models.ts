@@ -40,6 +40,8 @@ export interface CreateOnboardingRequest {
   /** PW-24: Términos aceptados antes del pago (versión vigente en en-US). */
   termsAccepted?: boolean;
   termsVersionId?: string;
+  /** Las versiones de los demás documentos que nombraba la casilla. */
+  includedTermsVersionIds?: string[];
   /** Idioma con el que se registra (en | es); el recibo del alta sale en él. */
   language?: 'en' | 'es';
 }

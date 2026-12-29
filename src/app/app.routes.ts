@@ -3,10 +3,11 @@ import { LandingPageComponent } from '@landing/components/landing-page/landing-p
 import { RegisterComponent } from '@landing/components/register/register.component';
 import { RegisterPaymentReceivedComponent } from '@landing/components/register-payment-received/register-payment-received.component';
 import { RegisterCompleteComponent } from '@landing/components/register-complete/register-complete.component';
-import { LegalPageComponent } from '@landing/components/legal/legal-page.component';
 import { PLATFORM_BRAND } from '@core/config/site-config';
 import { demoLeaveGuard } from '@landing/demo-booking.service';
 import { purchaseByContactGuard } from '@landing/components/purchase-contact/purchase-contact.guard';
+
+const legalPage = () => import('@landing/components/legal/legal-page.component').then(m => m.LegalPageComponent);
 
 export const routes: Routes = [
   { path: '', component: LandingPageComponent, title: PLATFORM_BRAND },
@@ -53,17 +54,21 @@ export const routes: Routes = [
     loadChildren: () => import('@account/account.routes').then(m => m.ACCOUNT_ROUTES),
   },
   {
-    path: 'terms',
-    component: LegalPageComponent,
-    data: { kind: 'TermsOfService' },
-    title: `Terms of Service - ${PLATFORM_BRAND}`,
+    path: 'legal',
+    loadComponent: () => import('@landing/components/legal/legal-index.component').then(m => m.LegalIndexComponent),
+    title: `Legal center - ${PLATFORM_BRAND}`,
   },
   {
-    path: 'privacy',
-    component: LegalPageComponent,
-    data: { kind: 'PrivacyPolicy' },
-    title: `Privacy Policy - ${PLATFORM_BRAND}`,
+    // Antes que la de versión: `history` no es el nombre de una versión.
+    path: 'legal/:slug/history',
+    loadComponent: () => import('@landing/components/legal/legal-history.component').then(m => m.LegalHistoryComponent),
+    title: `Legal center - ${PLATFORM_BRAND}`,
   },
+  { path: 'legal/:slug', loadComponent: legalPage, title: `Legal center - ${PLATFORM_BRAND}` },
+  { path: 'legal/:slug/:version', loadComponent: legalPage, title: `Legal center - ${PLATFORM_BRAND}` },
+  // Las direcciones de siempre se quedan: están en correos, tiendas y apps instaladas.
+  { path: 'terms', loadComponent: legalPage, data: { slug: 'terms' }, title: `Terms of Service - ${PLATFORM_BRAND}` },
+  { path: 'privacy', loadComponent: legalPage, data: { slug: 'privacy' }, title: `Privacy Policy - ${PLATFORM_BRAND}` },
   {
     // Ayuda y privacidad de la app del cliente: son las URL que piden App Store y Google Play.
     path: 'support',
@@ -76,6 +81,13 @@ export const routes: Routes = [
     loadComponent: () => import('@landing/components/app-info/app-info-page.component').then(m => m.AppInfoPageComponent),
     data: { page: 'privacy' },
     title: `App privacy - ${PLATFORM_BRAND}`,
+  },
+  {
+    // Cómo pedir los datos o su borrado sin cuenta: también es la URL que pide Google Play.
+    path: 'your-data',
+    loadComponent: () => import('@landing/components/app-info/app-info-page.component').then(m => m.AppInfoPageComponent),
+    data: { page: 'data' },
+    title: `Your data - ${PLATFORM_BRAND}`,
   },
   // Las apps ya instaladas abren /faq
   { path: 'faq', redirectTo: 'support' },

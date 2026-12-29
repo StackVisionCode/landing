@@ -2,12 +2,14 @@ import type { Lang } from './translation.model';
 import { PLATFORM_BRAND } from '@core/config/site-config';
 
 /**
- * Copy de /support y /app-privacy, las páginas de la app del cliente que piden App Store y Google Play.
+ * Copy de /support, /app-privacy y /your-data, las páginas para clientes que piden App Store y Google Play.
  * La privacidad describe lo que hace la app hoy (TaxPro-Milage): si la app cambia qué datos usa, se cambia aquí.
  */
 interface InfoItem {
   title: string;
   text: string;
+  /** Página del sitio donde se hace lo que cuenta el texto. */
+  link?: { path: string; label: string };
 }
 export interface AppInfoCopy {
   title: string;
@@ -22,6 +24,7 @@ const es = {
   emailGeneral: 'Información general',
   emailSales: 'Ventas',
   phone: 'Teléfono',
+  fax: 'Fax',
   address: 'Dirección',
   contactNote: 'Para dudas sobre tus impuestos, documentos o citas, habla con tu oficina desde Mensajes en la app.',
   switchLang: 'English',
@@ -55,7 +58,8 @@ const es = {
       },
       {
         title: '¿Cómo elimino mi cuenta o mis datos?',
-        text: 'Pídeselo a tu oficina, que es quien administra tu expediente. También puedes escribirnos desde el correo de tu cuenta y ayudaremos a tu oficina a tramitarlo. La ley puede obligar a tu oficina a conservar algunos documentos de impuestos.',
+        text: 'Pídeselo a tu oficina, que es quien administra tu expediente. La ley puede obligar a tu oficina a conservar algunos documentos de impuestos.',
+        link: { path: '/your-data', label: 'Pedir mis datos o borrarlos' },
       },
     ],
   },
@@ -94,7 +98,8 @@ const es = {
       },
       {
         title: 'Cuánto tiempo se guardan y cómo eliminarlos',
-        text: 'Se conservan mientras tu oficina use el servicio y durante el tiempo que exija la ley. Para ver, corregir o eliminar tus datos, pídeselo a tu oficina o escríbenos.',
+        text: 'Se conservan mientras tu oficina use el servicio y durante el tiempo que exija la ley. Para ver, corregir o eliminar tus datos, pídeselo a tu oficina.',
+        link: { path: '/your-data', label: 'Pedir mis datos o borrarlos' },
       },
       {
         title: 'Tus permisos',
@@ -102,12 +107,51 @@ const es = {
       },
     ],
   },
+  data: {
+    title: 'Tus datos en tu oficina de impuestos',
+    intro: `Tu oficina de impuestos guarda tu expediente en ${PLATFORM_BRAND}. Pídele una copia de tus datos, que los corrija o que los borre. No necesitas tener cuenta.`,
+    items: [
+      {
+        title: 'Si tienes cuenta',
+        text: 'Entra al portal de tu oficina, abre tu perfil y elige «Tus datos». Te pediremos otra vez tu contraseña.',
+      },
+      {
+        title: 'Si no tienes cuenta',
+        text: 'Escribe el correo que le diste a tu oficina. Te enviaremos un código de 6 dígitos para confirmar que eres tú.',
+      },
+      {
+        title: 'Qué pasa después',
+        text: 'Tu oficina recibe la solicitud y tiene una fecha límite para contestarte. Te escribimos cuando la recibe y cuando la contesta.',
+      },
+      {
+        title: 'Qué se borra',
+        text: 'Tu perfil, tus mensajes, tus recorridos, tus formularios, tus archivos y tu cuenta del portal.',
+      },
+      {
+        title: 'Qué puede conservar tu oficina',
+        text: 'La ley puede obligar a tu oficina a conservar por unos años las declaraciones que preparó y los documentos que firmaste. Durante ese tiempo quedan apartados del trabajo diario.',
+      },
+    ],
+  },
+  office: {
+    title: 'Empieza con tu oficina',
+    label: 'Dirección web de tu oficina',
+    hint: 'Está en los correos que te envía tu oficina.',
+    placeholder: 'tuoficina',
+    action: 'Continuar',
+    invalid: 'Escribe la dirección de tu oficina, por ejemplo tuoficina',
+  },
+  dataLink: 'Tus datos',
   supportLink: 'Ayuda',
   privacyLink: 'Privacidad de la app',
   policyLink: 'Política de Privacidad general',
 };
 
-export type AppInfoPages = Omit<typeof es, 'support' | 'privacy'> & { support: AppInfoCopy; privacy: AppInfoCopy };
+export type AppInfoPages = Omit<typeof es, 'support' | 'privacy' | 'data'> & {
+  support: AppInfoCopy;
+  privacy: AppInfoCopy;
+  data: AppInfoCopy;
+};
 
 const en: AppInfoPages = {
   contactTitle: 'Contact us',
@@ -115,6 +159,7 @@ const en: AppInfoPages = {
   emailGeneral: 'General information',
   emailSales: 'Sales',
   phone: 'Phone',
+  fax: 'Fax',
   address: 'Address',
   contactNote: 'For questions about your taxes, documents or appointments, message your office from Messages in the app.',
   switchLang: 'Español',
@@ -148,7 +193,8 @@ const en: AppInfoPages = {
       },
       {
         title: 'How do I delete my account or data?',
-        text: 'Ask your office, which manages your file. You can also email us from your account’s address and we will help your office process the request. The law may require your office to keep some tax records.',
+        text: 'Ask your office, which manages your file. The law may require your office to keep some tax records.',
+        link: { path: '/your-data', label: 'Get or delete my data' },
       },
     ],
   },
@@ -184,7 +230,8 @@ const en: AppInfoPages = {
       },
       {
         title: 'How long data is kept and how to delete it',
-        text: 'It is kept while your office uses the service and for as long as the law requires. To see, correct or delete your data, ask your office or email us.',
+        text: 'It is kept while your office uses the service and for as long as the law requires. To see, correct or delete your data, ask your office.',
+        link: { path: '/your-data', label: 'Get or delete my data' },
       },
       {
         title: 'Your permissions',
@@ -192,6 +239,41 @@ const en: AppInfoPages = {
       },
     ],
   },
+  data: {
+    title: 'Your data at your tax office',
+    intro: `Your tax office keeps your file in ${PLATFORM_BRAND}. Ask it for a copy of your data, a correction or deletion. You don’t need an account.`,
+    items: [
+      {
+        title: 'If you have an account',
+        text: 'Sign in to your office’s portal, open your profile and choose “Your data”. We will ask for your password again.',
+      },
+      {
+        title: 'If you don’t have an account',
+        text: 'Enter the email you gave your office. We will send you a 6-digit code to confirm it’s you.',
+      },
+      {
+        title: 'What happens next',
+        text: 'Your office receives the request and has a deadline to answer you. We email you when it arrives and when it is answered.',
+      },
+      {
+        title: 'What gets deleted',
+        text: 'Your profile, messages, trips, forms, files and portal account.',
+      },
+      {
+        title: 'What your office may keep',
+        text: 'The law may require your office to keep the returns it prepared and the documents you signed for some years. During that time they are set apart from daily work.',
+      },
+    ],
+  },
+  office: {
+    title: 'Start with your office',
+    label: 'Your office’s web address',
+    hint: 'It’s in the emails your office sends you.',
+    placeholder: 'youroffice',
+    action: 'Continue',
+    invalid: 'Enter your office’s address, for example youroffice',
+  },
+  dataLink: 'Your data',
   supportLink: 'Support',
   privacyLink: 'App privacy',
   policyLink: 'General Privacy Policy',

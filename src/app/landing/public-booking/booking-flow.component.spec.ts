@@ -95,7 +95,7 @@ describe('BookingFlowComponent', () => {
     expect(text).toContain('With the TaxOffix product team');
     expect(context.querySelector('img')?.getAttribute('src')).toBe('img/logo-mark.png');
     expect(text).not.toContain('María');
-    expect(text).toContain('Your office in one place');
+    expect(text).toContain('One platform, infinite possibilities');
     expect(
       squash(el(fixture).querySelector('[data-testid="demo-summary"]')?.textContent),
     ).toContain('Pick a time');

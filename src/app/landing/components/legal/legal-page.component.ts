@@ -1,14 +1,17 @@
-import { InfinityLoaderComponent } from '@shared/infinity-loader/infinity-loader.component';
-import { Component, CUSTOM_ELEMENTS_SCHEMA, ElementRef, OnDestroy, OnInit, inject, signal, viewChild } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { Component, CUSTOM_ELEMENTS_SCHEMA, ElementRef, OnDestroy, computed, effect, inject, signal, viewChild } from '@angular/core';
+import { takeUntilDestroyed, toObservable } from '@angular/core/rxjs-interop';
+import { NgTemplateOutlet } from '@angular/common';
+import { DomSanitizer, SafeHtml, Title } from '@angular/platform-browser';
 import { ActivatedRoute, RouterLink } from '@angular/router';
-import { DatePipe } from '@angular/common';
-import { DomSanitizer, SafeHtml } from '@angular/platform-browser';
+import { Observable, catchError, combineLatest, map, merge, of, startWith, Subject, switchMap } from 'rxjs';
+import { PLATFORM_BRAND } from '@core/config/site-config';
+import { LEGAL_COPY } from '@core/i18n/legal-copy';
 import { TranslationStore } from '@core/i18n/translation.store';
-import { OnboardingService } from '@core/onboarding/onboarding.service';
-import { PLATFORM_BRAND, PLATFORM_LEGAL_NAME } from '@core/config/site-config';
-
-type LegalKind = 'TermsOfService' | 'PrivacyPolicy';
-type LegalStep = 'loading' | 'ready' | 'error';
+import { LEGAL_LOCALES, LegalText, legalDay, legalTitle } from '@core/legal/legal.model';
+import { LegalService } from '@core/legal/legal.service';
+import { LegalShellComponent } from './legal-shell.component';
+import { LegalPageState, LegalStateComponent } from './legal-state.component';
 
 /** Mínimo de caracteres para buscar (con 1 letra se marcaría medio documento). */
 const SEARCH_MIN_LENGTH = 2;
@@ -16,35 +19,74 @@ const SEARCH_DEBOUNCE_MS = 150;
 const HIT_CLASS = 'legal-search-hit';
 const ACTIVE_HIT_CLASS = 'legal-search-hit--active';
 
+interface LegalSection {
+  id: string;
+  title: string;
+}
+
+interface LegalView {
+  state: LegalPageState;
+  text: LegalText | null;
+}
+
 /**
- * Página legal pública (/terms, /privacy). Renderiza el HTML del documento vigente que devuelve el
- * backend (endpoints públicos de onboarding/terms — text/html), con tipografía propia (.legal-prose,
- * en styles.css global, porque el HTML entra por [innerHTML] y Angular lo sanea + los estilos scoped
- * no alcanzan al contenido inyectado). El `kind` llega por route data. Los documentos solo se publican
- * en en-US (mismo criterio que register-complete), así que la locale se fija ahí; el chrome se localiza.
+ * Un documento legal público: `/legal/:slug` (el vigente), `/legal/:slug/:version` (esa versión, para siempre) y las
+ * direcciones de siempre, /terms y /privacy, cuyo `slug` llega por route data. El HTML entra por [innerHTML] y lo viste
+ * .legal-prose, en styles.css global, porque los estilos del componente no alcanzan al contenido inyectado.
  */
 @Component({
   selector: 'app-legal-page',
-  imports: [RouterLink, DatePipe, InfinityLoaderComponent],
+  imports: [NgTemplateOutlet, RouterLink, LegalShellComponent, LegalStateComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './legal-page.component.html',
 })
-export class LegalPageComponent implements OnInit, OnDestroy {
-  /** Marca y razón social de la plataforma (site-config), nunca escritas en el template. */
-  protected readonly brand = PLATFORM_BRAND;
-  protected readonly legalName = PLATFORM_LEGAL_NAME;
-
+export class LegalPageComponent implements OnDestroy {
   private readonly route = inject(ActivatedRoute);
-  private readonly onboarding = inject(OnboardingService);
+  private readonly legal = inject(LegalService);
   private readonly sanitizer = inject(DomSanitizer);
-  protected readonly translation = inject(TranslationStore);
+  private readonly translation = inject(TranslationStore);
   protected readonly t = this.translation.t;
+  protected readonly c = computed(() => LEGAL_COPY[this.translation.lang()]);
 
-  protected readonly kind = signal<LegalKind>('TermsOfService');
-  protected readonly step = signal<LegalStep>('loading');
+  protected readonly retry$ = new Subject<void>();
+  protected readonly state = signal<LegalPageState>('loading');
+  protected readonly text = signal<LegalText | null>(null);
   protected readonly content = signal<SafeHtml | string>('');
-  protected readonly version = signal('');
-  protected readonly effectiveFromUtc = signal<string | null>(null);
+  protected readonly sections = signal<LegalSection[]>([]);
+
+  protected readonly title = computed(() => {
+    const text = this.text();
+    return text ? legalTitle(text.document, this.translation.lang()) : this.c().center;
+  });
+  /** Idioma del texto, que puede no ser el de la página. */
+  protected readonly textLang = computed(() => (this.text()?.locale === LEGAL_LOCALES.es ? 'es' : 'en'));
+  protected readonly languageNotice = computed(() => {
+    if (this.translation.lang() === 'en') return null;
+    return this.textLang() === 'en' ? this.c().englishOnly : this.c().englishControls;
+  });
+  /** Qué decir de la fecha: rige, todavía no, o ya la sustituyó otra. */
+  protected readonly period = computed(() => {
+    const text = this.text();
+    if (!text) return null;
+    const lang = this.translation.lang();
+    const from = legalDay(text.effectiveFromUtc, lang);
+    if (text.isCurrent) return { current: this.c().inEffectSince(from), warning: null };
+    const warning =
+      text.effectiveUntilUtc && Date.parse(text.effectiveFromUtc) <= Date.now()
+        ? this.c().replaced(from, legalDay(text.effectiveUntilUtc, lang))
+        : this.c().notYet(from);
+    return { current: null, warning };
+  });
+  /** La versión anunciada, solo mientras se lee la vigente. */
+  protected readonly upcoming = computed(() => {
+    const text = this.text();
+    const next = text?.isCurrent ? text.document.next : null;
+    return next && { version: next.version, notice: this.c().newVersionFrom(legalDay(next.effectiveFromUtc, this.translation.lang())) };
+  });
+  protected readonly pdfUrl = computed(() => {
+    const text = this.text();
+    return text?.hasPdf ? this.legal.pdfUrl(text.document.slug, text.locale, text.version) : null;
+  });
 
   // Buscador dentro del documento: resalta coincidencias con <mark> y salta entre ellas.
   private readonly article = viewChild<ElementRef<HTMLElement>>('legalArticle');
@@ -54,28 +96,47 @@ export class LegalPageComponent implements OnInit, OnDestroy {
   private hits: HTMLElement[] = [];
   private searchTimer: ReturnType<typeof setTimeout> | null = null;
 
-  get title(): string {
-    return this.kind() === 'PrivacyPolicy' ? this.t().footerPrivacyPolicy : this.t().footerTermsOfService;
-  }
+  constructor() {
+    const title = inject(Title);
+    effect(() => title.setTitle(`${this.title()} - ${PLATFORM_BRAND}`));
 
-  get otherLink(): { path: string; label: string } {
-    return this.kind() === 'PrivacyPolicy'
-      ? { path: '/terms', label: this.t().footerTermsOfService }
-      : { path: '/privacy', label: this.t().footerPrivacyPolicy };
-  }
-
-  ngOnInit(): void {
-    const kind = (this.route.snapshot.data['kind'] as LegalKind) ?? 'TermsOfService';
-    this.kind.set(kind);
-    this.load();
+    const address$ = this.route.paramMap.pipe(
+      map(params => ({
+        slug: params.get('slug') ?? (this.route.snapshot.data['slug'] as string),
+        version: params.get('version'),
+      })),
+    );
+    combineLatest([address$, toObservable(this.translation.lang), merge(of(null), this.retry$)])
+      .pipe(
+        switchMap(([{ slug, version }, lang]) => this.read(slug, LEGAL_LOCALES[lang], version)),
+        takeUntilDestroyed(),
+      )
+      .subscribe(view => this.show(view));
   }
 
   ngOnDestroy(): void {
     if (this.searchTimer) clearTimeout(this.searchTimer);
   }
 
-  protected retry(): void {
-    this.load();
+  private read(slug: string, locale: string, version: string | null): Observable<LegalView> {
+    return this.legal.text(slug, locale, version).pipe(
+      map((text): LegalView => ({ state: 'ready', text })),
+      catchError((error: HttpErrorResponse) =>
+        of<LegalView>({ state: error.status === 404 ? 'not-found' : 'error', text: null }),
+      ),
+      startWith<LegalView>({ state: 'loading', text: null }),
+    );
+  }
+
+  private show({ state, text }: LegalView): void {
+    // El contenido se vuelve a pintar entero: los <mark> viejos desaparecen con él.
+    this.hits = [];
+    this.query.set('');
+    this.matchCount.set(0);
+    this.activeMatch.set(0);
+    this.state.set(state);
+    this.text.set(text);
+    if (text) this.render(text.html);
   }
 
   protected onQueryChange(value: string): void {
@@ -191,53 +252,23 @@ export class LegalPageComponent implements OnInit, OnDestroy {
     const href = anchor?.getAttribute('href') ?? '';
     if (!href.startsWith('#') || href.length < 2) return;
     event.preventDefault();
-    document
-      .getElementById(decodeURIComponent(href.slice(1)))
-      ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    this.scrollTo(decodeURIComponent(href.slice(1)));
   }
 
-  /** El backend devuelve el documento como HTML COMPLETO (con su propio <head><style>). Se extrae solo
-   *  el <body> para conservar los ids de sección y los anchors del índice —que la sanitización por
-   *  defecto de [innerHTML] eliminaba, rompiendo el scroll— y descartar los estilos globales del doc
-   *  (los aplica .legal-prose). Es contenido propio y confiable (sin <script>), así que se marca como
-   *  HTML seguro para que los ids no se saneen. */
-  private toSafeBody(html: string): SafeHtml {
-    let body = html;
-    try {
-      const parsed = new DOMParser().parseFromString(html, 'text/html');
-      body = parsed.body?.innerHTML || html;
-    } catch {
-      body = html;
-    }
-    return this.sanitizer.bypassSecurityTrustHtml(body);
+  protected scrollTo(id: string): void {
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
-  private load(): void {
-    // El contenido se vuelve a pintar entero: los <mark> viejos desaparecen con él.
-    this.hits = [];
-    this.query.set('');
-    this.matchCount.set(0);
-    this.activeMatch.set(0);
-    this.step.set('loading');
-    // Documentos publicados solo en en-US (ver register-complete): fijar la locale evita un
-    // TermsVersion.NotFound si nunca se publicó "es".
-    this.onboarding.getCurrentTerms('en-US', this.kind()).subscribe({
-      next: (terms) => {
-        this.version.set(terms.version);
-        this.effectiveFromUtc.set(terms.effectiveFromUtc);
-        if (!terms.contentUri) {
-          this.step.set('error');
-          return;
-        }
-        this.onboarding.getTermsContent(terms.contentUri).subscribe({
-          next: (html) => {
-            this.content.set(this.toSafeBody(html));
-            this.step.set('ready');
-          },
-          error: () => this.step.set('error'),
-        });
-      },
-      error: () => this.step.set('error'),
-    });
+  /** Los documentos de antes llegan como HTML completo, con su <head><style>: se usa solo el <body>. Es contenido
+   *  propio, ya limpio en el servidor; se marca como seguro para conservar los ids a los que llevan los índices. */
+  private render(html: string): void {
+    const body = new DOMParser().parseFromString(html, 'text/html').body;
+    this.sections.set(
+      Array.from(body.querySelectorAll('h2[id]'), heading => ({
+        id: heading.id,
+        title: heading.textContent?.trim() ?? '',
+      })),
+    );
+    this.content.set(this.sanitizer.bypassSecurityTrustHtml(body.innerHTML));
   }
 }

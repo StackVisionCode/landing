@@ -5,6 +5,7 @@ import { PORTAL_COPY } from '@core/i18n/portal-copy';
 import { LANDING_MEDIA } from '@landing/landing-media';
 import { DemoBookingService } from '@landing/demo-booking.service';
 import { NavbarComponent } from '@landing/ui/navbar/navbar.component';
+import { BackToTopComponent } from '@landing/ui/back-to-top/back-to-top.component';
 import { CtaComponent } from '@landing/ui/cta/cta.component';
 
 /**
@@ -15,7 +16,7 @@ import { CtaComponent } from '@landing/ui/cta/cta.component';
  */
 @Component({
   selector: 'app-client-portal-page',
-  imports: [NavbarComponent, CtaComponent],
+  imports: [BackToTopComponent, NavbarComponent, CtaComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './client-portal-page.component.html',
   styleUrl: './client-portal-page.component.css',

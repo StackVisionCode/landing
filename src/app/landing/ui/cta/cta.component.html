@@ -28,57 +28,91 @@
       </div>
     </div>
 
-    <footer class="mt-12 pb-2">
-      <div class="flex flex-col items-center justify-between gap-6 sm:flex-row">
-        <div class="flex flex-col items-center gap-2.5 sm:items-start">
+    <!-- El aire de abajo en el celular es para el botón de volver arriba. -->
+    <footer class="mt-12 pb-16 sm:pb-2">
+      <div class="flex flex-col items-center justify-between gap-6 lg:flex-row">
+        <div class="flex shrink-0 flex-col items-center gap-2.5 lg:items-start">
           <a routerLink="/" class="flex items-center gap-2" [attr.aria-label]="brand">
             <img src="img/logo-mark.png" alt="" class="h-7 w-auto" loading="lazy" />
             <span class="ml-0.5 font-display text-[22px] font-extrabold tracking-tight text-twilight">Tax<span class="text-star">offix</span></span>
           </a>
           <p class="text-sm text-muted">{{ t().footer.tagline }}</p>
         </div>
-        <nav class="flex flex-wrap items-center justify-center gap-x-8 gap-y-2 text-sm font-medium text-twilight">
+        <nav class="flex flex-wrap items-center justify-center gap-x-8 gap-y-2 text-sm font-medium text-twilight lg:justify-end">
           <a routerLink="/" fragment="features" class="hover:text-star">{{ t().nav.features }}</a>
           <a routerLink="/" fragment="pricing" class="hover:text-star">{{ t().nav.pricing }}</a>
           <a routerLink="/" fragment="faq" class="hover:text-star">{{ t().nav.faq }}</a>
           <a routerLink="/support" class="hover:text-star">{{ t().footer.support }}</a>
           <a routerLink="/privacy" class="hover:text-star">{{ t().footer.privacy }}</a>
           <a routerLink="/terms" class="hover:text-star">{{ t().footer.terms }}</a>
+          <a routerLink="/legal" class="hover:text-star">{{ t().footer.legal }}</a>
           @if (hasDmcaAgent) {
             <a routerLink="/dmca" class="hover:text-star">{{ t().footer.dmca }}</a>
           }
         </nav>
       </div>
-      <div class="mt-7 flex flex-col-reverse items-center gap-3 border-t border-line pt-5 text-[13px] text-muted lg:flex-row lg:justify-between">
-        <p class="shrink-0 text-center">© {{ year }} {{ legalName }}. {{ t().footer.rights }}</p>
-        @if (hasContact) {
-          <ul
-            class="flex flex-col items-center gap-2 sm:flex-row sm:flex-wrap sm:justify-center sm:gap-x-6 lg:justify-end"
-            [attr.aria-label]="t().footer.contact"
-            data-testid="footer-contact"
-          >
-            @if (contact.email; as email) {
-              <li>
-                <a [href]="'mailto:' + email" class="inline-flex items-center gap-1.5 whitespace-nowrap transition-colors hover:text-star">
-                  <ion-icon name="mail-outline" class="text-sm" aria-hidden="true"></ion-icon>{{ email }}
-                </a>
-              </li>
+      <div class="mt-7 border-t border-line pt-6 text-[13px] text-muted">
+        @if (hasContact || social.length) {
+          <div class="mb-6 flex flex-col items-center gap-5 lg:flex-row lg:justify-between lg:gap-8">
+            @if (hasContact) {
+              <ul
+                class="flex flex-col items-center gap-2.5 leading-5 sm:flex-row sm:flex-wrap sm:justify-center sm:gap-x-6 lg:justify-start"
+                [attr.aria-label]="t().footer.contact"
+                data-testid="footer-contact"
+              >
+                @if (contact.email; as email) {
+                  <li class="flex">
+                    <a [href]="'mailto:' + email" class="inline-flex items-center gap-1.5 whitespace-nowrap transition-colors hover:text-star">
+                      <ion-icon name="mail-outline" class="text-base" aria-hidden="true"></ion-icon>{{ email }}
+                    </a>
+                  </li>
+                }
+                @if (contact.phone; as phone) {
+                  <li class="flex">
+                    <a [href]="'tel:' + phone" class="inline-flex items-center gap-1.5 whitespace-nowrap transition-colors hover:text-star">
+                      <ion-icon name="call-outline" class="text-base" aria-hidden="true"></ion-icon>{{ contact.phoneDisplay }}
+                    </a>
+                  </li>
+                }
+                @if (contact.faxDisplay; as fax) {
+                  <li class="flex items-center gap-1.5 whitespace-nowrap" data-testid="footer-fax">
+                    <ion-icon name="print-outline" class="text-base" aria-hidden="true"></ion-icon>
+                    <span>{{ t().footer.fax }} {{ fax }}</span>
+                  </li>
+                }
+                @if (addressLines.length) {
+                  <li class="flex items-center gap-1.5 text-center sm:whitespace-nowrap">
+                    <ion-icon name="location-outline" class="shrink-0 text-base" aria-hidden="true"></ion-icon>
+                    <address class="not-italic">
+                      @for (line of addressLines; track line) {
+                        <span class="block sm:inline">{{ line }}{{ $last ? '' : ', ' }}</span>
+                      }
+                    </address>
+                  </li>
+                }
+              </ul>
             }
-            @if (contact.phone; as phone) {
-              <li>
-                <a [href]="'tel:' + phone" class="inline-flex items-center gap-1.5 whitespace-nowrap transition-colors hover:text-star">
-                  <ion-icon name="call-outline" class="text-sm" aria-hidden="true"></ion-icon>{{ contact.phoneDisplay }}
-                </a>
-              </li>
+            @if (social.length) {
+              <ul class="flex shrink-0 items-center gap-2 lg:ml-auto" [attr.aria-label]="t().footer.social" data-testid="footer-social">
+                @for (link of social; track link.name) {
+                  <li>
+                    <a
+                      [href]="link.url"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      [attr.aria-label]="link.name"
+                      [title]="link.name"
+                      class="flex h-11 w-11 items-center justify-center rounded-full border border-line text-twilight transition-colors hover:border-star hover:bg-star hover:text-white lg:h-10 lg:w-10"
+                    >
+                      <ion-icon [attr.name]="link.icon" class="text-lg" aria-hidden="true"></ion-icon>
+                    </a>
+                  </li>
+                }
+              </ul>
             }
-            @if (addressLine) {
-              <li class="inline-flex items-center gap-1.5 text-center sm:whitespace-nowrap">
-                <ion-icon name="location-outline" class="shrink-0 text-sm" aria-hidden="true"></ion-icon>
-                <address class="not-italic">{{ addressLine }}</address>
-              </li>
-            }
-          </ul>
+          </div>
         }
+        <p class="text-center lg:text-left">© {{ year }} {{ legalName }}. {{ t().footer.rights }}</p>
       </div>
     </footer>
   </div>

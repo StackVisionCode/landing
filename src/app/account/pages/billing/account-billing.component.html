@@ -41,6 +41,9 @@
               <div class="min-w-0">
                 <p class="truncate text-sm font-medium text-twilight">{{ descriptionOf(row) }}</p>
                 <p class="mt-0.5 text-xs text-muted">{{ dateOf(row) }}</p>
+                @if (paidWithWallet(row)) {
+                  <p class="mt-0.5 text-xs text-muted">{{ t().accBillingPaidWithWallet }}</p>
+                }
               </div>
               <div class="shrink-0 text-right">
                 <p class="text-sm font-semibold text-twilight tabular-nums">{{ amountOf(row) }}</p>
@@ -98,7 +101,12 @@
             @for (row of rows(); track row.id) {
               <tr class="border-t border-line">
                 <td class="whitespace-nowrap px-6 py-3 text-muted">{{ dateOf(row) }}</td>
-                <td class="px-6 py-3 text-twilight">{{ descriptionOf(row) }}</td>
+                <td class="px-6 py-3 text-twilight">
+                  {{ descriptionOf(row) }}
+                  @if (paidWithWallet(row)) {
+                    <span class="block text-xs text-muted">{{ t().accBillingPaidWithWallet }}</span>
+                  }
+                </td>
                 <td class="whitespace-nowrap px-6 py-3 text-right font-semibold text-twilight tabular-nums">
                   {{ amountOf(row) }}
                   @if (paymentDiscountOf(row); as discounted) {

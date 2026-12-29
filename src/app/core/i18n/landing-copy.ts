@@ -8,12 +8,13 @@ import type { PriceSummary } from '@core/plans/plan-pricing';
  * la prueba social queda como placeholder hasta tener datos reales.
  */
 const es = {
-  nav: { features: 'Features', how: 'Cómo funciona', pricing: 'Precios', faq: 'FAQ' },
+  nav: { features: 'Características', how: 'Cómo funciona', pricing: 'Precios', faq: 'FAQ' },
   access: 'Acceder',
   signIn: 'Iniciar sesión',
   goToApp: 'Ir a la app',
   scheduleDemo: 'Programar Demo',
   startNow: 'Comenzar Ahora',
+  backToTop: 'Volver arriba',
 
   hero: {
     eyebrow: 'Para oficinas de impuestos',
@@ -358,6 +359,7 @@ const es = {
     unlimited: 'Ilimitado',
     included: 'Incluido',
     notIncluded: 'No incluido',
+    comingSoon: 'Próximamente',
   },
 
   faq: {
@@ -407,11 +409,11 @@ const es = {
 
   // Secciones del landing V4 (hero con video, video de producto, clientes, banner de la app).
   v4: {
-    heroLineA: 'Tu oficina',
-    heroLineB: 'en un solo lugar.',
+    heroLineA: 'Una plataforma,',
+    heroLineB: 'infinitas posibilidades.',
     watchVideo: 'Ver el video',
     video: {
-      title: 'Tu oficina en un solo lugar',
+      title: 'Una plataforma, infinitas posibilidades',
       desc: 'Un recorrido corto por lo que verás al entrar: tus clientes, lo que vence y lo que falta por cobrar.',
       label: `Recorrido por ${PLATFORM_BRAND}`,
       play: 'Reproducir video',
@@ -465,7 +467,7 @@ const es = {
     team: (brand: string) => `Con el equipo de producto de ${brand}`,
     teamName: (brand: string) => `Equipo de producto de ${brand}`,
     agenda: [
-      { title: 'Tu oficina en un solo lugar', text: 'Clientes, documentos y firmas electrónicas, en vivo.' },
+      { title: 'Una plataforma, infinitas posibilidades', text: 'Clientes, documentos y firmas electrónicas, en vivo.' },
       { title: 'Un día de temporada', text: 'Del pedido del W-2 a la factura cobrada.' },
       { title: 'Tus preguntas', text: 'Precios, migración y puesta en marcha.' },
     ],
@@ -610,9 +612,12 @@ const es = {
   footer: {
     tagline: 'Orden para tu oficina de impuestos.',
     contact: 'Contacto',
+    fax: 'Fax',
+    social: 'Redes sociales',
     support: 'Ayuda con la app',
     privacy: 'Privacidad',
     terms: 'Términos',
+    legal: 'Centro legal',
     dmca: 'Derechos de autor (DMCA)',
     rights: 'Todos los derechos reservados.',
   },
@@ -667,6 +672,7 @@ const en: LandingCopy = {
   goToApp: 'Go to app',
   scheduleDemo: 'Schedule a Demo',
   startNow: 'Get Started',
+  backToTop: 'Back to top',
 
   hero: {
     eyebrow: 'For tax professionals’ offices',
@@ -1009,6 +1015,7 @@ const en: LandingCopy = {
     unlimited: 'Unlimited',
     included: 'Included',
     notIncluded: 'Not included',
+    comingSoon: 'Coming soon',
   },
 
   faq: {
@@ -1056,11 +1063,11 @@ const en: LandingCopy = {
   },
 
   v4: {
-    heroLineA: 'Your office',
-    heroLineB: 'in one place.',
+    heroLineA: 'One platform,',
+    heroLineB: 'infinite possibilities.',
     watchVideo: 'Watch the video',
     video: {
-      title: 'Your office in one place',
+      title: 'One platform, infinite possibilities',
       desc: 'A short tour of what you will see when you sign in: your clients, what is due and what is left to collect.',
       label: `A tour of ${PLATFORM_BRAND}`,
       play: 'Play video',
@@ -1113,7 +1120,7 @@ const en: LandingCopy = {
     team: (brand: string) => `With the ${brand} product team`,
     teamName: (brand: string) => `${brand} product team`,
     agenda: [
-      { title: 'Your office in one place', text: 'Clients, documents and e-signatures, live.' },
+      { title: 'One platform, infinite possibilities', text: 'Clients, documents and e-signatures, live.' },
       { title: 'A day in tax season', text: 'From the W-2 request to the paid invoice.' },
       { title: 'Your questions', text: 'Pricing, migration and setup.' },
     ],
@@ -1258,9 +1265,12 @@ const en: LandingCopy = {
   footer: {
     tagline: 'Order for your tax office.',
     contact: 'Contact',
+    fax: 'Fax',
+    social: 'Social networks',
     support: 'App support',
     privacy: 'Privacy',
     terms: 'Terms',
+    legal: 'Legal center',
     dmca: 'Copyright (DMCA)',
     rights: 'All rights reserved.',
   },

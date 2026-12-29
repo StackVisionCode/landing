@@ -8,6 +8,8 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { SITE_CONFIG, PLATFORM_BRAND, PLATFORM_LEGAL_NAME } from '@core/config/site-config';
 import { TranslationStore } from '@core/i18n/translation.store';
 import { payButtonLabel, paymentMethodName, type PayableOption } from '@core/account/payment-labels';
+import { LegalAgreement, officeAgreements } from '@core/legal/legal.model';
+import { LegalService } from '@core/legal/legal.service';
 import { OnboardingService } from '@core/onboarding/onboarding.service';
 import {
   BOT_CHALLENGE_REQUIRED,
@@ -29,6 +31,7 @@ import { formatClock, readThrottle, type ThrottleKind } from '@core/http/throttl
 import type { PlanResponse } from '@core/plans/plans.models';
 import { annualSavings } from '@core/plans/plan-pricing';
 import { isValidPhone } from '@core/phone/phone-validation.util';
+import { LegalAgreementComponent } from '@shared/ui/legal-agreement.component';
 import { PhoneInputComponent } from '@shared/ui/phone-input/phone-input.component';
 import type {
   BillingCycle,
@@ -98,7 +101,7 @@ const RESEND_COOLDOWN_SECONDS = 60; // cooldown real del reenvío en Auth
  */
 @Component({
   selector: 'app-register',
-  imports: [FormsModule, NgTemplateOutlet, RouterLink, RegisterShellComponent, InfinityLoaderComponent, PhoneInputComponent, BotCheckComponent],
+  imports: [FormsModule, NgTemplateOutlet, RouterLink, RegisterShellComponent, InfinityLoaderComponent, PhoneInputComponent, BotCheckComponent, LegalAgreementComponent],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
   templateUrl: './register.component.html',
 })
@@ -110,6 +113,7 @@ export class RegisterComponent implements OnInit, OnDestroy {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly onboarding = inject(OnboardingService);
+  private readonly legal = inject(LegalService);
   private readonly plansService = inject(PlansService);
   protected readonly translation = inject(TranslationStore);
   protected readonly t = this.translation.t;
@@ -152,7 +156,8 @@ export class RegisterComponent implements OnInit, OnDestroy {
   protected readonly isSubmittingDetails = signal(false);
   // PW-24 (D-20): Términos aceptados en el paso de datos, antes de pagar.
   protected readonly termsAccepted = signal(false);
-  private readonly termsVersionId = signal<string | null>(null);
+  /** Lo que se acepta con la casilla: los Términos y los documentos que forman parte de ellos. */
+  protected readonly agreements = signal<LegalAgreement[]>([]);
   protected readonly detailsError = signal('');
   protected readonly paymentOptions = signal<OnboardingPaymentOption[]>([]);
   protected readonly selectedPaymentOption = signal<OnboardingPaymentOption | null>(null);
@@ -604,8 +609,8 @@ export class RegisterComponent implements OnInit, OnDestroy {
       this.detailsError.set(this.t().compErrorTermsRequired);
       return;
     }
-    if (!this.termsVersionId()) {
-      this.loadCurrentTerms();
+    if (!this.mainTerms()) {
+      this.loadAgreements();
       this.detailsError.set(this.t().regTermsUnavailable);
       return;
     }
@@ -664,7 +669,10 @@ export class RegisterComponent implements OnInit, OnDestroy {
         autoRenewConsentText: this.billingPreferenceMode() === 'Automatic' ? this.automaticConsentText() : undefined,
         language: this.translation.lang(),
         termsAccepted: true,
-        termsVersionId: this.termsVersionId() ?? undefined,
+        termsVersionId: this.mainTerms()?.termsVersionId,
+        includedTermsVersionIds: this.agreements()
+          .filter((document) => document !== this.mainTerms())
+          .map((document) => document.termsVersionId),
       })
       .subscribe({
         next: (created) => {
@@ -674,6 +682,7 @@ export class RegisterComponent implements OnInit, OnDestroy {
         error: (err) => {
           this.isSubmittingDetails.set(false);
           this.handleError(err, 'submit', this.detailsError, this.submitCooldown);
+          if (apiErrorCode(err) === 'Onboarding.TermsVersionNotCurrent') this.askForNewTerms();
         },
       });
   }
@@ -767,13 +776,24 @@ export class RegisterComponent implements OnInit, OnDestroy {
     this.step.set('error');
   }
 
-  /** Versión vigente de los Términos (se publican en en-US, igual que en register-complete). */
-  private loadCurrentTerms(): void {
-    if (this.termsVersionId()) return;
-    this.onboarding.getCurrentTerms('en-US').subscribe({
-      next: (terms) => this.termsVersionId.set(terms.termsVersionId),
-      error: () => this.termsVersionId.set(null),
+  private mainTerms(): LegalAgreement | undefined {
+    return this.agreements().find((document) => document.slug === 'terms');
+  }
+
+  private loadAgreements(): void {
+    if (this.mainTerms()) return;
+    this.legal.documents().subscribe({
+      next: (documents) => this.agreements.set(officeAgreements(documents)),
+      error: () => this.agreements.set([]),
     });
+  }
+
+  /** Entró en vigor una versión nueva mientras rellenaba: se enseña esa y se vuelve a pedir la casilla. */
+  private askForNewTerms(): void {
+    this.termsAccepted.set(false);
+    this.detailsError.set(this.t().regTermsChanged);
+    this.agreements.set([]);
+    this.loadAgreements();
   }
 
   private loadPaymentOptionsAfterOtp(): void {
@@ -796,7 +816,7 @@ export class RegisterComponent implements OnInit, OnDestroy {
           return;
         }
         this.step.set('details');
-        this.loadCurrentTerms();
+        this.loadAgreements();
         // Un gift/promo que llegó por el enlace se valida y se muestra de una vez.
         this.previewCodes();
         this.validateReferral();

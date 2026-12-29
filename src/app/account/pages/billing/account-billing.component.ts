@@ -220,6 +220,11 @@ export class AccountBillingComponent {
     return labels[`accBillingType${row.type}`] ?? row.type;
   }
 
+  /** Pagado con el saldo: no es un cobro nuevo a la tarjeta. */
+  paidWithWallet(row: SaaSPaymentRow): boolean {
+    return row.providerCode === 'Wallet';
+  }
+
   statusOf(row: SaaSPaymentRow): string {
     const labels = this.t() as unknown as Record<string, string | undefined>;
     return labels[`accBillingStatus${row.status}`] ?? row.status;

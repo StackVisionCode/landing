@@ -93,6 +93,14 @@ export class DuePaymentComponent implements OnInit {
     return this.money(item.amountCents);
   }
 
+  /** "Antes $99. Ahora $300": el pago abierto con el precio viejo ya no sirve. */
+  priceChangeOf(item: DuePaymentItem): string | null {
+    if (!item.previousGrossCents || item.previousGrossCents === item.grossCents) return null;
+    return this.t()
+      .accDuePriceChanged.replace('{before}', this.money(item.previousGrossCents))
+      .replace('{now}', this.money(item.grossCents));
+  }
+
   untilOf(item: DuePaymentItem): string {
     const date = new Date(item.periodEndUtc).toLocaleDateString(this.i18n.lang(), {
       year: 'numeric',

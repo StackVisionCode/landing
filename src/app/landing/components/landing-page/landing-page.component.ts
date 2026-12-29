@@ -9,6 +9,7 @@ import { AppBannerComponent } from '@landing/ui/app-banner/app-banner.component'
 import { PricingComponent } from '@landing/ui/pricing/pricing.component';
 import { FaqComponent } from '@landing/ui/faq/faq.component';
 import { CtaComponent } from '@landing/ui/cta/cta.component';
+import { BackToTopComponent } from '@landing/ui/back-to-top/back-to-top.component';
 
 /**
  * Landing V4: hero con video de fondo, video de producto, beneficios en carrusel, dos bloques con
@@ -29,6 +30,7 @@ import { CtaComponent } from '@landing/ui/cta/cta.component';
     PricingComponent,
     FaqComponent,
     CtaComponent,
+    BackToTopComponent,
   ],
   templateUrl: './landing-page.component.html',
 })

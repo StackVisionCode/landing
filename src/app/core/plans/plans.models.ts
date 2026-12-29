@@ -58,4 +58,6 @@ export interface PlanCapability {
   period: string | null;
   value: PlanCapabilityValue;
   labels?: CatalogLabels | null;
+  /** El plan la da, pero TaxOffix la tiene en pausa: no se promete como incluida. */
+  paused?: boolean;
 }

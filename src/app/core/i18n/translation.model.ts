@@ -102,15 +102,8 @@ export interface TranslationKeys {
   footerNewsletterSubtitle: string;
   footerNewsletterPlaceholder: string;
   footerNewsletterButton: string;
-  footerPrivacyPolicy: string;
-  footerTermsOfService: string;
-  footerAllRightsReserved: string;
 
   // Legal pages (/terms, /privacy)
-  legalEffective: string;
-  legalVersion: string;
-  legalLoading: string;
-  legalError: string;
   legalSearchPlaceholder: string;
   legalSearchNoResults: string;
   legalSearchOf: string;
@@ -190,6 +183,7 @@ export interface TranslationKeys {
   regPaymentMethodLabel: string;
   regPaymentMethodUnavailable: string;
   regTermsUnavailable: string;
+  regTermsChanged: string;
   regNoPaymentTitle: string;
   regNoPaymentBody: string;
   regErrorGeneric: string;
@@ -565,9 +559,10 @@ export interface TranslationKeys {
   // Account — Accept terms gate (si el backend bloquea con 409 Terms.NotAccepted)
   accTermsTitle: string;
   accTermsSubtitle: string;
-  accTermsReadPrompt: string;
-  accTermsOpenLink: string;
   accTermsCheckboxLabel: string;
+  accTermsChanged: string;
+  accTermsLoadError: string;
+  accTermsTryAgain: string;
   accTermsAccept: string;
   accTermsSubmitting: string;
   accTermsSignOut: string;
@@ -762,6 +757,7 @@ export interface TranslationKeys {
   accDueRemoved: string;
   accDueRemovedOne: string;
   accDueCheckoutOpen: string;
+  accDuePriceChanged: string;
   accDueError: string;
   accBillingTypeOnboardingInitial: string;
   accBillingTypeSubscriptionRenewal: string;
@@ -775,6 +771,7 @@ export interface TranslationKeys {
   accBillingTypeRefund: string;
   accBillingTypeChargeBack: string;
   accBillingTypeWalletTopUp: string;
+  accBillingPaidWithWallet: string;
   accBillingStatusSucceeded: string;
   accBillingStatusPending: string;
   accBillingStatusProcessing: string;
